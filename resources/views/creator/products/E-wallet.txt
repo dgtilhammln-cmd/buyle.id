@@ -1,0 +1,82 @@
+E-wallet
+
+* GoPay
+* ShopeePay
+* DANA
+* OVO
+* LinkAja
+* AstraPay
+* Jenius Pay
+
+
+Bank digital
+
+* Bank Jago
+* Bank Jago Syariah
+* SMBC Indonesia (Jenius)
+* SeaBank
+* blu by BCA Digital
+* Allo Bank
+* Bank Neo Commerce (BNC)
+* Bank Aladin Syariah
+* Superbank
+* Krom Bank
+* MNC Bank
+* Bank Amar
+* Bank Saqu
+
+
+
+Bank BUMN
+
+* BRI
+* BNI
+* Mandiri
+* BTN
+* BSI (Bank Syariah Indonesia)
+
+
+Bank swasta nasional
+
+* BCA
+* BCA Syariah
+* CIMB Niaga
+* CIMB Niaga Syariah
+* Danamon 
+* Danamon Syariah
+* Permata
+* Permata Syariah
+* OCBC
+* OCBC Syariah
+* Maybank
+* Maybank Syariah
+* ANZ Panin
+* Panin Bank
+* UOB Indonesia
+* Bank Mega
+* Bank Mega Syariah
+* BTPN Syariah
+* KB Bank (Bukopin)
+* Sinarmas
+* Mayapada Intenational
+* Muamalat Indonesia
+
+
+Bank pembangunan daerah (BPD)
+
+* Bank BJB Syariah
+* BJB (Jawa Barat dan Banten)
+* Bank Jatim
+* Bank Jatim Syariah
+* Bank Jateng
+* Bank Jateng Syariah
+* BPD Bali
+* Bank Sumut
+* Bank Sumut Syariah
+* Bank Nagari
+* Bank Nagari Syariah
+* Bankaltimtara
+* Bankaltimtara Syariah
+* Bank Papua
+* 
+

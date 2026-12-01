@@ -2318,12 +2318,25 @@
             }
         }
 
+            .pos-header-logo-center {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                pointer-events: auto;
+                width: auto;
         @media (min-width: 768px) {
             .pos-ref-header {
                 min-height: 48px;
             }
+        }
 
+        @media (min-width: 768px) {
             .pos-header-logo-center {
+                position: static;
+                transform: none;
+                margin-left: 12px;
+                margin-right: auto;
                 position: absolute !important;
                 left: 50% !important;
                 top: 50% !important;
