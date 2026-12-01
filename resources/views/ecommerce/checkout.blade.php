@@ -506,9 +506,9 @@
                 margin-top: 0.75rem;
             }
 
-            /* SUPER APP STICKY FOOTER */
+            /* SUPER APP STICKY FOOTER (Timer + Total & Pilih Pembayaran) */
             .co-wrap {
-                padding-bottom: 100px;
+                padding-bottom: 175px;
             }
 
             .checkout-sticky-footer {
@@ -518,15 +518,34 @@
                 right: 0;
                 width: 100%;
                 background: #fff;
-                padding: 0.85rem 1rem;
-                box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.08);
+                padding: 0.65rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -6px 28px rgba(15, 23, 42, 0.1);
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.65rem;
+                z-index: 1000;
+                border-top: 1px solid var(--c-border);
+                margin: 0 !important;
+                box-sizing: border-box;
+            }
+
+            .checkout-sticky-footer #checkout-countdown-card {
+                margin-bottom: 0 !important;
+                border-radius: 12px !important;
+            }
+
+            .checkout-sticky-footer #checkout-countdown-card .co-timer-inner {
+                height: 46px !important;
+            }
+
+            .checkout-sticky-pay-row {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 gap: 1rem;
-                z-index: 1000;
-                border-top: 1px solid var(--c-border);
-                margin: 0;
+                width: 100%;
+                padding-top: 0.15rem;
             }
 
             .checkout-sticky-footer .summary-total {
@@ -555,12 +574,12 @@
 
             .checkout-sticky-footer .btn-pay {
                 margin: 0;
-                width: auto;
-                padding: 0.8rem 1.5rem;
-                font-size: 0.95rem;
+                width: auto !important;
+                padding: 0.8rem 1.35rem !important;
+                font-size: 0.92rem !important;
                 flex-shrink: 0;
                 flex: 1;
-                max-width: 200px;
+                max-width: 210px;
             }
 
             .secure-badge {
@@ -1626,6 +1645,7 @@
                     <div class="co-right">
 
                         {{-- ══ COUNTDOWN TIMER CARD ══ --}}
+                        <div id="co-timer-desktop-slot">
                         <div id="checkout-countdown-card" style="
                                                                         background: linear-gradient(135deg, #1eb349 0%, #17963d 60%, #0f7a30 100%);
                                                                         border-radius: 14px;
@@ -1634,7 +1654,7 @@
                                                                         overflow: hidden;
                                                                         box-shadow: 0 4px 18px rgba(30,179,73,0.22);
                                                                     ">
-                            <div style="display:flex;align-items:center;gap:0;height:52px;">
+                            <div class="co-timer-inner" style="display:flex;align-items:center;gap:0;height:52px;">
                                 {{-- Time block --}}
                                 <div style="
                                                                                 display:flex;
@@ -1684,6 +1704,7 @@
                                                                             "></div>
                             </div>
                         </div>
+                        </div>
                         <script>
                             (function () {
                                 var TOTAL = 10 * 60; // 10 minutes in seconds
@@ -1704,7 +1725,30 @@
                                 var bar = document.getElementById('checkout-timer-bar');
                                 var card = document.getElementById('checkout-countdown-card');
 
+                                function syncCheckoutTimerPosition() {
+                                    var desktopSlot = document.getElementById('co-timer-desktop-slot');
+                                    var stickyFooter = document.getElementById('checkout-sticky-footer');
+                                    if (!card || !desktopSlot || !stickyFooter) return;
+                                    if (window.innerWidth <= 768) {
+                                        if (card.parentNode !== stickyFooter) {
+                                            stickyFooter.insertBefore(card, stickyFooter.firstChild);
+                                        }
+                                    } else {
+                                        if (card.parentNode !== desktopSlot) {
+                                            desktopSlot.appendChild(card);
+                                        }
+                                    }
+                                }
+
+                                if (document.readyState === 'loading') {
+                                    document.addEventListener('DOMContentLoaded', syncCheckoutTimerPosition);
+                                } else {
+                                    syncCheckoutTimerPosition();
+                                }
+                                window.addEventListener('resize', syncCheckoutTimerPosition);
+
                                 function update() {
+                                    if (!display || !bar || !card) return;
                                     var remaining = Math.max(0, endTime - Math.floor(Date.now() / 1000));
                                     var pct = (remaining / TOTAL) * 100;
                                     var m = Math.floor(remaining / 60);
@@ -2014,44 +2058,46 @@
                                 </button>
                             </div>
 
-                            <div class="checkout-sticky-footer" style="margin-top: 1.5rem;">
-                                <div class="summary-total" style="margin-top:0; padding-top:1rem;">
-                                    <span>Total</span>
+                            <div class="checkout-sticky-footer" id="checkout-sticky-footer" style="margin-top: 1.5rem;">
+                                <div class="checkout-sticky-pay-row">
+                                    <div class="summary-total" style="margin-top:0; padding-top:1rem;">
+                                        <span>Total</span>
+                                        @if($summary['subtotal'] <= 0)
+                                            <span id="total-row-val"
+                                                style="color:#16a34a;font-size:1.3rem;font-weight:900;letter-spacing:-0.5px;">GRATIS</span>
+                                        @else
+                                            <span id="total-row-val">Rp
+                                                {{ number_format($summary['subtotal'] + $pfAmt + $afAmt + $ticketTaxTotal, 0, ',', '.') }}</span>
+                                        @endif
+                                    </div>
                                     @if($summary['subtotal'] <= 0)
-                                        <span id="total-row-val"
-                                            style="color:#16a34a;font-size:1.3rem;font-weight:900;letter-spacing:-0.5px;">GRATIS</span>
+                                        @if($hasFreeRequirements && auth()->guest())
+                                            <a href="{{ route('checkout.login', ['redirect' => request()->fullUrl()]) }}"
+                                                id="btn-claim-free" class="btn-pay"
+                                                style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:0.9rem;font-size:0.95rem;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 4px 15px rgba(245,158,11,0.25);">
+                                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+                                                    viewBox="0 0 24 24">
+                                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                                                    <polyline points="10 17 15 12 10 7" />
+                                                    <line x1="15" y1="12" x2="3" y2="12" />
+                                                </svg>
+                                                <span>Masuk untuk Klaim Gratis</span>
+                                            </a>
+                                        @elseif($hasFreeRequirements)
+                                            <button type="submit" id="btn-claim-free" class="btn-pay" onclick="prepareSubmit(event)"
+                                                style="background:#94a3b8;cursor:not-allowed;box-shadow:none;" disabled>
+                                                <span id="btn-claim-text">Klaim Gratis</span>
+                                            </button>
+                                        @else
+                                            <button type="submit" class="btn-pay" onclick="prepareSubmit(event)"
+                                                style="background:linear-gradient(135deg,#16a34a,#22c55e);">Dapatkan Sekarang
+                                                (Gratis)</button>
+                                        @endif
                                     @else
-                                        <span id="total-row-val">Rp
-                                            {{ number_format($summary['subtotal'] + $pfAmt + $afAmt + $ticketTaxTotal, 0, ',', '.') }}</span>
+                                        <button type="submit" class="btn-pay" onclick="prepareSubmit(event)">Pilih
+                                            Pembayaran</button>
                                     @endif
                                 </div>
-                                @if($summary['subtotal'] <= 0)
-                                    @if($hasFreeRequirements && auth()->guest())
-                                        <a href="{{ route('checkout.login', ['redirect' => request()->fullUrl()]) }}"
-                                            id="btn-claim-free"
-                                            style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:0.9rem;font-size:0.95rem;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 4px 15px rgba(245,158,11,0.25);">
-                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
-                                                viewBox="0 0 24 24">
-                                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                                                <polyline points="10 17 15 12 10 7" />
-                                                <line x1="15" y1="12" x2="3" y2="12" />
-                                            </svg>
-                                            <span>Masuk untuk Klaim Gratis</span>
-                                        </a>
-                                    @elseif($hasFreeRequirements)
-                                        <button type="submit" id="btn-claim-free" class="btn-pay" onclick="prepareSubmit(event)"
-                                            style="background:#94a3b8;cursor:not-allowed;box-shadow:none;" disabled>
-                                            <span id="btn-claim-text">Klaim Gratis</span>
-                                        </button>
-                                    @else
-                                        <button type="submit" class="btn-pay" onclick="prepareSubmit(event)"
-                                            style="background:linear-gradient(135deg,#16a34a,#22c55e);">Dapatkan Sekarang
-                                            (Gratis)</button>
-                                    @endif
-                                @else
-                                    <button type="submit" class="btn-pay" onclick="prepareSubmit(event)">Pilih
-                                        Pembayaran</button>
-                                @endif
                             </div>
 
                             <div class="secure-badge"
