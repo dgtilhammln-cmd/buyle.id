@@ -838,850 +838,843 @@
                             </div>
                         </div>
                     @else
-                            {{-- LOGGED IN BUYER INFO --}}
-                            <div class="co-section" style="margin-bottom:1.5rem;">
-                                <div class="co-section-title">
-                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                        <polyline points="22 4 12 14.01 9 11.01" />
-                                    </svg>
-                                    Data Pembeli (Sudah Login)
-                                </div>
-                                <div style="font-size:0.95rem; color:#0F172A; font-weight:800;">
-                                    {{ auth()->user()->name }} <span
-                                        style="font-weight:500; color:#64748B; font-size:0.85rem;">({{ auth()->user()->email }})</span>
-                                </div>
-                                <div
-                                    style="font-size:0.8rem; color:#64748B; margin-top:0.35rem; display:flex; align-items:center; gap:0.4rem;">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <path d="M12 6v6l4 2" />
-                                    </svg>
-                                    Pesanan Anda akan diproses & tersimpan otomatis di Dashboard Akun Anda.
-                                </div>
+                        {{-- LOGGED IN BUYER INFO --}}
+                        <div class="co-section" style="margin-bottom:1.5rem;">
+                            <div class="co-section-title">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                                Data Pembeli (Sudah Login)
                             </div>
-                        @endguest
+                            <div style="font-size:0.95rem; color:#0F172A; font-weight:800;">
+                                {{ auth()->user()->name }} <span
+                                    style="font-weight:500; color:#64748B; font-size:0.85rem;">({{ auth()->user()->email }})</span>
+                            </div>
+                            <div
+                                style="font-size:0.8rem; color:#64748B; margin-top:0.35rem; display:flex; align-items:center; gap:0.4rem;">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 6v6l4 2" />
+                                </svg>
+                                Pesanan Anda akan diproses & tersimpan otomatis di Dashboard Akun Anda.
+                            </div>
+                        </div>
+                    @endguest
 
-                        {{-- CONDITIONAL CHECKOUT FORM BY PRODUCT CATEGORY / TYPE --}}
+                    {{-- CONDITIONAL CHECKOUT FORM BY PRODUCT CATEGORY / TYPE --}}
 
-                        @if($summary['checkout_type'] === 'goods')
-                            {{-- A. FORM PENGIRIMAN LENGKAP (PRODUK KATEGORI BARANG) --}}
-                            <div class="co-section" style="margin-bottom:1.5rem;">
-                                <div class="co-section-title">
-                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                        <circle cx="12" cy="10" r="3" />
-                                    </svg>
-                                    Alamat Pengiriman (Produk Barang)
+                    @if($summary['checkout_type'] === 'goods')
+                        {{-- A. FORM PENGIRIMAN LENGKAP (PRODUK KATEGORI BARANG) --}}
+                        <div class="co-section" style="margin-bottom:1.5rem;">
+                            <div class="co-section-title">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                    <circle cx="12" cy="10" r="3" />
+                                </svg>
+                                Alamat Pengiriman (Produk Barang)
+                            </div>
+
+                            @if(auth()->check() && $addresses->count() > 0)
+                                <div class="form-group">
+                                    <label class="form-label">Pilih Alamat Tersimpan</label>
+                                    <select name="address_id" id="address_id_select" class="form-input"
+                                        onchange="toggleNewAddress()">
+                                        @foreach($addresses as $addr)
+                                            <option value="{{ $addr->id }}" data-city="{{ $addr->city }}"
+                                                data-province="{{ $addr->province }}"
+                                                data-full-address="{{ $addr->address }}, {{ $addr->district }}, {{ $addr->city }}, {{ $addr->province }}">
+                                                {{ $addr->label }} - {{ $addr->receiver_name }} ({{ $addr->city }},
+                                                {{ $addr->province }})
+                                            </option>
+                                        @endforeach
+                                        <option value="new">+ Tambah Alamat Baru</option>
+                                    </select>
                                 </div>
 
-                                @if(auth()->check() && $addresses->count() > 0)
-                                    <div class="form-group">
-                                        <label class="form-label">Pilih Alamat Tersimpan</label>
-                                        <select name="address_id" id="address_id_select" class="form-input"
-                                            onchange="toggleNewAddress()">
-                                            @foreach($addresses as $addr)
-                                                <option value="{{ $addr->id }}" data-city="{{ $addr->city }}"
-                                                    data-province="{{ $addr->province }}"
-                                                    data-full-address="{{ $addr->address }}, {{ $addr->district }}, {{ $addr->city }}, {{ $addr->province }}">
-                                                    {{ $addr->label }} - {{ $addr->receiver_name }} ({{ $addr->city }},
-                                                    {{ $addr->province }})
-                                                </option>
-                                            @endforeach
-                                            <option value="new">+ Tambah Alamat Baru</option>
-                                        </select>
-                                    </div>
-
-                                    {{-- City selector for ongkir (shown only when using saved address) --}}
-                                    <div id="saved_addr_city_wrap" style="margin-top:0;">
-                                        <div
-                                            style="background:#FFF9EC;border:1px dashed #F59E0B;border-radius:12px;padding:1rem 1.25rem;">
-                                            <p
-                                                style="font-size:0.82rem;font-weight:700;color:#92400E;margin:0 0 0.75rem; display:flex; align-items:center; gap:6px;">
-                                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                                                    viewBox="0 0 24 24">
-                                                    <path d="M5 18H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2" />
-                                                    <path d="M19 8h-4v6h4l3 3v-5l-3-3z" />
-                                                    <circle cx="7" cy="18" r="2" />
-                                                    <circle cx="17" cy="18" r="2" />
-                                                </svg>
-                                                Pilih Kota Tujuan untuk Kalkulasi Ongkir
-                                            </p>
-                                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
-                                                <div>
-                                                    <label class="form-label" style="font-size:0.78rem;">Provinsi</label>
-                                                    <select id="saved_province_select" class="form-input"
-                                                        style="font-size:0.85rem;">
-                                                        <option value="">Loading...</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label class="form-label" style="font-size:0.78rem;">Kota / Kabupaten</label>
-                                                    <select id="saved_city_select" class="form-input" style="font-size:0.85rem;">
-                                                        <option value="">Pilih Provinsi Dulu</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <input type="hidden" id="saved_city_id" value="">
-                                        </div>
-                                    </div>
-                                @else
-                                    <input type="hidden" name="address_id" id="address_id_select" value="new">
-                                @endif
-
-                                <div id="new_address_form"
-                                    style="{{ (auth()->check() && $addresses->count() > 0) ? 'display:none;margin-top:1.5rem;padding-top:1.5rem;border-top:1px dashed #E2E8F0;' : '' }}">
-
+                                {{-- City selector for ongkir (shown only when using saved address) --}}
+                                <div id="saved_addr_city_wrap" style="margin-top:0;">
                                     <div
-                                        style="margin-bottom:1.5rem;background:#F0F9FF;border:1px dashed #bbf7d0;padding:1.25rem;border-radius:12px;display:flex;flex-direction:column;gap:0.75rem;align-items:flex-start;">
-                                        <div style="font-size:0.9rem;font-weight:600;color:#15803d;">Opsi Otomatis (Rekomendasi)
-                                        </div>
-                                        <div style="font-size:0.8rem;color:#0C4A6E;margin-top:-0.5rem;">Izinkan akses GPS untuk
-                                            mengisi alamat lengkap Anda secara otomatis (Akurat & Realtime).</div>
-                                        <button type="button" id="btn_get_location" onclick="getLocation()"
-                                            style="background:#1eb349;color:#fff;border:none;border-radius:8px;padding:0.6rem 1rem;font-size:0.85rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem;transition:background 0.2s;">
+                                        style="background:#FFF9EC;border:1px dashed #F59E0B;border-radius:12px;padding:1rem 1.25rem;">
+                                        <p
+                                            style="font-size:0.82rem;font-weight:700;color:#92400E;margin:0 0 0.75rem; display:flex; align-items:center; gap:6px;">
                                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
                                                 viewBox="0 0 24 24">
-                                                <path
-                                                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
-                                                <circle cx="12" cy="9" r="2.5" />
+                                                <path d="M5 18H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2" />
+                                                <path d="M19 8h-4v6h4l3 3v-5l-3-3z" />
+                                                <circle cx="7" cy="18" r="2" />
+                                                <circle cx="17" cy="18" r="2" />
                                             </svg>
-                                            Gunakan Lokasi Saat Ini (GPS)
-                                        </button>
-                                        <div id="loc_status"
-                                            style="font-size:0.75rem;font-weight:600;color:var(--c-muted);display:none;"></div>
-                                    </div>
-
-                                    <!-- HIDDEN COORDS -->
-                                    <input type="hidden" name="new_address_lat" id="new_addr_lat">
-                                    <input type="hidden" name="new_address_lng" id="new_addr_lng">
-
-                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-                                        <div class="form-group">
-                                            <label class="form-label">Nama Penerima</label>
-                                            <input type="text" name="new_address_receiver" id="new_addr_receiver"
-                                                class="form-input" placeholder="Nama penerima paket">
+                                            Pilih Kota Tujuan untuk Kalkulasi Ongkir
+                                        </p>
+                                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                                            <div>
+                                                <label class="form-label" style="font-size:0.78rem;">Provinsi</label>
+                                                <select id="saved_province_select" class="form-input" style="font-size:0.85rem;">
+                                                    <option value="">Loading...</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="form-label" style="font-size:0.78rem;">Kota / Kabupaten</label>
+                                                <select id="saved_city_select" class="form-input" style="font-size:0.85rem;">
+                                                    <option value="">Pilih Provinsi Dulu</option>
+                                                </select>
+                                            </div>
                                         </div>
-                                        <div class="form-group">
-                                            <label class="form-label">No. Telepon Penerima</label>
-                                            <input type="text" name="new_address_phone" id="new_addr_phone" class="form-input"
-                                                placeholder="08xxxxxxxxxx">
-                                        </div>
-                                    </div>
-
-                                    {{-- Indo Regions & RajaOngkir API --}}
-                                    <input type="hidden" name="new_address_province" id="province_name">
-                                    <input type="hidden" name="new_address_city" id="city_name">
-                                    <input type="hidden" name="new_address_district" id="district_name">
-
-                                    <div class="form-group">
-                                        <label class="form-label">Provinsi <span style="color:#EF4444;">*</span></label>
-                                        <select id="province_select" class="form-input">
-                                            <option value="">Loading Provinsi...</option>
-                                        </select>
-                                    </div>
-                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-                                        <div class="form-group">
-                                            <label class="form-label">Kota / Kabupaten <span
-                                                    style="color:#EF4444;">*</span></label>
-                                            <select id="city_select" class="form-input">
-                                                <option value="">Pilih Provinsi Dulu</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label class="form-label">Kecamatan <span style="color:#EF4444;">*</span></label>
-                                            <select id="district_select" class="form-input">
-                                                <option value="">Pilih Kota Dulu</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-                                        <div class="form-group">
-                                            <label class="form-label">Kelurahan / Desa <span
-                                                    style="font-weight:400;color:#94a3b8;">(Opsional)</span></label>
-                                            <select id="subdistrict_select" class="form-input">
-                                                <option value="">Pilih Kecamatan Dulu</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label class="form-label">Kode Pos <span style="color:#EF4444;">*</span></label>
-                                            <input type="text" name="new_address_postal" id="new_addr_postal" class="form-input"
-                                                placeholder="Kode Pos (contoh: 60111)">
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group mb-0">
-                                        <label class="form-label">Kategori Alamat (Rumah/Kantor)</label>
-                                        <select name="new_address_label" id="new_addr_label" class="form-input">
-                                            <option value="Rumah">Rumah</option>
-                                            <option value="Kantor">Kantor</option>
-                                            <option value="Lainnya">Lainnya</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="form-group mb-0" style="margin-top:1rem;">
-                                        <label class="form-label">Alamat Lengkap (Nama Jalan, Gedung, RT/RW)</label>
-                                        <textarea name="new_address_full" id="new_addr_full" class="form-input" rows="3"
-                                            placeholder="Masukkan detail alamat lengkap..."></textarea>
+                                        <input type="hidden" id="saved_city_id" value="">
                                     </div>
                                 </div>
-                            </div>
+                            @else
+                                <input type="hidden" name="address_id" id="address_id_select" value="new">
+                            @endif
 
-                            {{-- METODE PENGIRIMAN EKSPEDISI BARANG --}}
-                            <div class="co-section" style="margin-bottom:1.5rem;">
-                                <div class="co-section-title">
-                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <rect x="1" y="3" width="15" height="13" />
-                                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                                        <circle cx="5.5" cy="18.5" r="2.5" />
-                                        <circle cx="18.5" cy="18.5" r="2.5" />
-                                    </svg>
-                                    Pilih Metode Pengiriman (Kurir)
-                                </div>
-                                <div class="form-group mb-0">
-                                    <label class="form-label">Pilih Kurir Ekspedisi</label>
-                                    <select name="courier_name" id="courier_name_select" class="form-input" required>
-                                        <option value="">Pilih kurir pengiriman...</option>
-                                        @forelse($couriers ?? [] as $courier)
-                                            <option value="{{ $courier->code }}">{{ $courier->name }}</option>
-                                        @empty
-                                            <option value="jne">JNE Express</option>
-                                            <option value="jnt">J&T Express</option>
-                                        @endforelse
-                                    </select>
+                            <div id="new_address_form"
+                                style="{{ (auth()->check() && $addresses->count() > 0) ? 'display:none;margin-top:1.5rem;padding-top:1.5rem;border-top:1px dashed #E2E8F0;' : '' }}">
 
-                                    <div id="ongkir_loading"
-                                        style="display:none; align-items:center; gap:0.5rem; font-size:0.85rem; color:#1eb349; margin-top:1rem; font-weight:600;">
-                                        <svg style="animation: spin 1s linear infinite;" width="18" height="18" fill="none"
-                                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path
-                                                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83">
-                                            </path>
+                                <div
+                                    style="margin-bottom:1.5rem;background:#F0F9FF;border:1px dashed #bbf7d0;padding:1.25rem;border-radius:12px;display:flex;flex-direction:column;gap:0.75rem;align-items:flex-start;">
+                                    <div style="font-size:0.9rem;font-weight:600;color:#15803d;">Opsi Otomatis (Rekomendasi)
+                                    </div>
+                                    <div style="font-size:0.8rem;color:#0C4A6E;margin-top:-0.5rem;">Izinkan akses GPS untuk
+                                        mengisi alamat lengkap Anda secara otomatis (Akurat & Realtime).</div>
+                                    <button type="button" id="btn_get_location" onclick="getLocation()"
+                                        style="background:#1eb349;color:#fff;border:none;border-radius:8px;padding:0.6rem 1rem;font-size:0.85rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:0.5rem;transition:background 0.2s;">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                                            viewBox="0 0 24 24">
+                                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+                                            <circle cx="12" cy="9" r="2.5" />
                                         </svg>
-                                        Menghitung ongkir...
+                                        Gunakan Lokasi Saat Ini (GPS)
+                                    </button>
+                                    <div id="loc_status"
+                                        style="font-size:0.75rem;font-weight:600;color:var(--c-muted);display:none;"></div>
+                                </div>
+
+                                <!-- HIDDEN COORDS -->
+                                <input type="hidden" name="new_address_lat" id="new_addr_lat">
+                                <input type="hidden" name="new_address_lng" id="new_addr_lng">
+
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                    <div class="form-group">
+                                        <label class="form-label">Nama Penerima</label>
+                                        <input type="text" name="new_address_receiver" id="new_addr_receiver" class="form-input"
+                                            placeholder="Nama penerima paket">
                                     </div>
-
-                                    <div id="courier_service_container"
-                                        style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                                        <!-- Default empty state -->
-                                        <div
-                                            style="padding: 1rem; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; color: #64748B; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-                                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"
-                                                viewBox="0 0 24 24">
-                                                <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                            </svg>
-                                            Pilih kota dan kurir terlebih dahulu untuk melihat opsi pengiriman.
-                                        </div>
+                                    <div class="form-group">
+                                        <label class="form-label">No. Telepon Penerima</label>
+                                        <input type="text" name="new_address_phone" id="new_addr_phone" class="form-input"
+                                            placeholder="08xxxxxxxxxx">
                                     </div>
+                                </div>
 
-                                    <!-- Hidden input required for form submission -->
-                                    <input type="hidden" name="courier_service" id="courier_service_hidden" required>
-                                </div>
-                            </div>
-
-                        @elseif($summary['checkout_type'] === 'food' || $summary['checkout_type'] === 'food_service')
-                            {{-- B. FORM KULINER / F&B (RESTO, CAFE, MAKANAN & MINUMAN) --}}
-                            <div class="co-section" style="margin-bottom:1.5rem;">
-                                <div class="co-section-title">
-                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                    </svg>
-                                    Pilihan Layanan & Pengantaran (Kuliner / FnB)
-                                </div>
-                                <div style="font-size:0.82rem; color:#64748B; margin-bottom:1.25rem; line-height:1.45;">
-                                    Pilih jenis layanan pesanan makanan/minuman Anda:
-                                </div>
+                                {{-- Indo Regions & RajaOngkir API --}}
+                                <input type="hidden" name="new_address_province" id="province_name">
+                                <input type="hidden" name="new_address_city" id="city_name">
+                                <input type="hidden" name="new_address_district" id="district_name">
 
                                 <div class="form-group">
-                                    <label class="form-label" style="font-weight:700; color:#0F172A;">Opsi Pesanan / Pengantaran
-                                        <span style="color:#EF4444;">*</span></label>
-                                    <select name="fnb_service_type" id="fnb_service_type_select" class="form-input"
-                                        onchange="toggleFnbFields(this.value)" required>
-                                        <option value="dine_in">Makan di Tempat (Dine-In / Antar ke Meja)</option>
-                                        <option value="delivery" selected>Delivery / Antar ke Alamat</option>
-                                        <option value="takeaway">Takeaway / Ambil Sendiri di Toko</option>
+                                    <label class="form-label">Provinsi <span style="color:#EF4444;">*</span></label>
+                                    <select id="province_select" class="form-input">
+                                        <option value="">Loading Provinsi...</option>
+                                    </select>
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                    <div class="form-group">
+                                        <label class="form-label">Kota / Kabupaten <span style="color:#EF4444;">*</span></label>
+                                        <select id="city_select" class="form-input">
+                                            <option value="">Pilih Provinsi Dulu</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Kecamatan <span style="color:#EF4444;">*</span></label>
+                                        <select id="district_select" class="form-input">
+                                            <option value="">Pilih Kota Dulu</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                                    <div class="form-group">
+                                        <label class="form-label">Kelurahan / Desa <span
+                                                style="font-weight:400;color:#94a3b8;">(Opsional)</span></label>
+                                        <select id="subdistrict_select" class="form-input">
+                                            <option value="">Pilih Kecamatan Dulu</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Kode Pos <span style="color:#EF4444;">*</span></label>
+                                        <input type="text" name="new_address_postal" id="new_addr_postal" class="form-input"
+                                            placeholder="Kode Pos (contoh: 60111)">
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <label class="form-label">Kategori Alamat (Rumah/Kantor)</label>
+                                    <select name="new_address_label" id="new_addr_label" class="form-input">
+                                        <option value="Rumah">Rumah</option>
+                                        <option value="Kantor">Kantor</option>
+                                        <option value="Lainnya">Lainnya</option>
                                     </select>
                                 </div>
 
-                                <div id="fnb_field_dine_in" style="display:none;" class="form-group mb-0">
-                                    <label class="form-label" style="font-weight:700;">Nomor Meja / Area Duduk <span
-                                            style="color:#EF4444;">*</span></label>
-                                    <input type="text" name="fnb_table_number" id="fnb_table_number_input" class="form-input"
-                                        placeholder="Contoh: Meja No. 05 / Area Outdoor lantai 2">
-                                </div>
-
-                                <div id="fnb_field_delivery" class="form-group mb-0">
-                                    <label class="form-label" style="font-weight:700;">Alamat Pengantaran Lengkap & Patokan
-                                        <span style="color:#EF4444;">*</span></label>
-                                    <textarea name="new_address_full" id="fnb_delivery_address_input" class="form-input"
-                                        rows="3"
-                                        placeholder="Contoh: Jl. Raya Kebon Jeruk No. 12 (Seberang Indomaret, pagar hitam, rumah cat hijau)..."></textarea>
-                                </div>
-
-                                <div id="fnb_field_takeaway" style="display:none;" class="form-group mb-0">
-                                    <label class="form-label" style="font-weight:700;">Estimasi Jam Pengambilan /
-                                        Pick-Up</label>
-                                    <input type="text" name="fnb_pickup_time" id="fnb_pickup_time_input" class="form-input"
-                                        placeholder="Contoh: Diambil jam 13:30 WIB / Ditinggal di meja kasir">
+                                <div class="form-group mb-0" style="margin-top:1rem;">
+                                    <label class="form-label">Alamat Lengkap (Nama Jalan, Gedung, RT/RW)</label>
+                                    <textarea name="new_address_full" id="new_addr_full" class="form-input" rows="3"
+                                        placeholder="Masukkan detail alamat lengkap..."></textarea>
                                 </div>
                             </div>
-                        @else
-                            {{-- C. FORM DIGITAL / TICKETING / JASA --}}
+                        </div>
 
-                            {{-- ============================================================ --}}
-                            {{-- Card: Atas Nama Tiket — Support Multi-Qty, Anti-Konflik --}}
-                            {{-- Nama field: ticket_holders[{product_id}][] (array per produk) --}}
-                            {{-- Tampil HANYA jika ada produk bertipe ticket / tiket / event --}}
-                            {{-- ============================================================ --}}
+                        {{-- METODE PENGIRIMAN EKSPEDISI BARANG --}}
+                        <div class="co-section" style="margin-bottom:1.5rem;">
+                            <div class="co-section-title">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <rect x="1" y="3" width="15" height="13" />
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                                    <circle cx="5.5" cy="18.5" r="2.5" />
+                                    <circle cx="18.5" cy="18.5" r="2.5" />
+                                </svg>
+                                Pilih Metode Pengiriman (Kurir)
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label">Pilih Kurir Ekspedisi</label>
+                                <select name="courier_name" id="courier_name_select" class="form-input" required>
+                                    <option value="">Pilih kurir pengiriman...</option>
+                                    @forelse($couriers ?? [] as $courier)
+                                        <option value="{{ $courier->code }}">{{ $courier->name }}</option>
+                                    @empty
+                                        <option value="jne">JNE Express</option>
+                                        <option value="jnt">J&T Express</option>
+                                    @endforelse
+                                </select>
+
+                                <div id="ongkir_loading"
+                                    style="display:none; align-items:center; gap:0.5rem; font-size:0.85rem; color:#1eb349; margin-top:1rem; font-weight:600;">
+                                    <svg style="animation: spin 1s linear infinite;" width="18" height="18" fill="none"
+                                        stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83">
+                                        </path>
+                                    </svg>
+                                    Menghitung ongkir...
+                                </div>
+
+                                <div id="courier_service_container"
+                                    style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <!-- Default empty state -->
+                                    <div
+                                        style="padding: 1rem; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; color: #64748B; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            viewBox="0 0 24 24">
+                                            <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        Pilih kota dan kurir terlebih dahulu untuk melihat opsi pengiriman.
+                                    </div>
+                                </div>
+
+                                <!-- Hidden input required for form submission -->
+                                <input type="hidden" name="courier_service" id="courier_service_hidden" required>
+                            </div>
+                        </div>
+
+                    @elseif($summary['checkout_type'] === 'food' || $summary['checkout_type'] === 'food_service')
+                        {{-- B. FORM KULINER / F&B (RESTO, CAFE, MAKANAN & MINUMAN) --}}
+                        <div class="co-section" style="margin-bottom:1.5rem;">
+                            <div class="co-section-title">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                </svg>
+                                Pilihan Layanan & Pengantaran (Kuliner / FnB)
+                            </div>
+                            <div style="font-size:0.82rem; color:#64748B; margin-bottom:1.25rem; line-height:1.45;">
+                                Pilih jenis layanan pesanan makanan/minuman Anda:
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" style="font-weight:700; color:#0F172A;">Opsi Pesanan / Pengantaran
+                                    <span style="color:#EF4444;">*</span></label>
+                                <select name="fnb_service_type" id="fnb_service_type_select" class="form-input"
+                                    onchange="toggleFnbFields(this.value)" required>
+                                    <option value="dine_in">Makan di Tempat (Dine-In / Antar ke Meja)</option>
+                                    <option value="delivery" selected>Delivery / Antar ke Alamat</option>
+                                    <option value="takeaway">Takeaway / Ambil Sendiri di Toko</option>
+                                </select>
+                            </div>
+
+                            <div id="fnb_field_dine_in" style="display:none;" class="form-group mb-0">
+                                <label class="form-label" style="font-weight:700;">Nomor Meja / Area Duduk <span
+                                        style="color:#EF4444;">*</span></label>
+                                <input type="text" name="fnb_table_number" id="fnb_table_number_input" class="form-input"
+                                    placeholder="Contoh: Meja No. 05 / Area Outdoor lantai 2">
+                            </div>
+
+                            <div id="fnb_field_delivery" class="form-group mb-0">
+                                <label class="form-label" style="font-weight:700;">Alamat Pengantaran Lengkap & Patokan
+                                    <span style="color:#EF4444;">*</span></label>
+                                <textarea name="new_address_full" id="fnb_delivery_address_input" class="form-input" rows="3"
+                                    placeholder="Contoh: Jl. Raya Kebon Jeruk No. 12 (Seberang Indomaret, pagar hitam, rumah cat hijau)..."></textarea>
+                            </div>
+
+                            <div id="fnb_field_takeaway" style="display:none;" class="form-group mb-0">
+                                <label class="form-label" style="font-weight:700;">Estimasi Jam Pengambilan /
+                                    Pick-Up</label>
+                                <input type="text" name="fnb_pickup_time" id="fnb_pickup_time_input" class="form-input"
+                                    placeholder="Contoh: Diambil jam 13:30 WIB / Ditinggal di meja kasir">
+                            </div>
+                        </div>
+                    @else
+                        {{-- C. FORM DIGITAL / TICKETING / JASA --}}
+
+                        {{-- ============================================================ --}}
+                        {{-- Card: Atas Nama Tiket — Support Multi-Qty, Anti-Konflik --}}
+                        {{-- Nama field: ticket_holders[{product_id}][] (array per produk) --}}
+                        {{-- Tampil HANYA jika ada produk bertipe ticket / tiket / event --}}
+                        {{-- ============================================================ --}}
+                        @php
+                            $ticketItems = collect($summary['items'])->filter(function ($item) {
+                                $pType = strtolower($item->product->product_type ?? $item->product->type ?? '');
+                                return in_array($pType, ['ticket', 'tiket', 'event']);
+                            });
+                        @endphp
+
+                        @if($ticketItems->count() > 0)
                             @php
-                                $ticketItems = collect($summary['items'])->filter(function ($item) {
-                                    $pType = strtolower($item->product->product_type ?? $item->product->type ?? '');
-                                    return in_array($pType, ['ticket', 'tiket', 'event']);
-                                });
+                                $authUserName = auth()->check() ? auth()->user()->name : '';
+                                $authUserEmail = auth()->check() ? auth()->user()->email : '';
+                                $ticketSlotCounter = 0; /* global slot index across all items */
                             @endphp
 
-                            @if($ticketItems->count() > 0)
-                                @php
-                                    $authUserName = auth()->check() ? auth()->user()->name : '';
-                                    $authUserEmail = auth()->check() ? auth()->user()->email : '';
-                                    $ticketSlotCounter = 0; /* global slot index across all items */
-                                @endphp
-
-                                <div class="co-section" style="margin-bottom:1.5rem;">
-                                    <div class="co-section-title">
-                                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                            viewBox="0 0 24 24">
-                                            <rect x="2" y="7" width="20" height="14" rx="2" />
-                                            <path d="M16 3l-4 4-4-4" />
-                                            <path d="M12 11v6" />
-                                        </svg>
-                                        Atas Nama Pemegang Tiket
-                                    </div>
-
-                                    {{-- Loop setiap item tiket × (qty × ticket_pax) --}}
-                                    @php
-                                        $productSlotCounters = [];
-                                    @endphp
-                                    @foreach($ticketItems as $item)
-                                        @php
-                                            $pid = $item->product_id ?? ($item->product->id ?? 0);
-                                            $pname = $item->product->name ?? 'Produk';
-                                            $vName = $item->variantValue?->value ?? ($item->variant_name ?? '');
-                                            $qty = max(1, (int) ($item->qty ?? 1));
-                                            $paxMultiplier = max(1, (int) ($item->variantValue?->ticket_pax ?: ($item->product?->ticket_pax ?: 1)));
-                                            $totalItemPax = $qty * $paxMultiplier;
-                                            $oldVals = old("ticket_holders.{$pid}", []);
-                                            $oldIdTypes = old("ticket_id_types.{$pid}", []);
-                                            $oldNiks = old("ticket_niks.{$pid}", []);
-                                            if (!isset($productSlotCounters[$pid])) {
-                                                $productSlotCounters[$pid] = 0;
-                                            }
-                                        @endphp
-
-                                        @for($ticketIdx = 0; $ticketIdx < $totalItemPax; $ticketIdx++)
-                                            @php
-                                                $productSlotIdx = $productSlotCounters[$pid]++;
-                                                $isFirstSlot = ($ticketSlotCounter === 0);
-                                                $itemTitleWithVariant = $vName ? "{$pname} ({$vName})" : $pname;
-                                                $slotLabel = ($totalItemPax > 1 || $ticketItems->count() > 1)
-                                                    ? "{$itemTitleWithVariant} — Tiket #" . ($ticketIdx + 1)
-                                                    : "Pemegang Tiket";
-                                                $defaultVal = $isFirstSlot && auth()->check() ? $authUserName : ($oldVals[$productSlotIdx] ?? '');
-                                                $defaultIdType = $oldIdTypes[$productSlotIdx] ?? 'KTP';
-                                                $defaultNik = $oldNiks[$productSlotIdx] ?? '';
-
-                                                // Otomatis isi NIK jika pengguna sudah login dan punya NIK tersimpan / pernah beli tiket
-                                                if ($isFirstSlot && auth()->check() && empty($defaultNik)) {
-                                                    $userAutoNik = auth()->user()->resolved_nik ?? auth()->user()->nik;
-                                                    if (!empty($userAutoNik)) {
-                                                        $defaultNik = $userAutoNik;
-                                                        $defaultIdType = 'KTP';
-                                                    }
-                                                }
-                                                $inputId = "ticket_holder_{$pid}_{$productSlotIdx}";
-                                                $typeId = "ticket_id_type_{$pid}_{$productSlotIdx}";
-                                                $nikId = "ticket_nik_{$pid}_{$productSlotIdx}";
-                                                $ticketSlotCounter++;
-                                            @endphp
-
-                                            <div class="ticket-holder-row"
-                                                style="margin-bottom:{{ $ticketIdx < $totalItemPax - 1 ? '1rem' : '0' }};
-                                                       {{ !$loop->last || $ticketIdx < $totalItemPax - 1 ? 'padding-bottom:1rem;border-bottom:1px dashed #E2E8F0;' : '' }}">
-
-                                                {{-- Slot label dengan nomor tiket --}}
-                                                <div
-                                                    style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
-                                                    <label for="{{ $inputId }}"
-                                                        style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-                                                        <span
-                                                            style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:{{ $isFirstSlot ? 'linear-gradient(135deg,#1eb349,#a5cf37)' : '#E2E8F0' }};color:{{ $isFirstSlot ? '#fff' : '#64748B' }};font-size:0.72rem;font-weight:800;flex-shrink:0;">
-                                                            {{ $ticketSlotCounter }}
-                                                        </span>
-                                                        <span>{{ $slotLabel }}</span>
-                                                        @if($paxMultiplier > 1)
-                                                            <span style="background:#EFF6FF;color:#1D4ED8;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid #BFDBFE;">
-                                                                Bundling {{ $paxMultiplier }} Tiket
-                                                            </span>
-                                                        @endif
-                                                        <span style="color:#EF4444;">*</span>
-                                                    </label>
-
-                                                    {{-- Toggle hanya untuk slot pertama jika login --}}
-                                                    @if($isFirstSlot && auth()->check())
-                                                        <button type="button" id="toggle-slot-{{ $inputId }}"
-                                                            onclick="toggleTicketSlot('{{ $inputId }}', '{{ addslashes($authUserName) }}')"
-                                                            style="font-size:0.72rem;font-weight:700;color:#1eb349;background:none;border:none;cursor:pointer;padding:0.2rem 0.5rem;border-radius:6px;border:1px solid #BBF7D0;background:#F0FDF4;display:flex;align-items:center;gap:0.3rem;white-space:nowrap;">
-                                                            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"
-                                                                viewBox="0 0 24 24">
-                                                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                                            </svg>
-                                                            <span id="toggle-label-{{ $inputId }}">Ganti Nama</span>
-                                                        </button>
-                                                    @endif
-                                                </div>
-
-                                                {{-- Input field --}}
-                                                {{-- Input Nama --}}
-                                                <input type="text" id="{{ $inputId }}" name="ticket_holders[{{ $pid }}][]"
-                                                    class="form-input" value="{{ $defaultVal }}" required
-                                                    placeholder="{{ $isFirstSlot && auth()->check() ? 'Nama dari akun Anda (bisa diganti)' : 'Nama lengkap pemegang tiket #' . ($ticketIdx + 1) . '...' }}"
-                                                    {{ $isFirstSlot && auth()->check() ? 'data-auth-name="' . e($authUserName) . '"' : '' }}
-                                                    style="{{ $isFirstSlot && auth()->check() ? 'background:#F8FAFC;' : '' }}">
-
-                                                {{-- Field Identitas Resmi (Dropdown Premium + Input Nomor) --}}
-                                                <div style="margin-top:0.65rem;">
-                                                    <label
-                                                        style="font-size:0.78rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:0.35rem;margin-bottom:0.35rem;">
-                                                        <svg width="13" height="13" fill="none" stroke="#1eb349" stroke-width="2.5"
-                                                            viewBox="0 0 24 24">
-                                                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                                                            <path d="M7 8h10M7 12h6M7 16h4" />
-                                                        </svg>
-                                                        Identitas Resmi Pemegang Tiket
-                                                        <span style="color:#EF4444;">*</span>
-                                                    </label>
-
-                                                    <div class="ticket-identity-grid">
-                                                        {{-- Dropdown Jenis Identitas --}}
-                                                        <div>
-                                                            <select id="{{ $typeId }}" name="ticket_id_types[{{ $pid }}][]"
-                                                                class="ticket-id-type-select"
-                                                                onchange="updateIdentitySlot('{{ $pid }}_{{ $productSlotIdx }}')">
-                                                                <option value="KTP" {{ $defaultIdType === 'KTP' ? 'selected' : '' }}>KTP (NIK)
-                                                                </option>
-                                                                <option value="SIM" {{ $defaultIdType === 'SIM' ? 'selected' : '' }}>SIM
-                                                                </option>
-                                                                <option value="Paspor" {{ $defaultIdType === 'Paspor' ? 'selected' : '' }}>
-                                                                    Paspor
-                                                                </option>
-                                                                <option value="Kartu Pelajar" {{ $defaultIdType === 'Kartu Pelajar' ? 'selected' : '' }}>Kartu Pelajar / KTM</option>
-                                                                <option value="Lainnya" {{ $defaultIdType === 'Lainnya' ? 'selected' : '' }}>
-                                                                    Lainnya</option>
-                                                            </select>
-                                                        </div>
-
-                                                        {{-- Input Nomor Identitas --}}
-                                                        <div>
-                                                            <input type="text" id="{{ $nikId }}" name="ticket_niks[{{ $pid }}][]"
-                                                                class="ticket-id-number-input" value="{{ $defaultNik }}" required
-                                                                placeholder="{{ $defaultIdType === 'KTP' ? 'Nomor KTP (16 digit angka)...' : ($defaultIdType === 'SIM' ? 'Nomor SIM...' : ($defaultIdType === 'Paspor' ? 'Nomor Paspor (Passport No)...' : ($defaultIdType === 'Kartu Pelajar' ? 'Nomor Kartu Pelajar / KTM...' : 'Nomor identitas resmi...'))) }}"
-                                                                {{ $defaultIdType === 'KTP' ? 'inputmode="numeric"' : '' }} autocomplete="off"
-                                                                oninput="if(document.getElementById('{{ $typeId }}')?.value === 'KTP'){ this.value=this.value.replace(/\D/g,'').slice(0,16); }">
-                                                        </div>
-                                                    </div>
-
-                                                    <div
-                                                        style="font-size:0.71rem;color:#94A3B8;margin-top:0.35rem;display:flex;align-items:center;gap:0.35rem;line-height:1.35;">
-                                                        <svg width="11" height="11" fill="none" stroke="#1eb349" stroke-width="2"
-                                                            viewBox="0 0 24 24" style="flex-shrink:0;">
-                                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                                        </svg>
-                                                        <span>Data identitas dienkripsi &amp; disimpan aman untuk verifikasi e-tiket saat
-                                                            masuk
-                                                            ke venue.</span>
-                                                    </div>
-                                                </div>
-
-                                                {{-- ═══ DYNAMIC CUSTOM FIELDS PER EVENT ═══ --}}
-                                                @php
-                                                    $customFields = $item->product->custom_fields ?? [];
-                                                    $extraOld = old("ticket_extra.{$pid}.{$productSlotIdx}", []);
-                                                @endphp
-                                                @if(!empty($customFields) && is_array($customFields))
-                                                    <div
-                                                        style="margin-top:0.75rem;padding:0.75rem 0.85rem;background:#F0FDF4;border-radius:10px;border:1px solid #BBF7D0;">
-                                                        <div
-                                                            style="font-size:0.75rem;font-weight:700;color:#166534;margin-bottom:0.55rem;display:flex;align-items:center;gap:0.35rem;">
-                                                            <svg width="13" height="13" fill="none" stroke="#166534" stroke-width="2.2"
-                                                                viewBox="0 0 24 24">
-                                                                <path d="M9 11l3 3L22 4" />
-                                                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                                                            </svg>
-                                                            Data Tambahan Peserta
-                                                        </div>
-                                                        <div
-                                                            style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:0.6rem;">
-                                                            @foreach($customFields as $cf)
-                                                                @php
-                                                                    $fLabel = trim($cf['label'] ?? '');
-                                                                    $fType = $cf['type'] ?? 'text';
-                                                                    $fOptions = $cf['options'] ?? '';
-                                                                    $fReq = !empty($cf['required']);
-                                                                    $valOld = $extraOld[$fLabel] ?? '';
-                                                                    $isFull = ($fType === 'textarea' || strlen($fLabel) > 28);
-                                                                @endphp
-                                                                @if(!empty($fLabel))
-                                                                    <div style="{{ $isFull ? 'grid-column: 1 / -1;' : '' }}">
-                                                                        <label
-                                                                            style="font-size:0.73rem;font-weight:700;color:#334155;display:block;margin-bottom:0.25rem;">
-                                                                            {{ $fLabel }} @if($fReq)<span style="color:#EF4444;">*</span>@else<span
-                                                                            style="font-weight:400;color:#94A3B8;">(opsional)</span>@endif
-                                                                        </label>
-
-                                                                        @if($fType === 'select')
-                                                                            @php
-                                                                                $optList = array_filter(array_map('trim', explode(',', $fOptions)));
-                                                                            @endphp
-                                                                            <select name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
-                                                                                class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;" {{ $fReq ? 'required' : '' }}>
-                                                                                <option value="">— Pilih —</option>
-                                                                                @foreach($optList as $opt)
-                                                                                    <option value="{{ $opt }}" {{ $valOld === $opt ? 'selected' : '' }}>{{ $opt }}
-                                                                                    </option>
-                                                                                @endforeach
-                                                                            </select>
-                                                                        @elseif($fType === 'date')
-                                                                            <input type="date"
-                                                                                name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
-                                                                                class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
-                                                                                value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
-                                                                        @elseif($fType === 'number')
-                                                                            <input type="number"
-                                                                                name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
-                                                                                class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
-                                                                                placeholder="0" value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
-                                                                        @elseif($fType === 'textarea')
-                                                                            <textarea name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
-                                                                                class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
-                                                                                rows="2" placeholder="Isi {{ strtolower($fLabel) }}" {{ $fReq ? 'required' : '' }}>{{ $valOld }}</textarea>
-                                                                        @else
-                                                                            <input type="text"
-                                                                                name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
-                                                                                class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
-                                                                                placeholder="Isi {{ strtolower($fLabel) }}" value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
-                                                                        @endif
-                                                                    </div>
-                                                                @endif
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                                {{-- ═══ END DYNAMIC CUSTOM FIELDS ═══ --}}
-
-                                                @if(!$isFirstSlot)
-                                                    <div style="font-size:0.72rem;color:#94A3B8;margin-top:0.3rem;">Nama sesuai identitas resmi
-                                                        pemegang tiket ini.</div>
-                                                @endif
-                                            </div>
-                                        @endfor
-                                    @endforeach
-
-                                </div>
-                            @endif
-                        @endif
-                        {{-- END: Conditional Checkout Form by Product Type --}}
-
-                        @if($hasFreeRequirements)
-                            {{-- SYARAT FOLLOW / KLAIM PRODUK & TIKET --}}
-                            <div class="co-section" id="freeClaimRequirementsSection"
-                                style="margin-bottom:1.5rem; border: 1.5px solid #86EFAC; background: #FAFCF8;">
-                                <div class="co-section-title" style="color: #15803D; margin-bottom: 0.5rem;">
-                                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
-                                        viewBox="0 0 24 24">
-                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                        <polyline points="9 12 11 14 15 10" />
-                                    </svg>
-                                    {{ $summary['subtotal'] > 0 ? 'Syarat Follow & Join Penyelenggara' : 'Syarat Klaim Gratis' }}
-                                    ({{ count($claimSteps) }})
-                                    @if($requiresScreenshot)
-                                        <span
-                                            style="margin-left:0.5rem;background:#DCFCE7;color:#15803D;font-size:0.65rem;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid #86EFAC;letter-spacing:0.3px;">Wajib</span>
-                                    @endif
-                                </div>
-                                <p style="font-size: 0.82rem; color: #475569; margin: 0 0 1rem; line-height: 1.45;">
-                                    Silakan selesaikan syarat di bawah ini untuk membuka akses:
-                                </p>
-
-                                <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                                    @foreach($claimSteps as $step)
-                                        <div class="claim-step" id="step_{{ $step['step_id'] }}" data-type="timer"
-                                            data-step-key="{{ $step['step_id'] }}"
-                                            style="background:#fff; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.85rem 1rem; transition:all 0.25s; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
-                                            <div
-                                                style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
-                                                <div
-                                                    style="display:flex; align-items:center; gap:0.75rem; min-width:200px; flex:1;">
-                                                    <div id="ico_{{ $step['step_id'] }}"
-                                                        style="width:38px; height:38px; border-radius:10px; background:#F1F5F9; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.3s;">
-                                                        @if($step['icon'] === 'instagram')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E1306C"
-                                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                                                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                                                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'tiktok')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#000000">
-                                                                <path
-                                                                    d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .57.04.84.11V9.41a6.33 6.33 0 0 0-.84-.06 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V9.05a8.27 8.27 0 0 0 4.77 1.52V7.12a4.85 4.85 0 0 1-1-.43z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'x')
-                                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="#000000">
-                                                                <path
-                                                                    d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'youtube')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF0000">
-                                                                <path
-                                                                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'whatsapp')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
-                                                                <path
-                                                                    d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'telegram')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#0088cc">
-                                                                <path
-                                                                    d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'discord')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5865F2">
-                                                                <path
-                                                                    d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'threads')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#000000">
-                                                                <path
-                                                                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.87 14.54c-.66.86-1.57 1.31-2.7 1.31-2.06 0-3.47-1.42-3.47-3.51 0-2.28 1.62-3.76 3.8-3.76 1.83 0 3.03 1.05 3.28 2.76h-1.52c-.22-.97-.93-1.46-1.84-1.46-1.28 0-2.15.93-2.15 2.42 0 1.39.81 2.3 2.05 2.3.83 0 1.43-.37 1.82-.95l.73.89z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'facebook')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2">
-                                                                <path
-                                                                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'linkedin')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#0A66C2">
-                                                                <path
-                                                                    d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'spotify')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#1DB954">
-                                                                <path
-                                                                    d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'github')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#24292e">
-                                                                <path
-                                                                    d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-                                                            </svg>
-                                                        @elseif($step['icon'] === 'pinterest')
-                                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#BD081C">
-                                                                <path
-                                                                    d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.334 1.357-.057.24-.19.29-.44.175-1.649-.767-2.678-3.175-2.678-5.11 0-4.157 3.023-7.978 8.718-7.978 4.577 0 8.134 3.262 8.134 7.623 0 4.549-2.868 8.211-6.849 8.211-1.337 0-2.594-.696-3.025-1.516l-.824 3.143c-.298 1.146-1.104 2.582-1.644 3.452A11.966 11.966 0 0 0 12 24c6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z" />
-                                                            </svg>
-                                                        @else
-                                                            <svg width="20" height="20" fill="none" stroke="#1eb349" stroke-width="2"
-                                                                viewBox="0 0 24 24">
-                                                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                                                                <path
-                                                                    d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                                                            </svg>
-                                                        @endif
-                                                    </div>
-                                                    <div>
-                                                        <div style="font-size:0.875rem; font-weight:700; color:#0F172A;">
-                                                            {{ $step['label'] }}
-                                                        </div>
-                                                        <div style="font-size:0.75rem; color:#64748B;">{{ $step['sublabel'] }}</div>
-                                                    </div>
-                                                </div>
-
-                                                <div style="display:flex; align-items:center; gap:0.5rem; flex-shrink:0;">
-                                                    <span id="timer_{{ $step['step_id'] }}"
-                                                        style="display:none; font-size:0.75rem; font-weight:700; color:#B45309; background:#FEF3C7; padding:0.35rem 0.65rem; border-radius:8px;">
-                                                        <span id="timer_{{ $step['step_id'] }}_txt">Verifikasi dalam 5
-                                                            detik...</span>
-                                                    </span>
-
-                                                    @if($requiresScreenshot)
-                                                        {{-- UPLOAD BUKTI SCREENSHOT PER SOSMED (di sebelah kiri button action) --}}
-                                                        <div class="step-proof-slot" id="slot_{{ $step['step_id'] }}"
-                                                            style="display:inline-flex; align-items:center;">
-                                                            <input type="file" id="file_{{ $step['step_id'] }}" accept="image/*"
-                                                                capture="environment" style="display:none;"
-                                                                onchange="handleStepFileChange(this, '{{ $step['step_id'] }}')">
-
-                                                            <button type="button" onclick="triggerStepUpload('{{ $step['step_id'] }}')"
-                                                                id="btn_upload_{{ $step['step_id'] }}"
-                                                                title="Upload bukti screenshot follow / join untuk {{ $step['label'] }}"
-                                                                style="padding:0.42rem 0.65rem; border-radius:8px; font-size:0.75rem; font-weight:600; background:#F0FDF4; border:1.5px dashed #86EFAC; color:#15803D; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:all 0.2s;">
-                                                                <svg width="13" height="13" fill="none" stroke="currentColor"
-                                                                    stroke-width="2" viewBox="0 0 24 24">
-                                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                                                    <polyline points="17 8 12 3 7 8" />
-                                                                    <line x1="12" y1="3" x2="12" y2="15" />
-                                                                </svg>
-                                                                <span>Upload Bukti</span>
-                                                            </button>
-
-                                                            <div id="preview_{{ $step['step_id'] }}"
-                                                                style="display:none; align-items:center; gap:5px;">
-                                                                <div style="position:relative; width:34px; height:34px; flex-shrink:0;">
-                                                                    <img id="thumb_{{ $step['step_id'] }}" src="" alt="Bukti"
-                                                                        style="width:34px; height:34px; object-fit:cover; border-radius:7px; border:1.5px solid #16A34A; cursor:pointer; display:block;"
-                                                                        onclick="triggerStepUpload('{{ $step['step_id'] }}')"
-                                                                        title="Klik untuk ganti bukti">
-                                                                    <span
-                                                                        style="position:absolute; top:-4px; right:-4px; width:14px; height:14px; background:#16A34A; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:900; box-shadow:0 1px 3px rgba(0,0,0,0.2);">✓</span>
-                                                                </div>
-                                                                <button type="button" onclick="clearStepProof('{{ $step['step_id'] }}')"
-                                                                    title="Hapus bukti"
-                                                                    style="border:none; background:transparent; color:#EF4444; font-size:16px; cursor:pointer; padding:0 2px; line-height:1;">&times;</button>
-                                                            </div>
-
-                                                            <input type="hidden" name="claim_proof_screenshots[{{ $step['step_id'] }}]"
-                                                                id="proof_data_{{ $step['step_id'] }}" class="step-proof-data"
-                                                                data-step-id="{{ $step['step_id'] }}"
-                                                                data-platform="{{ $step['platform'] }}"
-                                                                data-label="{{ $step['label'] }}" value="">
-                                                        </div>
-                                                    @endif
-
-                                                    <a href="{{ $step['url'] }}" target="_blank" rel="noopener noreferrer"
-                                                        onclick="startTimer('{{ $step['step_id'] }}')"
-                                                        id="btn_{{ $step['step_id'] }}"
-                                                        style="padding:0.45rem 1rem; border-radius:8px; font-size:0.8rem; font-weight:700; background:linear-gradient(135deg, #1eb349, #a5cf37); color:#fff; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; box-shadow:0 2px 8px rgba(30,179,73,0.25); white-space:nowrap;">
-                                                        <span>{{ $step['action'] }}</span>
-                                                        <svg width="12" height="12" fill="none" stroke="currentColor"
-                                                            stroke-width="2.5" viewBox="0 0 24 24">
-                                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                                            <polyline points="15 3 21 3 21 9" />
-                                                            <line x1="10" y1="14" x2="21" y2="3" />
-                                                        </svg>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-
-                                @if($requiresScreenshot)
-                                    <div
-                                        style="margin-top:0.85rem; padding:0.6rem 0.85rem; background:#F0FDF4; border-radius:10px; border:1px solid #BBF7D0; display:flex; align-items:center; gap:8px;">
-                                        <svg width="16" height="16" fill="none" stroke="#15803D" stroke-width="2"
-                                            viewBox="0 0 24 24">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <line x1="12" y1="8" x2="12" y2="12" />
-                                            <line x1="12" y1="16" x2="12.01" y2="16" />
-                                        </svg>
-                                        <span style="font-size:0.75rem; color:#15803D; font-weight:600;">Wajib upload 1 screenshot
-                                            bukti follow/join untuk tiap platform di atas (tombol Upload Bukti di kiri tombol
-                                            aksi).</span>
-                                    </div>
-                                @endif
-
-                            </div>
-                        @endif
-
-                        {{-- Card: Info Pengiriman Digital --}}
-                        @if($summary['checkout_type'] === 'digital')
-                            <div class="co-section" style="margin-bottom:1.5rem;background:#F0FDF4;border:1px solid #BBF7D0;">
-                                <div class="co-section-title" style="color:#15803D;">
-                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                                        viewBox="0 0 24 24">
-                                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                                        <polyline points="13 2 13 9 20 9"></polyline>
-                                    </svg>
-                                    Terkirim Otomatis
-                                </div>
-                                <div style="font-size:0.85rem;color:#166534;line-height:1.5;">
-                                    Akses file digital dan e-tiket, Anda akan otomatis dikirimkan langsung ke
-                                    <strong>Email</strong>
-                                    Anda setelah pembayaran berhasil.
-                                </div>
-                            </div>
-                        @endif
-
-                        @if($summary['checkout_type'] !== 'digital')
-                            {{-- CATATAN PESANAN (Hanya untuk produk barang fisik / makanan, di-hide untuk digital) --}}
-                            <div class="co-section">
+                            <div class="co-section" style="margin-bottom:1.5rem;">
                                 <div class="co-section-title">
                                     <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                                         viewBox="0 0 24 24">
-                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        <rect x="2" y="7" width="20" height="14" rx="2" />
+                                        <path d="M16 3l-4 4-4-4" />
+                                        <path d="M12 11v6" />
                                     </svg>
-                                    Catatan Pesanan (Opsional)
+                                    Atas Nama Pemegang Tiket
                                 </div>
-                                <div class="form-group mb-0">
-                                    <textarea name="notes" id="notes_input" class="form-input" rows="2"
-                                        placeholder="Tuliskan pesan atau instruksi tambahan jika ada..."></textarea>
-                                </div>
+
+                                {{-- Loop setiap item tiket × (qty × ticket_pax) --}}
+                                @php
+                                    $productSlotCounters = [];
+                                @endphp
+                                @foreach($ticketItems as $item)
+                                    @php
+                                        $pid = $item->product_id ?? ($item->product->id ?? 0);
+                                        $pname = $item->product->name ?? 'Produk';
+                                        $vName = $item->variantValue?->value ?? ($item->variant_name ?? '');
+                                        $qty = max(1, (int) ($item->qty ?? 1));
+                                        $paxMultiplier = max(1, (int) ($item->variantValue?->ticket_pax ?: ($item->product?->ticket_pax ?: 1)));
+                                        $totalItemPax = $qty * $paxMultiplier;
+                                        $oldVals = old("ticket_holders.{$pid}", []);
+                                        $oldIdTypes = old("ticket_id_types.{$pid}", []);
+                                        $oldNiks = old("ticket_niks.{$pid}", []);
+                                        if (!isset($productSlotCounters[$pid])) {
+                                            $productSlotCounters[$pid] = 0;
+                                        }
+                                    @endphp
+
+                                    @for($ticketIdx = 0; $ticketIdx < $totalItemPax; $ticketIdx++)
+                                        @php
+                                            $productSlotIdx = $productSlotCounters[$pid]++;
+                                            $isFirstSlot = ($ticketSlotCounter === 0);
+                                            $itemTitleWithVariant = $vName ? "{$pname} ({$vName})" : $pname;
+                                            $slotLabel = ($totalItemPax > 1 || $ticketItems->count() > 1)
+                                                ? "{$itemTitleWithVariant} — Tiket #" . ($ticketIdx + 1)
+                                                : "Pemegang Tiket";
+                                            $defaultVal = $isFirstSlot && auth()->check() ? $authUserName : ($oldVals[$productSlotIdx] ?? '');
+                                            $defaultIdType = $oldIdTypes[$productSlotIdx] ?? 'KTP';
+                                            $defaultNik = $oldNiks[$productSlotIdx] ?? '';
+
+                                            // Otomatis isi NIK jika pengguna sudah login dan punya NIK tersimpan / pernah beli tiket
+                                            if ($isFirstSlot && auth()->check() && empty($defaultNik)) {
+                                                $userAutoNik = auth()->user()->resolved_nik ?? auth()->user()->nik;
+                                                if (!empty($userAutoNik)) {
+                                                    $defaultNik = $userAutoNik;
+                                                    $defaultIdType = 'KTP';
+                                                }
+                                            }
+                                            $inputId = "ticket_holder_{$pid}_{$productSlotIdx}";
+                                            $typeId = "ticket_id_type_{$pid}_{$productSlotIdx}";
+                                            $nikId = "ticket_nik_{$pid}_{$productSlotIdx}";
+                                            $ticketSlotCounter++;
+                                        @endphp
+
+                                        <div class="ticket-holder-row"
+                                            style="margin-bottom:{{ $ticketIdx < $totalItemPax - 1 ? '1rem' : '0' }};
+                                                                           {{ !$loop->last || $ticketIdx < $totalItemPax - 1 ? 'padding-bottom:1rem;border-bottom:1px dashed #E2E8F0;' : '' }}">
+
+                                            {{-- Slot label dengan nomor tiket --}}
+                                            <div
+                                                style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+                                                <label for="{{ $inputId }}"
+                                                    style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                                                    <span
+                                                        style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:{{ $isFirstSlot ? 'linear-gradient(135deg,#1eb349,#a5cf37)' : '#E2E8F0' }};color:{{ $isFirstSlot ? '#fff' : '#64748B' }};font-size:0.72rem;font-weight:800;flex-shrink:0;">
+                                                        {{ $ticketSlotCounter }}
+                                                    </span>
+                                                    <span>{{ $slotLabel }}</span>
+                                                    @if($paxMultiplier > 1)
+                                                        <span
+                                                            style="background:#EFF6FF;color:#1D4ED8;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid #BFDBFE;">
+                                                            Bundling {{ $paxMultiplier }} Tiket
+                                                        </span>
+                                                    @endif
+                                                    <span style="color:#EF4444;">*</span>
+                                                </label>
+
+                                                {{-- Toggle hanya untuk slot pertama jika login --}}
+                                                @if($isFirstSlot && auth()->check())
+                                                    <button type="button" id="toggle-slot-{{ $inputId }}"
+                                                        onclick="toggleTicketSlot('{{ $inputId }}', '{{ addslashes($authUserName) }}')"
+                                                        style="font-size:0.72rem;font-weight:700;color:#1eb349;background:none;border:none;cursor:pointer;padding:0.2rem 0.5rem;border-radius:6px;border:1px solid #BBF7D0;background:#F0FDF4;display:flex;align-items:center;gap:0.3rem;white-space:nowrap;">
+                                                        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"
+                                                            viewBox="0 0 24 24">
+                                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                        </svg>
+                                                        <span id="toggle-label-{{ $inputId }}">Ganti Nama</span>
+                                                    </button>
+                                                @endif
+                                            </div>
+
+                                            {{-- Input field --}}
+                                            {{-- Input Nama --}}
+                                            <input type="text" id="{{ $inputId }}" name="ticket_holders[{{ $pid }}][]" class="form-input"
+                                                value="{{ $defaultVal }}" required
+                                                placeholder="{{ $isFirstSlot && auth()->check() ? 'Nama dari akun Anda (bisa diganti)' : 'Nama lengkap pemegang tiket #' . ($ticketIdx + 1) . '...' }}"
+                                                {{ $isFirstSlot && auth()->check() ? 'data-auth-name="' . e($authUserName) . '"' : '' }}
+                                                style="{{ $isFirstSlot && auth()->check() ? 'background:#F8FAFC;' : '' }}">
+
+                                            {{-- Field Identitas Resmi (Dropdown Premium + Input Nomor) --}}
+                                            <div style="margin-top:0.65rem;">
+                                                <label
+                                                    style="font-size:0.78rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:0.35rem;margin-bottom:0.35rem;">
+                                                    <svg width="13" height="13" fill="none" stroke="#1eb349" stroke-width="2.5"
+                                                        viewBox="0 0 24 24">
+                                                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                                                        <path d="M7 8h10M7 12h6M7 16h4" />
+                                                    </svg>
+                                                    Identitas Resmi Pemegang Tiket
+                                                    <span style="color:#EF4444;">*</span>
+                                                </label>
+
+                                                <div class="ticket-identity-grid">
+                                                    {{-- Dropdown Jenis Identitas --}}
+                                                    <div>
+                                                        <select id="{{ $typeId }}" name="ticket_id_types[{{ $pid }}][]"
+                                                            class="ticket-id-type-select"
+                                                            onchange="updateIdentitySlot('{{ $pid }}_{{ $productSlotIdx }}')">
+                                                            <option value="KTP" {{ $defaultIdType === 'KTP' ? 'selected' : '' }}>KTP (NIK)
+                                                            </option>
+                                                            <option value="SIM" {{ $defaultIdType === 'SIM' ? 'selected' : '' }}>SIM
+                                                            </option>
+                                                            <option value="Paspor" {{ $defaultIdType === 'Paspor' ? 'selected' : '' }}>
+                                                                Paspor
+                                                            </option>
+                                                            <option value="Kartu Pelajar" {{ $defaultIdType === 'Kartu Pelajar' ? 'selected' : '' }}>Kartu Pelajar / KTM</option>
+                                                            <option value="Lainnya" {{ $defaultIdType === 'Lainnya' ? 'selected' : '' }}>
+                                                                Lainnya</option>
+                                                        </select>
+                                                    </div>
+
+                                                    {{-- Input Nomor Identitas --}}
+                                                    <div>
+                                                        <input type="text" id="{{ $nikId }}" name="ticket_niks[{{ $pid }}][]"
+                                                            class="ticket-id-number-input" value="{{ $defaultNik }}" required
+                                                            placeholder="{{ $defaultIdType === 'KTP' ? 'Nomor KTP (16 digit angka)...' : ($defaultIdType === 'SIM' ? 'Nomor SIM...' : ($defaultIdType === 'Paspor' ? 'Nomor Paspor (Passport No)...' : ($defaultIdType === 'Kartu Pelajar' ? 'Nomor Kartu Pelajar / KTM...' : 'Nomor identitas resmi...'))) }}"
+                                                            {{ $defaultIdType === 'KTP' ? 'inputmode="numeric"' : '' }} autocomplete="off"
+                                                            oninput="if(document.getElementById('{{ $typeId }}')?.value === 'KTP'){ this.value=this.value.replace(/\D/g,'').slice(0,16); }">
+                                                    </div>
+                                                </div>
+
+                                                <div
+                                                    style="font-size:0.71rem;color:#94A3B8;margin-top:0.35rem;display:flex;align-items:center;gap:0.35rem;line-height:1.35;">
+                                                    <svg width="11" height="11" fill="none" stroke="#1eb349" stroke-width="2"
+                                                        viewBox="0 0 24 24" style="flex-shrink:0;">
+                                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                                    </svg>
+                                                    <span>Data identitas dienkripsi &amp; disimpan aman untuk verifikasi e-tiket saat
+                                                        masuk
+                                                        ke venue.</span>
+                                                </div>
+                                            </div>
+
+                                            {{-- ═══ DYNAMIC CUSTOM FIELDS PER EVENT ═══ --}}
+                                            @php
+                                                $customFields = $item->product->custom_fields ?? [];
+                                                $extraOld = old("ticket_extra.{$pid}.{$productSlotIdx}", []);
+                                            @endphp
+                                            @if(!empty($customFields) && is_array($customFields))
+                                                <div
+                                                    style="margin-top:0.75rem;padding:0.75rem 0.85rem;background:#F0FDF4;border-radius:10px;border:1px solid #BBF7D0;">
+                                                    <div
+                                                        style="font-size:0.75rem;font-weight:700;color:#166534;margin-bottom:0.55rem;display:flex;align-items:center;gap:0.35rem;">
+                                                        <svg width="13" height="13" fill="none" stroke="#166534" stroke-width="2.2"
+                                                            viewBox="0 0 24 24">
+                                                            <path d="M9 11l3 3L22 4" />
+                                                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                                                        </svg>
+                                                        Data Tambahan Peserta
+                                                    </div>
+                                                    <div
+                                                        style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:0.6rem;">
+                                                        @foreach($customFields as $cf)
+                                                            @php
+                                                                $fLabel = trim($cf['label'] ?? '');
+                                                                $fType = $cf['type'] ?? 'text';
+                                                                $fOptions = $cf['options'] ?? '';
+                                                                $fReq = !empty($cf['required']);
+                                                                $valOld = $extraOld[$fLabel] ?? '';
+                                                                $isFull = ($fType === 'textarea' || strlen($fLabel) > 28);
+                                                            @endphp
+                                                            @if(!empty($fLabel))
+                                                                <div style="{{ $isFull ? 'grid-column: 1 / -1;' : '' }}">
+                                                                    <label
+                                                                        style="font-size:0.73rem;font-weight:700;color:#334155;display:block;margin-bottom:0.25rem;">
+                                                                        {{ $fLabel }} @if($fReq)<span style="color:#EF4444;">*</span>@else<span
+                                                                        style="font-weight:400;color:#94A3B8;">(opsional)</span>@endif
+                                                                    </label>
+
+                                                                    @if($fType === 'select')
+                                                                        @php
+                                                                            $optList = array_filter(array_map('trim', explode(',', $fOptions)));
+                                                                        @endphp
+                                                                        <select name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
+                                                                            class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;" {{ $fReq ? 'required' : '' }}>
+                                                                            <option value="">— Pilih —</option>
+                                                                            @foreach($optList as $opt)
+                                                                                <option value="{{ $opt }}" {{ $valOld === $opt ? 'selected' : '' }}>{{ $opt }}
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    @elseif($fType === 'date')
+                                                                        <input type="date"
+                                                                            name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
+                                                                            class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
+                                                                            value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
+                                                                    @elseif($fType === 'number')
+                                                                        <input type="number"
+                                                                            name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
+                                                                            class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
+                                                                            placeholder="0" value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
+                                                                    @elseif($fType === 'textarea')
+                                                                        <textarea name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
+                                                                            class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;" rows="2"
+                                                                            placeholder="Isi {{ strtolower($fLabel) }}" {{ $fReq ? 'required' : '' }}>{{ $valOld }}</textarea>
+                                                                    @else
+                                                                        <input type="text"
+                                                                            name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
+                                                                            class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
+                                                                            placeholder="Isi {{ strtolower($fLabel) }}" value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
+                                                                    @endif
+                                                                </div>
+                                                            @endif
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            @endif
+                                            {{-- ═══ END DYNAMIC CUSTOM FIELDS ═══ --}}
+
+                                            @if(!$isFirstSlot)
+                                                <div style="font-size:0.72rem;color:#94A3B8;margin-top:0.3rem;">Nama sesuai identitas resmi
+                                                    pemegang tiket ini.</div>
+                                            @endif
+                                        </div>
+                                    @endfor
+                                @endforeach
+
                             </div>
-                        @else
-                            <input type="hidden" name="notes" id="notes_input" value="">
                         @endif
-                    </div>
+                    @endif
+                    {{-- END: Conditional Checkout Form by Product Type --}}
 
-                    <div class="co-right">
+                    @if($hasFreeRequirements)
+                        {{-- SYARAT FOLLOW / KLAIM PRODUK & TIKET --}}
+                        <div class="co-section" id="freeClaimRequirementsSection"
+                            style="margin-bottom:1.5rem; border: 1.5px solid #86EFAC; background: #FAFCF8;">
+                            <div class="co-section-title" style="color: #15803D; margin-bottom: 0.5rem;">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                    <polyline points="9 12 11 14 15 10" />
+                                </svg>
+                                {{ $summary['subtotal'] > 0 ? 'Syarat Follow & Join Penyelenggara' : 'Syarat Klaim Gratis' }}
+                                ({{ count($claimSteps) }})
+                                @if($requiresScreenshot)
+                                    <span
+                                        style="margin-left:0.5rem;background:#DCFCE7;color:#15803D;font-size:0.65rem;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid #86EFAC;letter-spacing:0.3px;">Wajib</span>
+                                @endif
+                            </div>
+                            <p style="font-size: 0.82rem; color: #475569; margin: 0 0 1rem; line-height: 1.45;">
+                                Silakan selesaikan syarat di bawah ini untuk membuka akses:
+                            </p>
 
-                        {{-- ══ COUNTDOWN TIMER CARD ══ --}}
-                        <div id="co-timer-desktop-slot">
+                            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                                @foreach($claimSteps as $step)
+                                    <div class="claim-step" id="step_{{ $step['step_id'] }}" data-type="timer"
+                                        data-step-key="{{ $step['step_id'] }}"
+                                        style="background:#fff; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.85rem 1rem; transition:all 0.25s; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+                                        <div
+                                            style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+                                            <div style="display:flex; align-items:center; gap:0.75rem; min-width:200px; flex:1;">
+                                                <div id="ico_{{ $step['step_id'] }}"
+                                                    style="width:38px; height:38px; border-radius:10px; background:#F1F5F9; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.3s;">
+                                                    @if($step['icon'] === 'instagram')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E1306C"
+                                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'tiktok')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#000000">
+                                                            <path
+                                                                d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .57.04.84.11V9.41a6.33 6.33 0 0 0-.84-.06 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V9.05a8.27 8.27 0 0 0 4.77 1.52V7.12a4.85 4.85 0 0 1-1-.43z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'x')
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#000000">
+                                                            <path
+                                                                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'youtube')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF0000">
+                                                            <path
+                                                                d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'whatsapp')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
+                                                            <path
+                                                                d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'telegram')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#0088cc">
+                                                            <path
+                                                                d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'discord')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#5865F2">
+                                                            <path
+                                                                d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'threads')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#000000">
+                                                            <path
+                                                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.87 14.54c-.66.86-1.57 1.31-2.7 1.31-2.06 0-3.47-1.42-3.47-3.51 0-2.28 1.62-3.76 3.8-3.76 1.83 0 3.03 1.05 3.28 2.76h-1.52c-.22-.97-.93-1.46-1.84-1.46-1.28 0-2.15.93-2.15 2.42 0 1.39.81 2.3 2.05 2.3.83 0 1.43-.37 1.82-.95l.73.89z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'facebook')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2">
+                                                            <path
+                                                                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'linkedin')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#0A66C2">
+                                                            <path
+                                                                d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'spotify')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#1DB954">
+                                                            <path
+                                                                d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'github')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#24292e">
+                                                            <path
+                                                                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                                                        </svg>
+                                                    @elseif($step['icon'] === 'pinterest')
+                                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#BD081C">
+                                                            <path
+                                                                d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.334 1.357-.057.24-.19.29-.44.175-1.649-.767-2.678-3.175-2.678-5.11 0-4.157 3.023-7.978 8.718-7.978 4.577 0 8.134 3.262 8.134 7.623 0 4.549-2.868 8.211-6.849 8.211-1.337 0-2.594-.696-3.025-1.516l-.824 3.143c-.298 1.146-1.104 2.582-1.644 3.452A11.966 11.966 0 0 0 12 24c6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z" />
+                                                        </svg>
+                                                    @else
+                                                        <svg width="20" height="20" fill="none" stroke="#1eb349" stroke-width="2"
+                                                            viewBox="0 0 24 24">
+                                                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                                        </svg>
+                                                    @endif
+                                                </div>
+                                                <div>
+                                                    <div style="font-size:0.875rem; font-weight:700; color:#0F172A;">
+                                                        {{ $step['label'] }}
+                                                    </div>
+                                                    <div style="font-size:0.75rem; color:#64748B;">{{ $step['sublabel'] }}</div>
+                                                </div>
+                                            </div>
+
+                                            <div style="display:flex; align-items:center; gap:0.5rem; flex-shrink:0;">
+                                                <span id="timer_{{ $step['step_id'] }}"
+                                                    style="display:none; font-size:0.75rem; font-weight:700; color:#B45309; background:#FEF3C7; padding:0.35rem 0.65rem; border-radius:8px;">
+                                                    <span id="timer_{{ $step['step_id'] }}_txt">Verifikasi dalam 5
+                                                        detik...</span>
+                                                </span>
+
+                                                @if($requiresScreenshot)
+                                                    {{-- UPLOAD BUKTI SCREENSHOT PER SOSMED (di sebelah kiri button action) --}}
+                                                    <div class="step-proof-slot" id="slot_{{ $step['step_id'] }}"
+                                                        style="display:inline-flex; align-items:center;">
+                                                        <input type="file" id="file_{{ $step['step_id'] }}" accept="image/*"
+                                                            capture="environment" style="display:none;"
+                                                            onchange="handleStepFileChange(this, '{{ $step['step_id'] }}')">
+
+                                                        <button type="button" onclick="triggerStepUpload('{{ $step['step_id'] }}')"
+                                                            id="btn_upload_{{ $step['step_id'] }}"
+                                                            title="Upload bukti screenshot follow / join untuk {{ $step['label'] }}"
+                                                            style="padding:0.42rem 0.65rem; border-radius:8px; font-size:0.75rem; font-weight:600; background:#F0FDF4; border:1.5px dashed #86EFAC; color:#15803D; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:all 0.2s;">
+                                                            <svg width="13" height="13" fill="none" stroke="currentColor"
+                                                                stroke-width="2" viewBox="0 0 24 24">
+                                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                                <polyline points="17 8 12 3 7 8" />
+                                                                <line x1="12" y1="3" x2="12" y2="15" />
+                                                            </svg>
+                                                            <span>Upload Bukti</span>
+                                                        </button>
+
+                                                        <div id="preview_{{ $step['step_id'] }}"
+                                                            style="display:none; align-items:center; gap:5px;">
+                                                            <div style="position:relative; width:34px; height:34px; flex-shrink:0;">
+                                                                <img id="thumb_{{ $step['step_id'] }}" src="" alt="Bukti"
+                                                                    style="width:34px; height:34px; object-fit:cover; border-radius:7px; border:1.5px solid #16A34A; cursor:pointer; display:block;"
+                                                                    onclick="triggerStepUpload('{{ $step['step_id'] }}')"
+                                                                    title="Klik untuk ganti bukti">
+                                                                <span
+                                                                    style="position:absolute; top:-4px; right:-4px; width:14px; height:14px; background:#16A34A; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:900; box-shadow:0 1px 3px rgba(0,0,0,0.2);">✓</span>
+                                                            </div>
+                                                            <button type="button" onclick="clearStepProof('{{ $step['step_id'] }}')"
+                                                                title="Hapus bukti"
+                                                                style="border:none; background:transparent; color:#EF4444; font-size:16px; cursor:pointer; padding:0 2px; line-height:1;">&times;</button>
+                                                        </div>
+
+                                                        <input type="hidden" name="claim_proof_screenshots[{{ $step['step_id'] }}]"
+                                                            id="proof_data_{{ $step['step_id'] }}" class="step-proof-data"
+                                                            data-step-id="{{ $step['step_id'] }}"
+                                                            data-platform="{{ $step['platform'] }}" data-label="{{ $step['label'] }}"
+                                                            value="">
+                                                    </div>
+                                                @endif
+
+                                                <a href="{{ $step['url'] }}" target="_blank" rel="noopener noreferrer"
+                                                    onclick="startTimer('{{ $step['step_id'] }}')" id="btn_{{ $step['step_id'] }}"
+                                                    style="padding:0.45rem 1rem; border-radius:8px; font-size:0.8rem; font-weight:700; background:linear-gradient(135deg, #1eb349, #a5cf37); color:#fff; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem; box-shadow:0 2px 8px rgba(30,179,73,0.25); white-space:nowrap;">
+                                                    <span>{{ $step['action'] }}</span>
+                                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"
+                                                        viewBox="0 0 24 24">
+                                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                                        <polyline points="15 3 21 3 21 9" />
+                                                        <line x1="10" y1="14" x2="21" y2="3" />
+                                                    </svg>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            @if($requiresScreenshot)
+                                <div
+                                    style="margin-top:0.85rem; padding:0.6rem 0.85rem; background:#F0FDF4; border-radius:10px; border:1px solid #BBF7D0; display:flex; align-items:center; gap:8px;">
+                                    <svg width="16" height="16" fill="none" stroke="#15803D" stroke-width="2" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="12" y1="8" x2="12" y2="12" />
+                                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                                    </svg>
+                                    <span style="font-size:0.75rem; color:#15803D; font-weight:600;">Wajib upload 1 screenshot
+                                        bukti follow/join untuk tiap platform di atas (tombol Upload Bukti di kiri tombol
+                                        aksi).</span>
+                                </div>
+                            @endif
+
+                        </div>
+                    @endif
+
+                    {{-- Card: Info Pengiriman Digital --}}
+                    @if($summary['checkout_type'] === 'digital')
+                        <div class="co-section" style="margin-bottom:1.5rem;background:#F0FDF4;border:1px solid #BBF7D0;">
+                            <div class="co-section-title" style="color:#15803D;">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                    <polyline points="13 2 13 9 20 9"></polyline>
+                                </svg>
+                                Terkirim Otomatis
+                            </div>
+                            <div style="font-size:0.85rem;color:#166534;line-height:1.5;">
+                                Akses file digital dan e-tiket, Anda akan otomatis dikirimkan langsung ke
+                                <strong>Email</strong>
+                                Anda setelah pembayaran berhasil.
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($summary['checkout_type'] !== 'digital')
+                        {{-- CATATAN PESANAN (Hanya untuk produk barang fisik / makanan, di-hide untuk digital) --}}
+                        <div class="co-section">
+                            <div class="co-section-title">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                                Catatan Pesanan (Opsional)
+                            </div>
+                            <div class="form-group mb-0">
+                                <textarea name="notes" id="notes_input" class="form-input" rows="2"
+                                    placeholder="Tuliskan pesan atau instruksi tambahan jika ada..."></textarea>
+                            </div>
+                        </div>
+                    @else
+                        <input type="hidden" name="notes" id="notes_input" value="">
+                    @endif
+                </div>
+
+                <div class="co-right">
+
+                    {{-- ══ COUNTDOWN TIMER CARD ══ --}}
+                    <div id="co-timer-desktop-slot">
                         <div id="checkout-countdown-card" style="
-                                                                        background: linear-gradient(135deg, #1eb349 0%, #17963d 60%, #0f7a30 100%);
-                                                                        border-radius: 14px;
-                                                                        padding: 0;
-                                                                        margin-bottom: 14px;
-                                                                        overflow: hidden;
-                                                                        box-shadow: 0 4px 18px rgba(30,179,73,0.22);
-                                                                    ">
+                                                                            background: linear-gradient(135deg, #1eb349 0%, #17963d 60%, #0f7a30 100%);
+                                                                            border-radius: 14px;
+                                                                            padding: 0;
+                                                                            margin-bottom: 14px;
+                                                                            overflow: hidden;
+                                                                            box-shadow: 0 4px 18px rgba(30,179,73,0.22);
+                                                                        ">
                             <div class="co-timer-inner" style="display:flex;align-items:center;gap:0;height:52px;">
                                 {{-- Time block --}}
                                 <div style="
-                                                                                display:flex;
-                                                                                align-items:center;
-                                                                                justify-content:center;
-                                                                                padding: 0 20px;
-                                                                                height:100%;
-                                                                                border-right: 1px solid rgba(255,255,255,0.22);
-                                                                                min-width: 90px;
-                                                                            ">
+                                                                                    display:flex;
+                                                                                    align-items:center;
+                                                                                    justify-content:center;
+                                                                                    padding: 0 20px;
+                                                                                    height:100%;
+                                                                                    border-right: 1px solid rgba(255,255,255,0.22);
+                                                                                    min-width: 90px;
+                                                                                ">
                                     <span id="checkout-timer-display" style="
-                                                                                    font-size: 1.35rem;
-                                                                                    font-weight: 700;
-                                                                                    color: #fff;
-                                                                                    letter-spacing: 2px;
-                                                                                    font-variant-numeric: tabular-nums;
-                                                                                    font-family: 'Courier New', monospace;
-                                                                                ">10:00</span>
+                                                                                        font-size: 1.35rem;
+                                                                                        font-weight: 700;
+                                                                                        color: #fff;
+                                                                                        letter-spacing: 2px;
+                                                                                        font-variant-numeric: tabular-nums;
+                                                                                        font-family: 'Courier New', monospace;
+                                                                                    ">10:00</span>
                                 </div>
                                 {{-- Label block --}}
                                 <div style="
-                                                                                display:flex;
-                                                                                align-items:center;
-                                                                                gap: 8px;
-                                                                                padding: 0 18px;
-                                                                                flex:1;
-                                                                            ">
+                                                                                    display:flex;
+                                                                                    align-items:center;
+                                                                                    gap: 8px;
+                                                                                    padding: 0 18px;
+                                                                                    flex:1;
+                                                                                ">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                                         stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linecap="round"
                                         stroke-linejoin="round">
@@ -1696,422 +1689,424 @@
                             {{-- Progress bar --}}
                             <div style="height:3px;background:rgba(255,255,255,0.18);position:relative;">
                                 <div id="checkout-timer-bar" style="
-                                                                                height:100%;
-                                                                                width:100%;
-                                                                                background:rgba(255,255,255,0.65);
-                                                                                transition: width 1s linear;
-                                                                                border-radius:0 0 14px 14px;
-                                                                            "></div>
+                                                                                    height:100%;
+                                                                                    width:100%;
+                                                                                    background:rgba(255,255,255,0.65);
+                                                                                    transition: width 1s linear;
+                                                                                    border-radius:0 0 14px 14px;
+                                                                                "></div>
                             </div>
                         </div>
-                        </div>
-                        <script>
-                            (function () {
-                                var TOTAL = 10 * 60; // 10 minutes in seconds
-                                var storageKey = 'buyle_checkout_timer_end';
-                                var now = Math.floor(Date.now() / 1000);
-                                var endTime;
+                    </div>
+                    <script>
+                        (function () {
+                            var TOTAL = 10 * 60; // 10 minutes in seconds
+                            var storageKey = 'buyle_checkout_timer_end';
+                            var now = Math.floor(Date.now() / 1000);
+                            var endTime;
 
-                                // If timer exists and hasn't expired, resume it
-                                var stored = sessionStorage.getItem(storageKey);
-                                if (stored && parseInt(stored) > now) {
-                                    endTime = parseInt(stored);
+                            // If timer exists and hasn't expired, resume it
+                            var stored = sessionStorage.getItem(storageKey);
+                            if (stored && parseInt(stored) > now) {
+                                endTime = parseInt(stored);
+                            } else {
+                                endTime = now + TOTAL;
+                                sessionStorage.setItem(storageKey, endTime);
+                            }
+
+                            var display = document.getElementById('checkout-timer-display');
+                            var bar = document.getElementById('checkout-timer-bar');
+                            var card = document.getElementById('checkout-countdown-card');
+
+                            function syncCheckoutTimerPosition() {
+                                var desktopSlot = document.getElementById('co-timer-desktop-slot');
+                                var stickyFooter = document.getElementById('checkout-sticky-footer');
+                                if (!card || !desktopSlot || !stickyFooter) return;
+                                if (window.innerWidth <= 768) {
+                                    if (card.parentNode !== stickyFooter) {
+                                        stickyFooter.insertBefore(card, stickyFooter.firstChild);
+                                    }
                                 } else {
-                                    endTime = now + TOTAL;
-                                    sessionStorage.setItem(storageKey, endTime);
-                                }
-
-                                var display = document.getElementById('checkout-timer-display');
-                                var bar = document.getElementById('checkout-timer-bar');
-                                var card = document.getElementById('checkout-countdown-card');
-
-                                function syncCheckoutTimerPosition() {
-                                    var desktopSlot = document.getElementById('co-timer-desktop-slot');
-                                    var stickyFooter = document.getElementById('checkout-sticky-footer');
-                                    if (!card || !desktopSlot || !stickyFooter) return;
-                                    if (window.innerWidth <= 768) {
-                                        if (card.parentNode !== stickyFooter) {
-                                            stickyFooter.insertBefore(card, stickyFooter.firstChild);
-                                        }
-                                    } else {
-                                        if (card.parentNode !== desktopSlot) {
-                                            desktopSlot.appendChild(card);
-                                        }
+                                    if (card.parentNode !== desktopSlot) {
+                                        desktopSlot.appendChild(card);
                                     }
                                 }
+                            }
 
-                                if (document.readyState === 'loading') {
-                                    document.addEventListener('DOMContentLoaded', syncCheckoutTimerPosition);
-                                } else {
-                                    syncCheckoutTimerPosition();
-                                }
-                                window.addEventListener('resize', syncCheckoutTimerPosition);
+                            if (document.readyState === 'loading') {
+                                document.addEventListener('DOMContentLoaded', syncCheckoutTimerPosition);
+                            } else {
+                                syncCheckoutTimerPosition();
+                            }
+                            window.addEventListener('resize', syncCheckoutTimerPosition);
 
-                                function update() {
-                                    if (!display || !bar || !card) return;
-                                    var remaining = Math.max(0, endTime - Math.floor(Date.now() / 1000));
-                                    var pct = (remaining / TOTAL) * 100;
-                                    var m = Math.floor(remaining / 60);
-                                    var s = remaining % 60;
-                                    display.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-                                    bar.style.width = pct + '%';
+                            function update() {
+                                if (!display || !bar || !card) return;
+                                var remaining = Math.max(0, endTime - Math.floor(Date.now() / 1000));
+                                var pct = (remaining / TOTAL) * 100;
+                                var m = Math.floor(remaining / 60);
+                                var s = remaining % 60;
+                                display.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+                                bar.style.width = pct + '%';
 
-                                    // Turn warning style when < 2 min
-                                    if (remaining <= 120) {
-                                        card.style.background = 'linear-gradient(135deg, #e53e3e 0%, #c53030 100%)';
-                                        card.style.boxShadow = '0 4px 18px rgba(229,62,62,0.28)';
-                                    }
-
-                                    if (remaining <= 0) {
-                                        display.textContent = '00:00';
-                                        bar.style.width = '0%';
-                                        sessionStorage.removeItem(storageKey);
-                                        clearInterval(timerInterval);
-                                        // Redirect to cart after short delay
-                                        setTimeout(function () {
-                                            window.location.href = '{{ route("cart.index") }}';
-                                        }, 1500);
-                                    }
+                                // Turn warning style when < 2 min
+                                if (remaining <= 120) {
+                                    card.style.background = 'linear-gradient(135deg, #e53e3e 0%, #c53030 100%)';
+                                    card.style.boxShadow = '0 4px 18px rgba(229,62,62,0.28)';
                                 }
 
-                                update();
-                                var timerInterval = setInterval(update, 1000);
-                            })();
-                        </script>
-                        {{-- ══ END COUNTDOWN ══ --}}
+                                if (remaining <= 0) {
+                                    display.textContent = '00:00';
+                                    bar.style.width = '0%';
+                                    sessionStorage.removeItem(storageKey);
+                                    clearInterval(timerInterval);
+                                    // Redirect to cart after short delay
+                                    setTimeout(function () {
+                                        window.location.href = '{{ route("cart.index") }}';
+                                    }, 1500);
+                                }
+                            }
 
-                        <div class="co-section" style="position:sticky;top:100px;">
-                            <div class="co-section-title">Ringkasan Pesanan</div>
+                            update();
+                            var timerInterval = setInterval(update, 1000);
+                        })();
+                    </script>
+                    {{-- ══ END COUNTDOWN ══ --}}
 
-                            <div style="margin-bottom:1.5rem;">
-                                @foreach($summary['items'] as $item)
-                                    <div class="summary-item">
-                                        @if($item->product && !empty($item->product->image))
-                                            @php
-                                                $img = $item->product->image;
-                                                $imgUrl = \Illuminate\Support\Str::startsWith($img, ['http://', 'https://'])
-                                                    ? $img
-                                                    : (\Illuminate\Support\Str::startsWith($img, ['storage/', '/storage/'])
-                                                        ? asset(ltrim($img, '/'))
-                                                        : asset('storage/' . ltrim($img, '/')));
-                                            @endphp
-                                            <img src="{{ $imgUrl }}" class="summary-img" alt="{{ $item->product->name ?? '' }}">
-                                        @else
-                                            <div class="summary-img"
-                                                style="display:flex;align-items:center;justify-content:center;color:#94A3B8;">
-                                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
-                                                    viewBox="0 0 24 24">
-                                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                    <circle cx="8.5" cy="8.5" r="1.5" />
-                                                    <polyline points="21 15 16 10 5 21" />
-                                                </svg>
+                    <div class="co-section" style="position:sticky;top:100px;">
+                        <div class="co-section-title">Ringkasan Pesanan</div>
+
+                        <div style="margin-bottom:1.5rem;">
+                            @foreach($summary['items'] as $item)
+                                <div class="summary-item">
+                                    @if($item->product && !empty($item->product->image))
+                                        @php
+                                            $img = $item->product->image;
+                                            $imgUrl = \Illuminate\Support\Str::startsWith($img, ['http://', 'https://'])
+                                                ? $img
+                                                : (\Illuminate\Support\Str::startsWith($img, ['storage/', '/storage/'])
+                                                    ? asset(ltrim($img, '/'))
+                                                    : asset('storage/' . ltrim($img, '/')));
+                                        @endphp
+                                        <img src="{{ $imgUrl }}" class="summary-img" alt="{{ $item->product->name ?? '' }}">
+                                    @else
+                                        <div class="summary-img"
+                                            style="display:flex;align-items:center;justify-content:center;color:#94A3B8;">
+                                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                                viewBox="0 0 24 24">
+                                                <rect x="3" y="3" width="18" height="18" rx="2" />
+                                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                                <polyline points="21 15 16 10 5 21" />
+                                            </svg>
+                                        </div>
+                                    @endif
+                                    <div style="flex:1;">
+                                        <div class="summary-title">{{ $item->product->name ?? 'Produk Telah Dihapus' }}
+                                        </div>
+                                        @if($item->product && $item->product->isTraktir())
+                                            <div
+                                                style="font-size:0.75rem; color:#d97706; font-weight:700; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:4px; background:#fef3c7; padding:2px 8px; border-radius:6px;">
+                                                <span>{{ $item->product->traktir_unit_icon ?? '☕' }}</span>
+                                                <span>Traktir {{ $item->product->traktir_unit_name ?? 'Kopi' }}</span>
+                                            </div>
+                                        @elseif($item->product && $item->product->isPayWhatYouWant())
+                                            <div
+                                                style="font-size:0.75rem; color:#0284c7; font-weight:700; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:4px; background:#e0f2fe; padding:2px 8px; border-radius:6px;">
+                                                <span>💛</span>
+                                                <span>Dukungan Seikhlasnya</span>
                                             </div>
                                         @endif
-                                        <div style="flex:1;">
-                                            <div class="summary-title">{{ $item->product->name ?? 'Produk Telah Dihapus' }}
+                                        @php
+                                            $itemPax = ($item->product && $item->product->product_type === 'ticket')
+                                                ? max(1, (int) ($item->variantValue?->ticket_pax ?: ($item->product?->ticket_pax ?: 1)))
+                                                : 1;
+                                        @endphp
+                                        @if($item->variantValue)
+                                            <div
+                                                style="font-size:0.75rem; color:#1eb349; font-weight:600; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:3px; flex-wrap:wrap;">
+                                                <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"
+                                                    viewBox="0 0 24 24">
+                                                    <polyline points="20 6 9 17 4 12" />
+                                                </svg>
+                                                {{ $item->variantValue->variantOption->name ?? 'Varian' }}:
+                                                {{ $item->variantValue->value }}
                                             </div>
-                                            @if($item->product && $item->product->isTraktir())
-                                                <div
-                                                    style="font-size:0.75rem; color:#d97706; font-weight:700; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:4px; background:#fef3c7; padding:2px 8px; border-radius:6px;">
-                                                    <span>{{ $item->product->traktir_unit_icon ?? '☕' }}</span>
-                                                    <span>Traktir {{ $item->product->traktir_unit_name ?? 'Kopi' }}</span>
-                                                </div>
-                                            @elseif($item->product && $item->product->isPayWhatYouWant())
-                                                <div
-                                                    style="font-size:0.75rem; color:#0284c7; font-weight:700; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:4px; background:#e0f2fe; padding:2px 8px; border-radius:6px;">
-                                                    <span>💛</span>
-                                                    <span>Dukungan Seikhlasnya</span>
-                                                </div>
-                                            @endif
-                                            @php
-                                                $itemPax = ($item->product && $item->product->product_type === 'ticket')
-                                                    ? max(1, (int) ($item->variantValue?->ticket_pax ?: ($item->product?->ticket_pax ?: 1)))
-                                                    : 1;
-                                            @endphp
-                                            @if($item->variantValue)
-                                                <div
-                                                    style="font-size:0.75rem; color:#1eb349; font-weight:600; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:3px; flex-wrap:wrap;">
-                                                    <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"
-                                                        viewBox="0 0 24 24">
-                                                        <polyline points="20 6 9 17 4 12" />
-                                                    </svg>
-                                                    {{ $item->variantValue->variantOption->name ?? 'Varian' }}:
-                                                    {{ $item->variantValue->value }}
-                                                </div>
-                                            @endif
+                                        @endif
+                                        @if($itemPax > 1)
+                                            <div
+                                                style="font-size:0.7rem; color:#1d4ed8; font-weight:700; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:0.25rem;">
+                                                Paket {{ $itemPax }} Tiket (Total {{ $item->qty * $itemPax }} E-Tiket / QR)
+                                            </div>
+                                        @endif
+                                        <div class="summary-meta">
                                             @if($itemPax > 1)
-                                                <div style="font-size:0.7rem; color:#1d4ed8; font-weight:700; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:0.25rem;">
-                                                    Paket {{ $itemPax }} Tiket (Total {{ $item->qty * $itemPax }} E-Tiket / QR)
-                                                </div>
+                                                {{ $item->qty }} Paket ({{ $itemPax }} Tiket) &times; Rp
+                                                {{ number_format($item->unit_price, 0, ',', '.') }}
+                                            @else
+                                                {{ $item->qty }} x Rp {{ number_format($item->unit_price, 0, ',', '.') }}
                                             @endif
-                                            <div class="summary-meta">
-                                                @if($itemPax > 1)
-                                                    {{ $item->qty }} Paket ({{ $itemPax }} Tiket) &times; Rp {{ number_format($item->unit_price, 0, ',', '.') }}
-                                                @else
-                                                    {{ $item->qty }} x Rp {{ number_format($item->unit_price, 0, ',', '.') }}
-                                                @endif
-                                            </div>
-                                            <div class="summary-price mt-1">Rp {{ number_format($item->subtotal, 0, ',', '.') }}
-                                            </div>
+                                        </div>
+                                        <div class="summary-price mt-1">Rp {{ number_format($item->subtotal, 0, ',', '.') }}
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endforeach
+                        </div>
 
-                            <input type="hidden" name="shipping_cost" value="0" id="shipping_cost_input">
+                        <input type="hidden" name="shipping_cost" value="0" id="shipping_cost_input">
 
-                            <div class="summary-row">
-                                <span>Total Harga Produk</span>
-                                <span>Rp {{ number_format($summary['subtotal'], 0, ',', '.') }}</span>
-                            </div>
+                        <div class="summary-row">
+                            <span>Total Harga Produk</span>
+                            <span>Rp {{ number_format($summary['subtotal'], 0, ',', '.') }}</span>
+                        </div>
 
-                            @php
-                                // Fee tiket: baca setting global (default 0 jika sudah diset 0 di admin)
-                                $ticketAdminFeeFlat = (float) (\App\Models\Setting::get('ticket_admin_fee_per_qty', 0));
-                                $ticketPlatformFeeRate = (float) (\App\Models\Setting::get('ticket_platform_fee_rate', 0));
-                                $pfRate = (float) (\App\Models\Setting::get('platform_fee_rate', 5));
-                                $afRate = (float) (\App\Models\Setting::get('admin_fee_rate', 5));
-                                $pfAmt = 0;
-                                $afAmt = 0;
-                                $ticketTaxTotal = 0;
-                                $ticketTaxesBreakdown = [];
-                                $hasTicketItem = false;
-                                $hasNonTicketItem = false;
-                                foreach ($summary['items'] as $ci) {
-                                    $pt = $ci->product->product_type ?? $ci->product->type ?? '';
-                                    $isTicket = (method_exists($ci->product, 'isTicketProduct') && $ci->product->isTicketProduct()) || $pt === 'ticket';
-                                    $sellerProfile = $ci->product->seller?->creatorProfile
-                                        ?? \App\Models\CreatorProfile::where('user_id', $ci->product->seller_id)->first();
-                                    if ($isTicket) {
-                                        $hasTicketItem = true;
-                                        if (!empty($ci->product->tax_enabled)) {
-                                            $taxesList = $ci->product->ticket_taxes_list ?? [];
-                                            if (!empty($taxesList) && is_array($taxesList)) {
-                                                foreach ($taxesList as $taxItem) {
-                                                    $rate = (float) ($taxItem['rate'] ?? 0);
-                                                    $name = trim($taxItem['name'] ?? 'Pajak Daerah / Hiburan');
-                                                    if ($rate > 0) {
-                                                        $itemTax = round(($ci->subtotal * $rate) / 100);
-                                                        $ticketTaxTotal += $itemTax;
-                                                        if (!isset($ticketTaxesBreakdown[$name])) {
-                                                            $ticketTaxesBreakdown[$name] = ['rate' => $rate, 'amount' => 0];
-                                                        }
-                                                        $ticketTaxesBreakdown[$name]['amount'] += $itemTax;
-                                                    }
-                                                }
-                                            } else {
-                                                $tRate = (float) ($ci->product->ticket_tax_rate ?? 0);
-                                                if ($tRate > 0) {
-                                                    $itemTax = round(($ci->subtotal * $tRate) / 100);
+                        @php
+                            // Fee tiket: baca setting global (default 0 jika sudah diset 0 di admin)
+                            $ticketAdminFeeFlat = (float) (\App\Models\Setting::get('ticket_admin_fee_per_qty', 0));
+                            $ticketPlatformFeeRate = (float) (\App\Models\Setting::get('ticket_platform_fee_rate', 0));
+                            $pfRate = (float) (\App\Models\Setting::get('platform_fee_rate', 5));
+                            $afRate = (float) (\App\Models\Setting::get('admin_fee_rate', 5));
+                            $pfAmt = 0;
+                            $afAmt = 0;
+                            $ticketTaxTotal = 0;
+                            $ticketTaxesBreakdown = [];
+                            $hasTicketItem = false;
+                            $hasNonTicketItem = false;
+                            foreach ($summary['items'] as $ci) {
+                                $pt = $ci->product->product_type ?? $ci->product->type ?? '';
+                                $isTicket = (method_exists($ci->product, 'isTicketProduct') && $ci->product->isTicketProduct()) || $pt === 'ticket';
+                                $sellerProfile = $ci->product->seller?->creatorProfile
+                                    ?? \App\Models\CreatorProfile::where('user_id', $ci->product->seller_id)->first();
+                                if ($isTicket) {
+                                    $hasTicketItem = true;
+                                    if (!empty($ci->product->tax_enabled)) {
+                                        $taxesList = $ci->product->ticket_taxes_list ?? [];
+                                        if (!empty($taxesList) && is_array($taxesList)) {
+                                            foreach ($taxesList as $taxItem) {
+                                                $rate = (float) ($taxItem['rate'] ?? 0);
+                                                $name = trim($taxItem['name'] ?? 'Pajak Daerah / Hiburan');
+                                                if ($rate > 0) {
+                                                    $itemTax = round(($ci->subtotal * $rate) / 100);
                                                     $ticketTaxTotal += $itemTax;
-                                                    $name = $ci->product->ticket_tax_name ?: 'Pajak Daerah / Hiburan';
                                                     if (!isset($ticketTaxesBreakdown[$name])) {
-                                                        $ticketTaxesBreakdown[$name] = ['rate' => $tRate, 'amount' => 0];
+                                                        $ticketTaxesBreakdown[$name] = ['rate' => $rate, 'amount' => 0];
                                                     }
                                                     $ticketTaxesBreakdown[$name]['amount'] += $itemTax;
                                                 }
                                             }
-                                        }
-                                        $ciTicketPax = max(1, (int) ($ci->variantValue?->ticket_pax ?: ($ci->product?->ticket_pax ?: 1)));
-                                        $ciEffectiveQty = $ci->qty * $ciTicketPax;
-                                        if ($sellerProfile && $sellerProfile->has_custom_fee) {
-                                            $tFee = $sellerProfile->calculateTicketFees($ci->subtotal, $ciEffectiveQty);
-                                            $pfAmt += $tFee['platform_fee'];
-                                            $afAmt += $tFee['admin_fee'];
                                         } else {
-                                            $pfAmt += round($ci->subtotal * $ticketPlatformFeeRate / 100);
-                                            $afAmt += $ticketAdminFeeFlat * $ciEffectiveQty;
+                                            $tRate = (float) ($ci->product->ticket_tax_rate ?? 0);
+                                            if ($tRate > 0) {
+                                                $itemTax = round(($ci->subtotal * $tRate) / 100);
+                                                $ticketTaxTotal += $itemTax;
+                                                $name = $ci->product->ticket_tax_name ?: 'Pajak Daerah / Hiburan';
+                                                if (!isset($ticketTaxesBreakdown[$name])) {
+                                                    $ticketTaxesBreakdown[$name] = ['rate' => $tRate, 'amount' => 0];
+                                                }
+                                                $ticketTaxesBreakdown[$name]['amount'] += $itemTax;
+                                            }
                                         }
-                                    } else {
-                                        $hasNonTicketItem = true;
-                                        $pfAmt += round($ci->subtotal * $pfRate / 100);
-                                        $afAmt += round($ci->subtotal * $afRate / 100);
                                     }
+                                    $ciTicketPax = max(1, (int) ($ci->variantValue?->ticket_pax ?: ($ci->product?->ticket_pax ?: 1)));
+                                    $ciEffectiveQty = $ci->qty * $ciTicketPax;
+                                    if ($sellerProfile && $sellerProfile->has_custom_fee) {
+                                        $tFee = $sellerProfile->calculateTicketFees($ci->subtotal, $ciEffectiveQty);
+                                        $pfAmt += $tFee['platform_fee'];
+                                        $afAmt += $tFee['admin_fee'];
+                                    } else {
+                                        $pfAmt += round($ci->subtotal * $ticketPlatformFeeRate / 100);
+                                        $afAmt += $ticketAdminFeeFlat * $ciEffectiveQty;
+                                    }
+                                } else {
+                                    $hasNonTicketItem = true;
+                                    $pfAmt += round($ci->subtotal * $pfRate / 100);
+                                    $afAmt += round($ci->subtotal * $afRate / 100);
                                 }
-                                // Label tampil
-                                $pfLabel = 'Platform Fee';
-                                $afLabel = 'Admin Fee';
-                            @endphp
+                            }
+                            // Label tampil
+                            $pfLabel = 'Platform Fee';
+                            $afLabel = 'Admin Fee';
+                        @endphp
 
-                            <div class="summary-row" id="platform-fee-row">
-                                <span style="display:inline-flex;align-items:center;gap:4px;">
-                                    {{ $pfLabel }}
-                                    <span class="fee-info-wrapper">
-                                        <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
-                                        <div class="fee-popover">
-                                            <span class="fee-popover-title">Platform Fee</span>
-                                            Kontribusi untuk pengembangan platform buyle.id agar terus berinovasi dan
-                                            memberikan
-                                            pengalaman terbaik.
-                                        </div>
-                                    </span>
-                                </span>
-                                <span id="platform-fee-val" style="color:#F59E0B;font-weight:600;">+Rp
-                                    {{ number_format($pfAmt, 0, ',', '.') }}</span>
-                            </div>
-
-                            <div class="summary-row" id="admin-fee-row">
-                                <span style="display:inline-flex;align-items:center;gap:4px;">
-                                    {{ $afLabel }}
-                                    <span class="fee-info-wrapper">
-                                        <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
-                                        <div class="fee-popover">
-                                            <span class="fee-popover-title">Admin Fee</span>
-                                            Dukungan layanan transaksi kamu diproses dengan aman, cepat, dan terlindungi.
-                                        </div>
-                                    </span>
-                                </span>
-                                <span id="admin-fee-val" style="color:#F59E0B;font-weight:600;">+Rp
-                                    {{ number_format($afAmt, 0, ',', '.') }}</span>
-                            </div>
-
-                            @if(!empty($ticketTaxesBreakdown))
-                                @foreach($ticketTaxesBreakdown as $tName => $tData)
-                                    <div class="summary-row ticket-tax-item-row">
-                                        <span style="display:inline-flex;align-items:center;gap:4px;">
-                                            {{ $tName }} ({{ $tData['rate'] }}%)
-                                            <span class="fee-info-wrapper">
-                                                <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
-                                                <div class="fee-popover">
-                                                    <span class="fee-popover-title">{{ $tName }}</span>
-                                                    Pajak resmi daerah / hiburan sesuai ketentuan peraturan daerah terkait tiket
-                                                    acara ({{ $tData['rate'] }}%).
-                                                </div>
-                                            </span>
-                                        </span>
-                                        <span style="color:#64748B;font-weight:600;">+Rp
-                                            {{ number_format($tData['amount'], 0, ',', '.') }}</span>
+                        <div class="summary-row" id="platform-fee-row">
+                            <span style="display:inline-flex;align-items:center;gap:4px;">
+                                {{ $pfLabel }}
+                                <span class="fee-info-wrapper">
+                                    <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
+                                    <div class="fee-popover">
+                                        <span class="fee-popover-title">Platform Fee</span>
+                                        Kontribusi untuk pengembangan platform buyle.id agar terus berinovasi dan
+                                        memberikan
+                                        pengalaman terbaik.
                                     </div>
-                                @endforeach
-                            @elseif($ticketTaxTotal > 0)
-                                <div class="summary-row" id="ticket-tax-row">
+                                </span>
+                            </span>
+                            <span id="platform-fee-val" style="color:#F59E0B;font-weight:600;">+Rp
+                                {{ number_format($pfAmt, 0, ',', '.') }}</span>
+                        </div>
+
+                        <div class="summary-row" id="admin-fee-row">
+                            <span style="display:inline-flex;align-items:center;gap:4px;">
+                                {{ $afLabel }}
+                                <span class="fee-info-wrapper">
+                                    <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
+                                    <div class="fee-popover">
+                                        <span class="fee-popover-title">Admin Fee</span>
+                                        Dukungan layanan transaksi kamu diproses dengan aman, cepat, dan terlindungi.
+                                    </div>
+                                </span>
+                            </span>
+                            <span id="admin-fee-val" style="color:#F59E0B;font-weight:600;">+Rp
+                                {{ number_format($afAmt, 0, ',', '.') }}</span>
+                        </div>
+
+                        @if(!empty($ticketTaxesBreakdown))
+                            @foreach($ticketTaxesBreakdown as $tName => $tData)
+                                <div class="summary-row ticket-tax-item-row">
                                     <span style="display:inline-flex;align-items:center;gap:4px;">
-                                        Pajak Tiket
+                                        {{ $tName }} ({{ $tData['rate'] }}%)
                                         <span class="fee-info-wrapper">
                                             <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
                                             <div class="fee-popover">
-                                                <span class="fee-popover-title">Pajak Tiket</span>
+                                                <span class="fee-popover-title">{{ $tName }}</span>
                                                 Pajak resmi daerah / hiburan sesuai ketentuan peraturan daerah terkait tiket
-                                                acara.
+                                                acara ({{ $tData['rate'] }}%).
                                             </div>
                                         </span>
                                     </span>
-                                    <span id="ticket-tax-val" style="color:#64748B;font-weight:600;">+Rp
-                                        {{ number_format($ticketTaxTotal, 0, ',', '.') }}</span>
+                                    <span style="color:#64748B;font-weight:600;">+Rp
+                                        {{ number_format($tData['amount'], 0, ',', '.') }}</span>
                                 </div>
-                            @endif
-
-                            @if($summary['has_physical_product'])
-                                <div class="summary-row" id="ongkir-row">
-                                    <span>Ongkos Kirim</span>
-                                    <span id="ongkir-row-val" style="color:#1eb349; font-weight:600; font-size:0.8rem;">Pilih
-                                        Lokasi
-                                        & Kurir</span>
-                                </div>
-                            @endif
-
-                            {{-- ====== VOUCHER PICKER ====== --}}
-                            <div style="margin-top:1.5rem;">
-                                <input type="hidden" name="coupon_code" id="coupon_code_input" value="">
-
-                                {{-- Applied State --}}
-                                <div id="voucher-applied-state"
-                                    style="display:none; background:linear-gradient(135deg,#D1FAE5,#A7F3D0); border:1.5px solid #10B981; border-radius:12px; padding:0.875rem 1.25rem; margin-bottom:0.5rem; align-items:center; justify-content:space-between; gap:0.5rem;">
-                                    <div style="display:flex;align-items:center;gap:0.5rem;">
-                                        <svg width="18" height="18" fill="none" stroke="#059669" stroke-width="2.5"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <div>
-                                            <div id="voucher-applied-code"
-                                                style="font-size:0.85rem;font-weight:800;color:#065F46;font-family:monospace;letter-spacing:1px;">
-                                            </div>
-                                            <div id="voucher-applied-save"
-                                                style="font-size:0.8rem;color:#059669;font-weight:600;"></div>
+                            @endforeach
+                        @elseif($ticketTaxTotal > 0)
+                            <div class="summary-row" id="ticket-tax-row">
+                                <span style="display:inline-flex;align-items:center;gap:4px;">
+                                    Pajak Tiket
+                                    <span class="fee-info-wrapper">
+                                        <span class="fee-info-icon" onclick="toggleFeePopover(event, this)">ⓘ</span>
+                                        <div class="fee-popover">
+                                            <span class="fee-popover-title">Pajak Tiket</span>
+                                            Pajak resmi daerah / hiburan sesuai ketentuan peraturan daerah terkait tiket
+                                            acara.
                                         </div>
-                                    </div>
-                                    <button type="button" onclick="clearVoucher()"
-                                        style="background:none;border:none;color:#B91C1C;font-size:0.8rem;font-weight:700;cursor:pointer;padding:0.25rem 0.5rem;border-radius:6px;background:#FEE2E2;">✕
-                                        Hapus</button>
-                                </div>
+                                    </span>
+                                </span>
+                                <span id="ticket-tax-val" style="color:#64748B;font-weight:600;">+Rp
+                                    {{ number_format($ticketTaxTotal, 0, ',', '.') }}</span>
+                            </div>
+                        @endif
 
-                                {{-- Picker Button --}}
-                                <button type="button" id="voucher-picker-btn" onclick="openVoucherModal()"
-                                    style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.25rem;background:#fff;border:1.5px dashed #CBD5E1;border-radius:12px;cursor:pointer;font-family:var(--font);transition:all 0.2s;"
-                                    onmouseover="this.style.borderColor='#1eb349'"
-                                    onmouseout="this.style.borderColor='#CBD5E1'">
-                                    <div style="display:flex;align-items:center;gap:0.75rem;">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1eb349"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path
-                                                d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                                            <line x1="7" y1="7" x2="7.01" y2="7" />
-                                        </svg>
-                                        <span style="font-size:0.9rem;font-weight:600;color:#334155;">Pilih atau Masukkan
-                                            Voucher</span>
-                                    </div>
-                                    <svg width="16" height="16" fill="none" stroke="#94A3B8" stroke-width="2"
+                        @if($summary['has_physical_product'])
+                            <div class="summary-row" id="ongkir-row">
+                                <span>Ongkos Kirim</span>
+                                <span id="ongkir-row-val" style="color:#1eb349; font-weight:600; font-size:0.8rem;">Pilih
+                                    Lokasi
+                                    & Kurir</span>
+                            </div>
+                        @endif
+
+                        {{-- ====== VOUCHER PICKER ====== --}}
+                        <div style="margin-top:1.5rem;">
+                            <input type="hidden" name="coupon_code" id="coupon_code_input" value="">
+
+                            {{-- Applied State --}}
+                            <div id="voucher-applied-state"
+                                style="display:none; background:linear-gradient(135deg,#D1FAE5,#A7F3D0); border:1.5px solid #10B981; border-radius:12px; padding:0.875rem 1.25rem; margin-bottom:0.5rem; align-items:center; justify-content:space-between; gap:0.5rem;">
+                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                    <svg width="18" height="18" fill="none" stroke="#059669" stroke-width="2.5"
                                         viewBox="0 0 24 24">
-                                        <path d="M9 18l6-6-6-6" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
-                                </button>
+                                    <div>
+                                        <div id="voucher-applied-code"
+                                            style="font-size:0.85rem;font-weight:800;color:#065F46;font-family:monospace;letter-spacing:1px;">
+                                        </div>
+                                        <div id="voucher-applied-save"
+                                            style="font-size:0.8rem;color:#059669;font-weight:600;"></div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="clearVoucher()"
+                                    style="background:none;border:none;color:#B91C1C;font-size:0.8rem;font-weight:700;cursor:pointer;padding:0.25rem 0.5rem;border-radius:6px;background:#FEE2E2;">✕
+                                    Hapus</button>
                             </div>
 
-                            <div class="checkout-sticky-footer" id="checkout-sticky-footer" style="margin-top: 1.5rem;">
-                                <div class="checkout-sticky-pay-row">
-                                    <div class="summary-total" style="margin-top:0; padding-top:1rem;">
-                                        <span>Total</span>
-                                        @if($summary['subtotal'] <= 0)
-                                            <span id="total-row-val"
-                                                style="color:#16a34a;font-size:1.3rem;font-weight:900;letter-spacing:-0.5px;">GRATIS</span>
-                                        @else
-                                            <span id="total-row-val">Rp
-                                                {{ number_format($summary['subtotal'] + $pfAmt + $afAmt + $ticketTaxTotal, 0, ',', '.') }}</span>
-                                        @endif
-                                    </div>
+                            {{-- Picker Button --}}
+                            <button type="button" id="voucher-picker-btn" onclick="openVoucherModal()"
+                                style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1.25rem;background:#fff;border:1.5px dashed #CBD5E1;border-radius:12px;cursor:pointer;font-family:var(--font);transition:all 0.2s;"
+                                onmouseover="this.style.borderColor='#1eb349'"
+                                onmouseout="this.style.borderColor='#CBD5E1'">
+                                <div style="display:flex;align-items:center;gap:0.75rem;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1eb349"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path
+                                            d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                                        <line x1="7" y1="7" x2="7.01" y2="7" />
+                                    </svg>
+                                    <span style="font-size:0.9rem;font-weight:600;color:#334155;">Pilih atau Masukkan
+                                        Voucher</span>
+                                </div>
+                                <svg width="16" height="16" fill="none" stroke="#94A3B8" stroke-width="2"
+                                    viewBox="0 0 24 24">
+                                    <path d="M9 18l6-6-6-6" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="checkout-sticky-footer" id="checkout-sticky-footer" style="margin-top: 1.5rem;">
+                            <div class="checkout-sticky-pay-row">
+                                <div class="summary-total" style="margin-top:0; padding-top:1rem;">
+                                    <span>Total</span>
                                     @if($summary['subtotal'] <= 0)
-                                        @if($hasFreeRequirements && auth()->guest())
-                                            <a href="{{ route('checkout.login', ['redirect' => request()->fullUrl()]) }}"
-                                                id="btn-claim-free" class="btn-pay"
-                                                style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:0.9rem;font-size:0.95rem;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 4px 15px rgba(245,158,11,0.25);">
-                                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
-                                                    viewBox="0 0 24 24">
-                                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                                                    <polyline points="10 17 15 12 10 7" />
-                                                    <line x1="15" y1="12" x2="3" y2="12" />
-                                                </svg>
-                                                <span>Masuk untuk Klaim Gratis</span>
-                                            </a>
-                                        @elseif($hasFreeRequirements)
-                                            <button type="submit" id="btn-claim-free" class="btn-pay" onclick="prepareSubmit(event)"
-                                                style="background:#94a3b8;cursor:not-allowed;box-shadow:none;" disabled>
-                                                <span id="btn-claim-text">Klaim Gratis</span>
-                                            </button>
-                                        @else
-                                            <button type="submit" class="btn-pay" onclick="prepareSubmit(event)"
-                                                style="background:linear-gradient(135deg,#16a34a,#22c55e);">Dapatkan Sekarang
-                                                (Gratis)</button>
-                                        @endif
+                                        <span id="total-row-val"
+                                            style="color:#16a34a;font-size:1.3rem;font-weight:900;letter-spacing:-0.5px;">GRATIS</span>
                                     @else
-                                        <button type="submit" class="btn-pay" onclick="prepareSubmit(event)">Pilih
-                                            Pembayaran</button>
+                                        <span id="total-row-val">Rp
+                                            {{ number_format($summary['subtotal'] + $pfAmt + $afAmt + $ticketTaxTotal, 0, ',', '.') }}</span>
                                     @endif
                                 </div>
+                                @if($summary['subtotal'] <= 0)
+                                    @if($hasFreeRequirements && auth()->guest())
+                                        <a href="{{ route('checkout.login', ['redirect' => request()->fullUrl()]) }}"
+                                            id="btn-claim-free" class="btn-pay"
+                                            style="display:flex;align-items:center;justify-content:center;gap:0.5rem;width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:12px;padding:0.9rem;font-size:0.95rem;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 4px 15px rgba(245,158,11,0.25);">
+                                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+                                                viewBox="0 0 24 24">
+                                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                                                <polyline points="10 17 15 12 10 7" />
+                                                <line x1="15" y1="12" x2="3" y2="12" />
+                                            </svg>
+                                            <span>Masuk untuk Klaim Gratis</span>
+                                        </a>
+                                    @elseif($hasFreeRequirements)
+                                        <button type="submit" id="btn-claim-free" class="btn-pay" onclick="prepareSubmit(event)"
+                                            style="background:#94a3b8;cursor:not-allowed;box-shadow:none;" disabled>
+                                            <span id="btn-claim-text">Klaim Gratis</span>
+                                        </button>
+                                    @else
+                                        <button type="submit" class="btn-pay" onclick="prepareSubmit(event)"
+                                            style="background:linear-gradient(135deg,#16a34a,#22c55e);">Dapatkan Sekarang
+                                            (Gratis)</button>
+                                    @endif
+                                @else
+                                    <button type="submit" class="btn-pay" onclick="prepareSubmit(event)">Pilih
+                                        Pembayaran</button>
+                                @endif
                             </div>
+                        </div>
 
-                            <div class="secure-badge"
-                                style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:1.5rem;color:var(--c-muted);font-size:0.75rem;">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                                    viewBox="0 0 24 24">
-                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                </svg>
-                                100% Secure & Encrypted Payment
-                            </div>
+                        <div class="secure-badge"
+                            style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:1.5rem;color:var(--c-muted);font-size:0.75rem;">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            100% Secure & Encrypted Payment
                         </div>
                     </div>
                 </div>
+            </div>
         </form>
     </div>
 
@@ -2433,11 +2428,11 @@
             const serviceContainer = document.getElementById('courier_service_container');
             if (serviceContainer) {
                 serviceContainer.innerHTML = `
-                                                                                    <div style="padding: 1rem; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; color: #64748B; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-                                                                                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                                                        Pilih kota dan kurir terlebih dahulu untuk melihat opsi pengiriman.
-                                                                                    </div>
-                                                                                `;
+                                                                                        <div style="padding: 1rem; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; color: #64748B; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                                                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                                                            Pilih kota dan kurir terlebih dahulu untuk melihat opsi pengiriman.
+                                                                                        </div>
+                                                                                    `;
             }
             const hiddenInput = document.getElementById('courier_service_hidden');
             if (hiddenInput) hiddenInput.value = '';
@@ -2456,11 +2451,11 @@
 
             if (loadingEl) loadingEl.style.display = 'flex';
             serviceContainer.innerHTML = `
-                                                                                <div style="padding: 1rem; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; color: #1eb349; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; font-weight:600;">
-                                                                                    <svg style="animation: spin 1s linear infinite;" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
-                                                                                    Menghitung ongkir...
-                                                                                </div>
-                                                                            `;
+                                                                                    <div style="padding: 1rem; border: 1px dashed #CBD5E1; border-radius: 10px; background: #F8FAFC; color: #1eb349; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; font-weight:600;">
+                                                                                        <svg style="animation: spin 1s linear infinite;" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+                                                                                        Menghitung ongkir...
+                                                                                    </div>
+                                                                                `;
             hiddenInput.value = '';
 
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
@@ -2491,15 +2486,15 @@
                     if (data.manual) {
                         console.warn('[ONGKIR] Fallback manual. Debug:', data.debug_error);
                         serviceContainer.innerHTML = `
-                                                                                        <label class="service-card selected" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid #1eb349; border-radius:10px; background:#F0F9FF;">
-                                                                                            <input type="radio" name="courier_service_radio" value="manual" data-cost="0" checked style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
-                                                                                            <div style="flex:1;">
-                                                                                                <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">Manual</div>
-                                                                                                <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem;">Ongkir dikonfirmasi Admin setelah pesan</div>
-                                                                                            </div>
-                                                                                            <div style="font-weight:700; color:#1eb349; font-size:1rem;">Rp 0</div>
-                                                                                        </label>
-                                                                                    `;
+                                                                                            <label class="service-card selected" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid #1eb349; border-radius:10px; background:#F0F9FF;">
+                                                                                                <input type="radio" name="courier_service_radio" value="manual" data-cost="0" checked style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
+                                                                                                <div style="flex:1;">
+                                                                                                    <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">Manual</div>
+                                                                                                    <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem;">Ongkir dikonfirmasi Admin setelah pesan</div>
+                                                                                                </div>
+                                                                                                <div style="font-weight:700; color:#1eb349; font-size:1rem;">Rp 0</div>
+                                                                                            </label>
+                                                                                        `;
                         hiddenInput.value = 'manual';
                         hiddenInput.removeAttribute('required');
                         selectedCost = 0;
@@ -2512,11 +2507,11 @@
                     if (data.error) {
                         console.warn('[ONGKIR] API error:', data.error);
                         serviceContainer.innerHTML = `
-                                                                                        <div style="padding: 1rem; border: 1px dashed #FCA5A5; border-radius: 10px; background: #FEF2F2; color: #B91C1C; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-                                                                                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"></path></svg>
-                                                                                            ${data.error}
-                                                                                        </div>
-                                                                                    `;
+                                                                                            <div style="padding: 1rem; border: 1px dashed #FCA5A5; border-radius: 10px; background: #FEF2F2; color: #B91C1C; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                                                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"></path></svg>
+                                                                                                ${data.error}
+                                                                                            </div>
+                                                                                        `;
                         hiddenInput.value = '';
                         hiddenInput.removeAttribute('required');
                         return;
@@ -2526,15 +2521,15 @@
                     if (!Array.isArray(data) || data.length === 0) {
                         console.warn('[ONGKIR] Data kosong atau bukan array:', data);
                         serviceContainer.innerHTML = `
-                                                                                        <label class="service-card selected" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid #1eb349; border-radius:10px; background:#F0F9FF;">
-                                                                                            <input type="radio" name="courier_service_radio" value="manual" data-cost="0" checked style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
-                                                                                            <div style="flex:1;">
-                                                                                                <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">Manual</div>
-                                                                                                <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem;">Ongkir dikonfirmasi Admin setelah pesan</div>
-                                                                                            </div>
-                                                                                            <div style="font-weight:700; color:#1eb349; font-size:1rem;">Rp 0</div>
-                                                                                        </label>
-                                                                                    `;
+                                                                                            <label class="service-card selected" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid #1eb349; border-radius:10px; background:#F0F9FF;">
+                                                                                                <input type="radio" name="courier_service_radio" value="manual" data-cost="0" checked style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
+                                                                                                <div style="flex:1;">
+                                                                                                    <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">Manual</div>
+                                                                                                    <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem;">Ongkir dikonfirmasi Admin setelah pesan</div>
+                                                                                                </div>
+                                                                                                <div style="font-weight:700; color:#1eb349; font-size:1rem;">Rp 0</div>
+                                                                                            </label>
+                                                                                        `;
                         hiddenInput.value = 'manual';
                         hiddenInput.removeAttribute('required');
                         selectedCost = 0;
@@ -2563,22 +2558,22 @@
                         const cardStyle = (idx === 0) ? 'border-color:#1eb349; background:#F0F9FF;' : 'border-color:#E2E8F0; background:#fff;';
 
                         html += `
-                                                                                        <label class="service-card ${idx === 0 ? 'selected' : ''}" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid; ${cardStyle} border-radius:10px; transition:all 0.2s;">
-                                                                                            <input type="radio" name="courier_service_radio" value="${service.service}" data-cost="${cost}" ${isChecked} style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
-                                                                                            <div style="flex:1;">
-                                                                                                <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">${service.service}</div>
-                                                                                                <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem; display:flex; align-items:center; gap:0.3rem;">
-                                                                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                                                                                                    ${desc}
+                                                                                            <label class="service-card ${idx === 0 ? 'selected' : ''}" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid; ${cardStyle} border-radius:10px; transition:all 0.2s;">
+                                                                                                <input type="radio" name="courier_service_radio" value="${service.service}" data-cost="${cost}" ${isChecked} style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
+                                                                                                <div style="flex:1;">
+                                                                                                    <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">${service.service}</div>
+                                                                                                    <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem; display:flex; align-items:center; gap:0.3rem;">
+                                                                                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                                                                                        ${desc}
+                                                                                                    </div>
+                                                                                                    <div style="font-size:0.8rem; color:#15803d; font-weight:600; margin-top:0.3rem; display:flex; align-items:center; gap:0.3rem;">
+                                                                                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                                                                                                        ${etd}
+                                                                                                    </div>
                                                                                                 </div>
-                                                                                                <div style="font-size:0.8rem; color:#15803d; font-weight:600; margin-top:0.3rem; display:flex; align-items:center; gap:0.3rem;">
-                                                                                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
-                                                                                                    ${etd}
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <div style="font-weight:800; color:#1eb349; font-size:1.1rem;">Rp ${fmt}</div>
-                                                                                        </label>
-                                                                                    `;
+                                                                                                <div style="font-weight:800; color:#1eb349; font-size:1.1rem;">Rp ${fmt}</div>
+                                                                                            </label>
+                                                                                        `;
                     });
                     serviceContainer.innerHTML = html;
                     attachRadioListeners();
@@ -2597,15 +2592,15 @@
                     if (loadingEl) loadingEl.style.display = 'none';
                     console.error('[ONGKIR] Fetch/jaringan error:', err);
                     serviceContainer.innerHTML = `
-                                                                                    <label class="service-card selected" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid #1eb349; border-radius:10px; background:#F0F9FF;">
-                                                                                        <input type="radio" name="courier_service_radio" value="manual" data-cost="0" checked style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
-                                                                                        <div style="flex:1;">
-                                                                                            <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">Manual</div>
-                                                                                            <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem;">Ongkir dikonfirmasi Admin setelah pesan</div>
-                                                                                        </div>
-                                                                                        <div style="font-weight:700; color:#1eb349; font-size:1rem;">Rp 0</div>
-                                                                                    </label>
-                                                                                `;
+                                                                                        <label class="service-card selected" style="cursor:pointer; display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid #1eb349; border-radius:10px; background:#F0F9FF;">
+                                                                                            <input type="radio" name="courier_service_radio" value="manual" data-cost="0" checked style="accent-color:#1eb349; width:1.2rem; height:1.2rem;">
+                                                                                            <div style="flex:1;">
+                                                                                                <div style="font-weight:700; color:#0F172A; font-size:0.95rem;">Manual</div>
+                                                                                                <div style="font-size:0.8rem; color:#64748B; margin-top:0.2rem;">Ongkir dikonfirmasi Admin setelah pesan</div>
+                                                                                            </div>
+                                                                                            <div style="font-weight:700; color:#1eb349; font-size:1rem;">Rp 0</div>
+                                                                                        </label>
+                                                                                    `;
                     hiddenInput.value = 'manual';
                     hiddenInput.removeAttribute('required');
                     selectedCost = 0;
@@ -2961,39 +2956,39 @@
             const totalCost = document.getElementById('total-row-val')?.innerText || '';
 
             const htmlSummary = `
-                                                                                <div style="text-align:left; font-size:0.9rem; line-height:1.5; color:#334155; margin-top:1rem;">
-                                                                                    <div style="margin-bottom:0.75rem;">
-                                                                                        <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Pembeli & Kontak Akses</strong>
-                                                                                        <div><strong>${receiverName}</strong></div>
-                                                                                        <div style="color:#166534; font-weight:600;">Email: ${receiverEmail}</div>
-                                                                                        ${receiverPhone ? `<div>WhatsApp: ${receiverPhone}</div>` : ''}
+                                                                                    <div style="text-align:left; font-size:0.9rem; line-height:1.5; color:#334155; margin-top:1rem;">
+                                                                                        <div style="margin-bottom:0.75rem;">
+                                                                                            <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Pembeli & Kontak Akses</strong>
+                                                                                            <div><strong>${receiverName}</strong></div>
+                                                                                            <div style="color:#166534; font-weight:600;">Email: ${receiverEmail}</div>
+                                                                                            ${receiverPhone ? `<div>WhatsApp: ${receiverPhone}</div>` : ''}
+                                                                                        </div>
+                                                                                        ${hasPhysicalProduct ? `
+                                                                                        <div style="margin-bottom:0.75rem;">
+                                                                                            <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Alamat Pengiriman</strong>
+                                                                                            <div>${addressText}</div>
+                                                                                        </div>
+                                                                                        <div style="margin-bottom:0.75rem;">
+                                                                                            <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Kurir</strong>
+                                                                                            <div>${courierText}</div>
+                                                                                        </div>
+                                                                                        ` : `
+                                                                                        <div style="margin-bottom:0.75rem;">
+                                                                                            <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Pengiriman</strong>
+                                                                                            <div style="color:#166534; font-weight:600;">Instan / Otomatis dikirim ke Email & WhatsApp</div>
+                                                                                        </div>
+                                                                                        `}
+                                                                                        ${notesText && notesText !== '-' ? `
+                                                                                        <div style="margin-bottom:0.75rem;">
+                                                                                            <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Catatan</strong>
+                                                                                            <div style="font-style:italic;">"${notesText}"</div>
+                                                                                        </div>
+                                                                                        ` : ''}
+                                                                                        <div style="margin-top:1rem; padding-top:1rem; border-top:1px dashed #CBD5E1; color:#1eb349; font-weight:800; font-size:1.15rem; text-align:right;">
+                                                                                            ${totalCost}
+                                                                                        </div>
                                                                                     </div>
-                                                                                    ${hasPhysicalProduct ? `
-                                                                                    <div style="margin-bottom:0.75rem;">
-                                                                                        <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Alamat Pengiriman</strong>
-                                                                                        <div>${addressText}</div>
-                                                                                    </div>
-                                                                                    <div style="margin-bottom:0.75rem;">
-                                                                                        <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Kurir</strong>
-                                                                                        <div>${courierText}</div>
-                                                                                    </div>
-                                                                                    ` : `
-                                                                                    <div style="margin-bottom:0.75rem;">
-                                                                                        <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Pengiriman</strong>
-                                                                                        <div style="color:#166534; font-weight:600;">Instan / Otomatis dikirim ke Email & WhatsApp</div>
-                                                                                    </div>
-                                                                                    `}
-                                                                                    ${notesText && notesText !== '-' ? `
-                                                                                    <div style="margin-bottom:0.75rem;">
-                                                                                        <strong style="color:#0F172A; display:block; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Catatan</strong>
-                                                                                        <div style="font-style:italic;">"${notesText}"</div>
-                                                                                    </div>
-                                                                                    ` : ''}
-                                                                                    <div style="margin-top:1rem; padding-top:1rem; border-top:1px dashed #CBD5E1; color:#1eb349; font-weight:800; font-size:1.15rem; text-align:right;">
-                                                                                        ${totalCost}
-                                                                                    </div>
-                                                                                </div>
-                                                                            `;
+                                                                                `;
 
             Swal.fire({
                 title: 'Konfirmasi Pesanan',
@@ -3168,34 +3163,34 @@
                 const hint = v.already_used ? '⚠️ Sudah digunakan' : (!v.eligible ? '⚠️ Belum memenuhi syarat' : '');
 
                 html += `
-                                                                                <div onclick="${v.eligible ? `selectVoucher('${v.code}', '${v.estimated_discount_fmt || ''}', ${v.estimated_discount})` : ''}"
-                                                                                     style="position:relative;border:1.5px solid ${v.eligible ? '#E2E8F0' : '#F1F5F9'};border-radius:12px;padding:0.875rem 1rem;margin-bottom:0.75rem;cursor:${cursor};background:${bgCard};opacity:${opacity};transition:all 0.2s;"
-                                                                                     ${v.eligible ? 'onmouseover="this.style.borderColor=\'#1eb349\';this.style.boxShadow=\'0 4px 12px rgba(30,179,73,0.1)\'"' : ''}
-                                                                                     ${v.eligible ? 'onmouseout="this.style.borderColor=\'#E2E8F0\';this.style.boxShadow=\'none\'"' : ''}>
+                                                                                    <div onclick="${v.eligible ? `selectVoucher('${v.code}', '${v.estimated_discount_fmt || ''}', ${v.estimated_discount})` : ''}"
+                                                                                         style="position:relative;border:1.5px solid ${v.eligible ? '#E2E8F0' : '#F1F5F9'};border-radius:12px;padding:0.875rem 1rem;margin-bottom:0.75rem;cursor:${cursor};background:${bgCard};opacity:${opacity};transition:all 0.2s;"
+                                                                                         ${v.eligible ? 'onmouseover="this.style.borderColor=\'#1eb349\';this.style.boxShadow=\'0 4px 12px rgba(30,179,73,0.1)\'"' : ''}
+                                                                                         ${v.eligible ? 'onmouseout="this.style.borderColor=\'#E2E8F0\';this.style.boxShadow=\'none\'"' : ''}>
 
-                                                                                    <!-- Ticket cutouts left & right -->
-                                                                                    <div style="position:absolute;left:-7px;top:50%;transform:translateY(-50%);width:14px;height:14px;background:#fff;border-radius:50%;border-right:1.5px solid ${v.eligible ? '#E2E8F0' : '#F1F5F9'};z-index:2;"></div>
-                                                                                    <div style="position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:14px;height:14px;background:#fff;border-radius:50%;border-left:1.5px solid ${v.eligible ? '#E2E8F0' : '#F1F5F9'};z-index:2;"></div>
+                                                                                        <!-- Ticket cutouts left & right -->
+                                                                                        <div style="position:absolute;left:-7px;top:50%;transform:translateY(-50%);width:14px;height:14px;background:#fff;border-radius:50%;border-right:1.5px solid ${v.eligible ? '#E2E8F0' : '#F1F5F9'};z-index:2;"></div>
+                                                                                        <div style="position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:14px;height:14px;background:#fff;border-radius:50%;border-left:1.5px solid ${v.eligible ? '#E2E8F0' : '#F1F5F9'};z-index:2;"></div>
 
-                                                                                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;margin-bottom:0.25rem;">
-                                                                                        <div>
-                                                                                            <span style="display:inline-block;background:#F0F9FF;color:#1eb349;font-size:0.65rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:99px;margin-bottom:0.15rem;">${v.badge || categoryLabel[v.category] || v.category}</span>
-                                                                                            <div style="font-size:0.9rem;font-weight:800;color:#0F172A;font-family:monospace;letter-spacing:0.5px;">${v.code}</div>
+                                                                                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;margin-bottom:0.25rem;">
+                                                                                            <div>
+                                                                                                <span style="display:inline-block;background:#F0F9FF;color:#1eb349;font-size:0.65rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:99px;margin-bottom:0.15rem;">${v.badge || categoryLabel[v.category] || v.category}</span>
+                                                                                                <div style="font-size:0.9rem;font-weight:800;color:#0F172A;font-family:monospace;letter-spacing:0.5px;">${v.code}</div>
+                                                                                            </div>
+                                                                                            <div style="text-align:right;flex-shrink:0;">
+                                                                                                <div style="font-size:1rem;font-weight:900;color:#1eb349;">${v.value}</div>
+                                                                                                ${v.estimated_discount_fmt ? `<div style="font-size:0.65rem;color:#059669;font-weight:700;">${v.estimated_discount_fmt}</div>` : ''}
+                                                                                            </div>
                                                                                         </div>
-                                                                                        <div style="text-align:right;flex-shrink:0;">
-                                                                                            <div style="font-size:1rem;font-weight:900;color:#1eb349;">${v.value}</div>
-                                                                                            ${v.estimated_discount_fmt ? `<div style="font-size:0.65rem;color:#059669;font-weight:700;">${v.estimated_discount_fmt}</div>` : ''}
+                                                                                        <div style="font-size:0.75rem;color:#64748B;margin-bottom:0.35rem;line-height:1.2;">${v.description || ''}</div>
+                                                                                        <div style="display:flex;flex-wrap:wrap;gap:0.3rem;font-size:0.65rem;">
+                                                                                            <span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">${v.min_purchase}</span>
+                                                                                            ${v.max_discount ? `<span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">${v.max_discount}</span>` : ''}
+                                                                                            ${v.expired_label ? `<span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">⏰ ${v.expired_label}</span>` : ''}
+                                                                                            ${v.remaining !== null ? `<span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">Sisa ${v.remaining}x</span>` : ''}
+                                                                                            ${hint ? `<span style="background:#FEF2F2;color:#DC2626;padding:0.1rem 0.4rem;border-radius:99px;">${hint}</span>` : ''}
                                                                                         </div>
-                                                                                    </div>
-                                                                                    <div style="font-size:0.75rem;color:#64748B;margin-bottom:0.35rem;line-height:1.2;">${v.description || ''}</div>
-                                                                                    <div style="display:flex;flex-wrap:wrap;gap:0.3rem;font-size:0.65rem;">
-                                                                                        <span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">${v.min_purchase}</span>
-                                                                                        ${v.max_discount ? `<span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">${v.max_discount}</span>` : ''}
-                                                                                        ${v.expired_label ? `<span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">⏰ ${v.expired_label}</span>` : ''}
-                                                                                        ${v.remaining !== null ? `<span style="background:#F1F5F9;color:#64748B;padding:0.1rem 0.4rem;border-radius:99px;">Sisa ${v.remaining}x</span>` : ''}
-                                                                                        ${hint ? `<span style="background:#FEF2F2;color:#DC2626;padding:0.1rem 0.4rem;border-radius:99px;">${hint}</span>` : ''}
-                                                                                    </div>
-                                                                                </div>`;
+                                                                                    </div>`;
             });
             container.innerHTML = html;
         }
@@ -3609,22 +3604,22 @@
                             notice.id = 'checkoutTableNotice';
                             notice.style.cssText = 'background:#ffffff; border:1px solid #86efac; border-radius:12px; padding:0.85rem 1.15rem; margin-bottom:1.25rem; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 1px 4px rgba(30,179,73,0.06);';
                             notice.innerHTML = `
-                                                                                                                                                        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                                                                                                                                                            <div style="width:34px; height:34px; border-radius:8px; background:#1eb349; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                                                                                                                                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                                                                                                                                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                                                                                                                                    <path d="M3 9h18M9 21V9" />
-                                                                                                                                                                </svg>
-                                                                                                                                                            </div>
-                                                                                                                                                            <div style="min-width:0;">
-                                                                                                                                                                <div style="font-size:0.7rem; color:#166534; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Pesanan</div>
-                                                                                                                                                                <div style="font-size:0.92rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${decodedMeja}</div>
-                                                                                                                                                            </div>
-                                                                                                                                                        </div>
-                                                                                                                                                        <div style="font-size:0.7rem; color:#15803d; font-weight:700; background:#dcfce7; padding:4px 10px; border-radius:99px; flex-shrink:0; border:1px solid #bbf7d0;">
-                                                                                                                                                            Auto Diantar ke Meja
-                                                                                                                                                        </div>
-                                                                                                                                                    `;
+                                                                                                                                                                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                                                                                                                                                                    <div style="width:34px; height:34px; border-radius:8px; background:#1eb349; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                                                                                                                                                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                                                                                                                                                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                                                                                                                                                                            <path d="M3 9h18M9 21V9" />
+                                                                                                                                                                        </svg>
+                                                                                                                                                                    </div>
+                                                                                                                                                                    <div style="min-width:0;">
+                                                                                                                                                                        <div style="font-size:0.7rem; color:#166534; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Pesanan</div>
+                                                                                                                                                                        <div style="font-size:0.92rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${decodedMeja}</div>
+                                                                                                                                                                    </div>
+                                                                                                                                                                </div>
+                                                                                                                                                                <div style="font-size:0.7rem; color:#15803d; font-weight:700; background:#dcfce7; padding:4px 10px; border-radius:99px; flex-shrink:0; border:1px solid #bbf7d0;">
+                                                                                                                                                                    Auto Diantar ke Meja
+                                                                                                                                                                </div>
+                                                                                                                                                            `;
                             coLeft.insertBefore(notice, coLeft.firstChild);
                         }
                     }
@@ -3632,7 +3627,7 @@
                     // Bukan produk makanan: Bersihkan sesi meja agar tidak terbawa
                     try { sessionStorage.removeItem('buyle_table_number'); } catch (e) { }
                 @endif
-                                                                            })();
+                                                                                })();
         });
     </script>
 @endsection
