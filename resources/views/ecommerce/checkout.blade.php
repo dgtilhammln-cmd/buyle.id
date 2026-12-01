@@ -1864,13 +1864,15 @@
                                                 }
                                             }
                                         }
+                                        $ciTicketPax = max(1, (int) ($ci->variantValue?->ticket_pax ?: ($ci->product?->ticket_pax ?: 1)));
+                                        $ciEffectiveQty = $ci->qty * $ciTicketPax;
                                         if ($sellerProfile && $sellerProfile->has_custom_fee) {
-                                            $tFee = $sellerProfile->calculateTicketFees($ci->subtotal, $ci->qty);
+                                            $tFee = $sellerProfile->calculateTicketFees($ci->subtotal, $ciEffectiveQty);
                                             $pfAmt += $tFee['platform_fee'];
                                             $afAmt += $tFee['admin_fee'];
                                         } else {
                                             $pfAmt += round($ci->subtotal * $ticketPlatformFeeRate / 100);
-                                            $afAmt += $ticketAdminFeeFlat * $ci->qty;
+                                            $afAmt += $ticketAdminFeeFlat * $ciEffectiveQty;
                                         }
                                     } else {
                                         $hasNonTicketItem = true;

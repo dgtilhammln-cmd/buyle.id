@@ -157,16 +157,19 @@ class CheckoutService
                     }
                 }
 
+                $ticketPax = max(1, (int) ($cartItem->variantValue?->ticket_pax ?: ($cartItem->product?->ticket_pax ?: 1)));
+                $effectiveTicketQty = $cartItem->qty * $ticketPax;
+
                 $sellerProfile = $cartItem->product->seller?->creatorProfile 
                     ?? \App\Models\CreatorProfile::where('user_id', $cartItem->product->seller_id)->first();
                 if ($sellerProfile && $sellerProfile->has_custom_fee) {
-                    $tFee = $sellerProfile->calculateTicketFees($cartItem->subtotal, $cartItem->qty);
+                    $tFee = $sellerProfile->calculateTicketFees($cartItem->subtotal, $effectiveTicketQty);
                     $platformFee += $tFee['platform_fee'];
                     $adminFee    += $tFee['admin_fee'];
                 } else {
-                    // Skema tiket default: baca dari Setting global (bisa di-ubah admin tanpa deploy)
+                    // Skema tiket default: baca dari Setting global (dikalikan total tiket termasuk bundling)
                     $platformFee += round($cartItem->subtotal * $ticketPlatformFeeRate, 2);
-                    $adminFee    += $ticketAdminFeePerQty * $cartItem->qty;
+                    $adminFee    += $ticketAdminFeePerQty * $effectiveTicketQty;
                 }
             } else {
                 // Skema umum: persentase dari subtotal per produk

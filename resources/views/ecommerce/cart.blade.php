@@ -640,13 +640,15 @@
                             ?? \App\Models\CreatorProfile::where('user_id', $ci->product->seller_id)->first();
                         if ($pt === 'ticket') {
                             $hasTicketItemC = true;
+                            $ciTicketPax = max(1, (int) ($ci->variantValue?->ticket_pax ?: ($ci->product?->ticket_pax ?: 1)));
+                            $ciEffectiveQty = $ci->qty * $ciTicketPax;
                             if ($sellerProfile && $sellerProfile->has_custom_fee) {
-                                $tFee = $sellerProfile->calculateTicketFees($ci->subtotal, $ci->qty);
+                                $tFee = $sellerProfile->calculateTicketFees($ci->subtotal, $ciEffectiveQty);
                                 $platformFeeCart += $tFee['platform_fee'];
                                 $adminFeeCart += $tFee['admin_fee'];
                             } else {
                                 $platformFeeCart += round($ci->subtotal * $ticketPlatformFeeRate / 100);
-                                $adminFeeCart += $ticketAdminFeeFlat * $ci->qty;
+                                $adminFeeCart += $ticketAdminFeeFlat * $ciEffectiveQty;
                             }
                         } else {
                             $hasNonTicketItemC = true;
