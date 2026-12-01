@@ -2330,6 +2330,9 @@
                                                             @if($isTicket)
                                                                 <span
                                                                     style="font-size:0.75rem; font-weight:600; opacity:0.85; margin-left:4px;">(Rp{{ number_format($val->finalPrice(), 0, ',', '.') }})</span>
+                                                                @if(($val->ticket_pax ?? 1) > 1)
+                                                                    <span style="display:inline-block; background:#eff6ff; color:#1d4ed8; font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:99px; margin-left:4px; border:1px solid #bfdbfe;">Paket {{ $val->ticket_pax }} Tiket</span>
+                                                                @endif
                                                             @elseif($val->price > 0 && $val->price != $basePrice)
                                                                 @php $vDiff = $val->price - $basePrice; @endphp
                                                                 <span
@@ -3126,7 +3129,12 @@
                                                                     data-has-custom-img="{{ $valImg ? '1' : '0' }}" @if($isValOutOfStock)
                                                                     disabled @endif onclick="selectBvmVariant(this)">
                                                                     <div class="bvm-tix-main">
-                                                                        <div class="bvm-tix-name">{{ $val->value }}</div>
+                                                                        <div class="bvm-tix-name">
+                                                                            {{ $val->value }}
+                                                                            @if(($val->ticket_pax ?? 1) > 1)
+                                                                                <span style="display:inline-block; font-size:0.66rem; font-weight:700; background:#eff6ff; color:#1d4ed8; padding:1px 6px; border-radius:99px; margin-left:4px; border:1px solid #bfdbfe; vertical-align:middle;">Paket {{ $val->ticket_pax }} Tiket</span>
+                                                                            @endif
+                                                                        </div>
                                                                     </div>
                                                                     <div class="bvm-tix-divider"></div>
                                                                     <div class="bvm-tix-stub">

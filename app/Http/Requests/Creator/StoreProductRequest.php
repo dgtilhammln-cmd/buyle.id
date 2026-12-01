@@ -47,7 +47,9 @@ class StoreProductRequest extends FormRequest
             'event_location'      => ['nullable', 'string', 'max:1000'],
             'event_type'          => ['nullable', 'string', 'in:online,offline'],
             'event_sub_type'      => ['nullable', 'string', 'max:50'],
+            'ticket_pax'          => ['nullable', 'integer', 'min:1', 'max:100'],
             'custom_fields'       => ['nullable'],
+            'custom_fields_submitted' => ['nullable'],
             'tax_name'            => ['nullable', 'string', 'max:150'],
             'tax_rate'            => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tax_enabled'         => ['nullable', 'boolean'],
@@ -104,6 +106,7 @@ class StoreProductRequest extends FormRequest
             'variants.*.name'           => ['nullable', 'string', 'max:100'],
             'variants.*.price'          => ['nullable', 'numeric', 'min:0'],
             'variants.*.stock'          => ['nullable', 'integer', 'min:0'],
+            'variants.*.ticket_pax'     => ['nullable', 'integer', 'min:1', 'max:100'],
             'variants.*.sku'            => ['nullable', 'string', 'max:100'],
             'variants.*.image'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'variants.*.existing_image' => ['nullable', 'string'],
@@ -285,8 +288,8 @@ class StoreProductRequest extends FormRequest
         }
 
         // Custom checkout fields for tickets
-        if ($this->has('custom_fields')) {
-            $rawFields = $this->input('custom_fields');
+        if ($this->has('custom_fields') || $this->has('custom_fields_submitted') || $this->input('product_type') === 'ticket') {
+            $rawFields = $this->input('custom_fields', []);
             if (is_string($rawFields)) {
                 $rawFields = json_decode($rawFields, true);
             }
@@ -295,7 +298,7 @@ class StoreProductRequest extends FormRequest
                 foreach ($rawFields as $cf) {
                     $label = trim($cf['label'] ?? '');
                     if (!empty($label)) {
-                        $type = in_array($cf['type'] ?? '', ['text', 'select', 'number', 'date']) ? $cf['type'] : 'text';
+                        $type = in_array($cf['type'] ?? '', ['text', 'select', 'number', 'date', 'textarea']) ? $cf['type'] : 'text';
                         $cleanFields[] = [
                             'label'    => $label,
                             'type'     => $type,

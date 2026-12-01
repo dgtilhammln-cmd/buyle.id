@@ -4,6 +4,7 @@ Berlaku untuk semua jenis produk: Digital, Tiket, Jasa, Fisik, Makanan.
 Maksimal 7 variasi per produk, layout compact & proporsional.
 --}}
 @php
+    $isTicketInit = (isset($product) && $product && $product->isTicketProduct()) || (old('product_type') === 'ticket');
     $initialVariants = [];
     if (old('variants')) {
         $initialVariants = old('variants');
@@ -15,6 +16,7 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
                 'name' => $val->value,
                 'price' => $val->price !== null ? (float) $val->price : null,
                 'stock' => $val->stock,
+                'ticket_pax' => $val->ticket_pax ?? 1,
                 'sku' => $val->sku,
                 'existing_image' => $val->image,
             ];
@@ -85,13 +87,13 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
 
         {{-- Banner Notice Khusus Tiket Event --}}
         <div id="variantTicketInfoBanner"
-            style="display:none; background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-size:0.75rem; color:#065f46; line-height:1.45;">
+            style="{{ $isTicketInit ? '' : 'display:none;' }} background:#ecfdf5; border:1.5px solid #a7f3d0; border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.85rem; font-size:0.75rem; color:#065f46; line-height:1.45;">
             <div style="font-weight:700; margin-bottom:2px; display:flex; align-items:center; gap:6px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                Foto Benefit / Denah Tiket (Format Landscape 16:9)
+                Foto Benefit &amp; Fitur Bundling Tiket
             </div>
             <div>
-                Khusus tiket event/konser, upload foto variasi dalam format <strong>Landscape (16:9)</strong> untuk menampilkan rincian benefit atau denah tempat duduk. Foto ini akan <strong>tampil besar seukuran pop-up</strong> di halaman pemesanan. <em>Jika dikosongkan, sistem otomatis menggunakan foto/poster utama event (Jalur Image 1).</em>
+                Upload foto variasi format <strong>Landscape (16:9)</strong> untuk menampilkan denah atau benefit tiket. Untuk menjual <strong>Paket Bundling</strong> (misal: <em>Paket Bertiga</em> = 1 checkout dapat 3 QR), ubah kolom <strong>Isi Tiket</strong> menjadi <strong>3</strong>. Pembeli otomatis diminta mengisi data 3 peserta dan mendapat 3 QR terpisah!
             </div>
         </div>
 
@@ -106,6 +108,7 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
                                 style="color:#ef4444;">*</span></th>
                         <th style="width:135px; padding:0 6px 4px; text-align:left;">Harga (Rp)</th>
                         <th style="width:90px; padding:0 6px 4px; text-align:left;">Stok</th>
+                        <th class="col-variant-pax" style="width:88px; padding:0 6px 4px; text-align:center; {{ $isTicketInit ? '' : 'display:none;' }}" title="Jumlah QR / Tiket yang terbit dalam 1 kali pembelian variasi ini (Bundling)">Isi Tiket</th>
                         <th style="width:90px; padding:0 6px 4px; text-align:left;">SKU</th>
                         <th style="width:36px; text-align:center; padding:0 4px 4px;"></th>
                     </tr>
@@ -243,6 +246,10 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
         if (ticketBanner) {
             ticketBanner.style.display = (type === 'ticket') ? 'block' : 'none';
         }
+
+        document.querySelectorAll('.col-variant-pax').forEach(el => {
+            el.style.display = (type === 'ticket') ? '' : 'none';
+        });
     }
 
     function updateVariantCountUI() {
@@ -285,6 +292,8 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
         }
     }
 
+    let variantRowCounter = 0;
+
     function addVariantRow(data = null) {
         const container = document.getElementById('variantsContainer');
         if (!container) return;
@@ -304,16 +313,19 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
             return;
         }
 
-        const index = currentCount;
+        const index = variantRowCounter++;
         const rowId = 'variant_row_' + index + '_' + Date.now();
 
         const vId = data && data.id ? data.id : '';
         const vName = data && data.name ? data.name : '';
         const vPrice = data && data.price !== null && data.price !== undefined ? data.price : '';
         const vStock = data && data.stock !== null && data.stock !== undefined ? data.stock : '';
+        const vPax = data && data.ticket_pax ? Math.max(1, parseInt(data.ticket_pax, 10) || 1) : 1;
         const vSku = data && data.sku ? data.sku : '';
         const vImg = data && data.existing_image ? data.existing_image : '';
         const vImgUrl = vImg ? (vImg.startsWith('http') ? vImg : ('{{ asset("storage") }}/' + vImg.replace(/^\/+/, ''))) : '';
+        const pTypeEl = document.getElementById('productTypeSelect');
+        const isTicketNow = pTypeEl ? (pTypeEl.value === 'ticket') : {{ $isTicketInit ? 'true' : 'false' }};
 
         const tr = document.createElement('tr');
         tr.className = 'variant-tr-row';
@@ -335,7 +347,7 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
 
             {{-- Nama Variasi --}}
             <td>
-                <input type="text" name="variants[${index}][name]" value="${escapeHtml(vName)}" class="variant-compact-input" placeholder="Nama variasi (cth: XL / VIP / Sesi 1)" required autocomplete="off">
+                <input type="text" name="variants[${index}][name]" value="${escapeHtml(vName)}" class="variant-compact-input" placeholder="Nama variasi (cth: Reguler / Paket Bertiga)" required autocomplete="off">
             </td>
 
             {{-- Harga Khusus --}}
@@ -346,6 +358,11 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
             {{-- Stok --}}
             <td>
                 <input type="number" name="variants[${index}][stock]" value="${vStock}" class="variant-compact-input" placeholder="∞ (Unlimited)" min="0" step="1">
+            </td>
+
+            {{-- Isi Tiket / Pax (Bundling) --}}
+            <td class="col-variant-pax" style="${isTicketNow ? '' : 'display:none;'}">
+                <input type="number" name="variants[${index}][ticket_pax]" value="${vPax}" class="variant-compact-input" min="1" max="100" step="1" style="text-align:center; font-weight:700;" title="Jumlah tiket/QR yang didapat pembeli (isi 3 untuk Paket Bundling 3 Tiket)">
             </td>
 
             {{-- SKU --}}
@@ -447,7 +464,8 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
         const wrap = document.getElementById('variantsContentWrap');
         if (!wrap) return;
         wrap.style.display = active ? 'block' : 'none';
-        if (active && variantsCount === 0) {
+        const container = document.getElementById('variantsContainer');
+        if (active && container && container.children.length === 0) {
             addVariantRow();
         }
     };

@@ -23,6 +23,7 @@ class OrderItem extends Model
         'affiliate_commission_rate',
         'affiliate_commission_amount',
         'qty',
+        'ticket_pax',
         'subtotal',
         'notes',
     ];
@@ -37,6 +38,7 @@ class OrderItem extends Model
             'affiliate_commission_rate'   => 'decimal:2',
             'affiliate_commission_amount' => 'decimal:2',
             'qty'                         => 'integer',
+            'ticket_pax'                  => 'integer',
             'subtotal'                    => 'decimal:2',
         ];
     }

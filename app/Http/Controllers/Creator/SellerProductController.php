@@ -307,6 +307,10 @@ class SellerProductController extends Controller
             $data['ots_enabled'] = $request->boolean('ots_enabled');
             $data['ots_price']   = $request->filled('ots_price') ? (float) $request->input('ots_price') : null;
             $data['ots_quota']   = $request->filled('ots_quota') ? (int) $request->input('ots_quota') : null;
+
+            // Bundling multi-tiket level produk (default 1 pax)
+            $data['ticket_pax']  = max(1, (int) ($request->input('ticket_pax', 1)));
+            $data['custom_fields'] = $data['custom_fields'] ?? null;
         } else {
             $data['tax_enabled']  = false;
             $data['tax_name']     = null;
@@ -315,6 +319,11 @@ class SellerProductController extends Controller
             $data['ots_enabled']  = false;
             $data['ots_price']    = null;
             $data['ots_quota']    = null;
+            $data['ticket_pax']   = 1;
+        }
+
+        if ($request->has('custom_fields_submitted')) {
+            $data['custom_fields'] = $data['custom_fields'] ?? null;
         }
 
         // Generate unique slug
@@ -627,6 +636,10 @@ class SellerProductController extends Controller
             $data['ots_enabled'] = $request->boolean('ots_enabled');
             $data['ots_price']   = $request->filled('ots_price') ? (float) $request->input('ots_price') : null;
             $data['ots_quota']   = $request->filled('ots_quota') ? (int) $request->input('ots_quota') : null;
+
+            // Bundling multi-tiket level produk (default 1 pax)
+            $data['ticket_pax']  = max(1, (int) ($request->input('ticket_pax', 1)));
+            $data['custom_fields'] = $data['custom_fields'] ?? null;
         } else {
             $data['tax_enabled']  = false;
             $data['tax_name']     = null;
@@ -635,6 +648,11 @@ class SellerProductController extends Controller
             $data['ots_enabled']  = false;
             $data['ots_price']    = null;
             $data['ots_quota']    = null;
+            $data['ticket_pax']   = 1;
+        }
+
+        if ($request->has('custom_fields_submitted')) {
+            $data['custom_fields'] = $data['custom_fields'] ?? null;
         }
 
         $product->update($data);
@@ -762,6 +780,9 @@ class SellerProductController extends Controller
             $rawStock = $vData['stock'] ?? null;
             $valStock = ($rawStock !== null && $rawStock !== '') ? (int) $rawStock : null;
 
+            // Parse ticket_pax (Bundling multi-tiket per variasi, default 1)
+            $valPax = max(1, (int) ($vData['ticket_pax'] ?? 1));
+
             // Optional SKU (pastikan unik table-wide agar tidak pernah trigger SQL 1062 Duplicate entry)
             $valSku = !empty($vData['sku']) ? trim($vData['sku']) : null;
             if ($valSku) {
@@ -790,10 +811,11 @@ class SellerProductController extends Controller
                 $valModel = \App\Models\ProductVariantValue::find($valueId);
                 if ($valModel) {
                     $updatePayload = [
-                        'value' => $valName,
-                        'price' => $valPrice,
-                        'stock' => $valStock,
-                        'sku'   => $valSku,
+                        'value'      => $valName,
+                        'price'      => $valPrice,
+                        'stock'      => $valStock,
+                        'ticket_pax' => $valPax,
+                        'sku'        => $valSku,
                     ];
                     if ($imagePath !== null) {
                         $updatePayload['image'] = $imagePath;
@@ -821,6 +843,7 @@ class SellerProductController extends Controller
                         'value'              => $valName,
                         'price'              => $valPrice,
                         'stock'              => $valStock,
+                        'ticket_pax'         => $valPax,
                         'sku'                => $valSku,
                         'variant_option_id'  => $option->id,
                     ];
@@ -837,11 +860,12 @@ class SellerProductController extends Controller
                     }
                     try {
                         $newVal = $option->values()->create([
-                            'value' => $valName,
-                            'price' => $valPrice,
-                            'stock' => $valStock,
-                            'sku'   => $valSku,
-                            'image' => $imagePath,
+                            'value'      => $valName,
+                            'price'      => $valPrice,
+                            'stock'      => $valStock,
+                            'ticket_pax' => $valPax,
+                            'sku'        => $valSku,
+                            'image'      => $imagePath,
                         ]);
                         $keptIds[] = $newVal->id;
                     } catch (\Throwable $e) {
@@ -849,11 +873,12 @@ class SellerProductController extends Controller
                         $fallbackSku = ($valSku ?: 'TIX-' . strtoupper(\Illuminate\Support\Str::random(4))) . '-' . strtoupper(\Illuminate\Support\Str::random(3));
                         try {
                             $newVal = $option->values()->create([
-                                'value' => $valName,
-                                'price' => $valPrice,
-                                'stock' => $valStock,
-                                'sku'   => $fallbackSku,
-                                'image' => $imagePath,
+                                'value'      => $valName,
+                                'price'      => $valPrice,
+                                'stock'      => $valStock,
+                                'ticket_pax' => $valPax,
+                                'sku'        => $fallbackSku,
+                                'image'      => $imagePath,
                             ]);
                             $keptIds[] = $newVal->id;
                         } catch (\Throwable $e2) {

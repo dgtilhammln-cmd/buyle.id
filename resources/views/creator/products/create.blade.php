@@ -946,6 +946,24 @@
                                         </div>
                                     </div>
 
+                                    {{-- Bundling Tiket (Isi Tiket per Pembelian) --}}
+                                    <div class="form-group full" style="margin-bottom: 0.85rem;">
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:0.65rem 0.85rem; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:10px; font-family:'Montserrat', sans-serif;">
+                                            <div style="flex:1; min-width:200px;">
+                                                <div style="font-size:0.78rem; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:0.4rem;">
+                                                    <span>Isi Tiket per Checkout (Bundling Tiket)</span>
+                                                </div>
+                                                <div style="font-size:0.71rem; color:#64748b; margin-top:2px;">
+                                                    Default <strong>1 tiket</strong>. Isi <strong>3</strong> jika produk ini paket bundling 3 tiket (jika pakai Variasi Produk, atur langsung di kolom <em>Isi Tiket</em> tiap variasi).
+                                                </div>
+                                            </div>
+                                            <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0;">
+                                                <input type="number" name="ticket_pax" min="1" max="100" value="{{ old('ticket_pax', 1) }}" class="form-input" style="width:76px; height:36px; text-align:center; font-weight:700; font-size:0.85rem;">
+                                                <span style="font-size:0.76rem; font-weight:600; color:#475569;">Tiket / QR</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="form-group full" id="onlineLocationWrap" style="display:none;">
                                         <div
                                             style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:1.25rem; display:flex; flex-direction:column; gap:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.02);">
@@ -1245,6 +1263,7 @@
                                     Produk) --}}
                                     <div class="form-group full" id="customFieldsSection"
                                         style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; margin-top:0.75rem; margin-bottom:0.75rem; overflow:hidden; box-sizing:border-box; font-family:'Montserrat', sans-serif;">
+                                        <input type="hidden" name="custom_fields_submitted" value="1">
                                         <div
                                             style="display:flex; align-items:center; justify-content:space-between; padding:0.85rem 1rem; background:#f8fafc; flex-wrap:wrap; gap:0.75rem;">
                                             <div style="flex:1; min-width:220px;">

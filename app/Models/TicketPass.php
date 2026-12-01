@@ -91,7 +91,9 @@ class TicketPass extends Model
     public static function generateForOrder(Order $order): void
     {
         if (!$order->relationLoaded('items')) {
-            $order->load('items.product');
+            $order->load('items.product', 'items.variantValue');
+        } else {
+            $order->loadMissing('items.product', 'items.variantValue');
         }
 
         $allHolders = $order->shipping_address['ticket_holders'] ?? [];
@@ -99,20 +101,27 @@ class TicketPass extends Model
         $allIdTypes = $order->shipping_address['ticket_id_types'] ?? [];
         $allExtra   = $order->shipping_address['ticket_extra'] ?? [];
 
+        // Track offset per product_id when an order has multiple items (variants) of the same product
+        $productSlotOffsets = [];
+
         foreach ($order->items as $item) {
             if ($item->product && $item->product->product_type === 'ticket') {
                 $existingCount = static::where('order_id', $order->id)
                     ->where('order_item_id', $item->id)
                     ->count();
 
-                $qtyNeeded = $item->qty - $existingCount;
+                $paxMultiplier = max(1, (int) ($item->ticket_pax ?: ($item->variantValue?->ticket_pax ?: ($item->product->ticket_pax ?: 1))));
+                $totalExpected = max(1, (int) $item->qty) * $paxMultiplier;
+                $qtyNeeded = max(0, $totalExpected - $existingCount);
+
+                $offset = $productSlotOffsets[$item->product_id] ?? 0;
                 $holdersForProduct = $allHolders[$item->product_id] ?? [];
                 $niksForProduct    = $allNiks[$item->product_id] ?? [];
                 $idTypesForProduct = $allIdTypes[$item->product_id] ?? [];
                 $extraForProduct   = $allExtra[$item->product_id] ?? [];
 
                 for ($i = 0; $i < $qtyNeeded; $i++) {
-                    $slotIndex = $existingCount + $i;
+                    $slotIndex = $offset + $existingCount + $i;
                     $customHolder = !empty($holdersForProduct[$slotIndex]) ? trim($holdersForProduct[$slotIndex]) : null;
                     $customNik    = !empty($niksForProduct[$slotIndex]) ? trim($niksForProduct[$slotIndex]) : null;
                     $customIdType = !empty($idTypesForProduct[$slotIndex]) ? trim($idTypesForProduct[$slotIndex]) : null;
@@ -130,9 +139,9 @@ class TicketPass extends Model
                         'product_id'    => $item->product_id,
                         'user_id'       => $order->user_id,
                         'seller_id'     => $item->product->seller_id,
-                        'holder_name'   => $customHolder ?: ($order->user?->name ?? 'Pemegang Tiket'),
-                        'holder_email'  => $order->user?->email,
-                        'holder_phone'  => $order->user?->phone,
+                        'holder_name'   => $customHolder ?: ($order->user?->name ?? ($order->shipping_address['receiver_name'] ?? 'Pemegang Tiket')),
+                        'holder_email'  => $order->user?->email ?? $order->customer_email,
+                        'holder_phone'  => $order->user?->phone ?? ($order->shipping_address['phone'] ?? null),
                         'holder_nik'    => $finalNik,
                         'extra_data'    => !empty($cleanExtra) ? $cleanExtra : null,
                         'status'        => 'valid',
@@ -154,6 +163,8 @@ class TicketPass extends Model
                         }
                     }
                 }
+
+                $productSlotOffsets[$item->product_id] = $offset + $totalExpected;
             }
         }
     }

@@ -852,20 +852,23 @@
                                         $hasEndDate = !empty(old('event_end_date', $product->event_end_date?->format('Y-m-d')));
                                     @endphp
                                     <div class="form-group full" style="margin-bottom: 0.85rem;">
-                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.65rem 0.85rem; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:10px; font-family:'Montserrat', sans-serif;">
+                                        <div
+                                            style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.65rem 0.85rem; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:10px; font-family:'Montserrat', sans-serif;">
                                             <div>
-                                                <div style="font-size:0.78rem; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:0.4rem;">
+                                                <div
+                                                    style="font-size:0.78rem; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:0.4rem;">
                                                     <span>Event Berlangsung Lebih dari 1 Hari (Multi-Day)</span>
                                                 </div>
                                                 <div style="font-size:0.71rem; color:#64748b; margin-top:2px;">
-                                                    Aktifkan jika acara berlangsung beberapa hari berturut-turut (misal: Festival / Turnamen / Expo).
+                                                    Aktifkan jika acara berlangsung beberapa hari berturut-turut (misal:
+                                                    Festival / Turnamen / Expo).
                                                 </div>
                                             </div>
-                                            <label style="position:relative; display:inline-block; width:44px; height:24px; cursor:pointer; flex-shrink:0; margin:0;">
-                                                <input type="checkbox" name="event_duration_mode" value="multi" id="eventDurSwitch"
-                                                    onchange="toggleEventDurationMode(this.checked ? 'multi' : 'single')"
-                                                    {{ $hasEndDate ? 'checked' : '' }}
-                                                    style="opacity:0; width:0; height:0;">
+                                            <label
+                                                style="position:relative; display:inline-block; width:44px; height:24px; cursor:pointer; flex-shrink:0; margin:0;">
+                                                <input type="checkbox" name="event_duration_mode" value="multi"
+                                                    id="eventDurSwitch"
+                                                    onchange="toggleEventDurationMode(this.checked ? 'multi' : 'single')" {{ $hasEndDate ? 'checked' : '' }} style="opacity:0; width:0; height:0;">
                                                 <span class="toggle-slider-s"></span>
                                             </label>
                                         </div>
@@ -948,6 +951,24 @@
                                                 class="form-input">
                                             <span class="form-hint">Kosongkan jika langsung bisa dibeli. Isi untuk countdown
                                                 hitung mundur.</span>
+                                        </div>
+                                    </div>
+
+                                    {{-- Bundling Tiket (Isi Tiket per Pembelian) --}}
+                                    <div class="form-group full" style="margin-bottom: 0.85rem;">
+                                        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:0.65rem 0.85rem; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:10px; font-family:'Montserrat', sans-serif;">
+                                            <div style="flex:1; min-width:200px;">
+                                                <div style="font-size:0.78rem; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:0.4rem;">
+                                                    <span>Isi Tiket per Checkout (Bundling Tiket)</span>
+                                                </div>
+                                                <div style="font-size:0.71rem; color:#64748b; margin-top:2px;">
+                                                    Default <strong>1 tiket</strong>. Isi <strong>3</strong> jika produk ini paket bundling 3 tiket (jika pakai Variasi Produk, atur langsung di kolom <em>Isi Tiket</em> tiap variasi).
+                                                </div>
+                                            </div>
+                                            <div style="display:flex; align-items:center; gap:0.45rem; flex-shrink:0;">
+                                                <input type="number" name="ticket_pax" min="1" max="100" value="{{ old('ticket_pax', $product->ticket_pax ?? 1) }}" class="form-input" style="width:76px; height:36px; text-align:center; font-weight:700; font-size:0.85rem;">
+                                                <span style="font-size:0.76rem; font-weight:600; color:#475569;">Tiket / QR</span>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -1252,6 +1273,7 @@
                                     Produk) --}}
                                     <div class="form-group full" id="customFieldsSection"
                                         style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:14px; margin-top:0.75rem; margin-bottom:0.75rem; overflow:hidden; box-sizing:border-box; font-family:'Montserrat', sans-serif;">
+                                        <input type="hidden" name="custom_fields_submitted" value="1">
                                         <div
                                             style="display:flex; align-items:center; justify-content:space-between; padding:0.85rem 1rem; background:#f8fafc; flex-wrap:wrap; gap:0.75rem;">
                                             <div style="flex:1; min-width:220px;">
@@ -2108,17 +2130,17 @@
         function addFaqRow() {
             const container = document.getElementById('faqContainer');
             const html = `
-                                                                                                                                                                                    <div class="faq-row" style="background:#f8fafc; border:1px solid #e2e8f0; padding:1rem; border-radius:12px; margin-bottom:1rem; position:relative;">
-                                                                                                                                                                                        <div class="form-group">
-                                                                                                                                                                                            <label class="form-label">Pertanyaan</label>
-                                                                                                                                                                                            <input type="text" name="faqs[${faqIdx}][question]" class="form-input">
-                                                                                                                                                                                        </div>
-                                                                                                                                                                                        <div class="form-group">
-                                                                                                                                                                                            <label class="form-label">Jawaban</label>
-                                                                                                                                                                                            <textarea name="faqs[${faqIdx}][answer]" class="form-input" rows="2"></textarea>
-                                                                                                                                                                                        </div>
-                                                                                                                                                                                        <button type="button" onclick="this.closest('.faq-row').remove()" style="position:absolute; top:1rem; right:1rem; background:#fee2e2; color:#ef4444; border:none; border-radius:6px; padding:0.25rem 0.5rem; cursor:pointer; font-size:0.75rem; font-weight:bold;">Hapus</button>
-                                                                                                                                                                                    </div>`;
+                                                                                                                                                                                        <div class="faq-row" style="background:#f8fafc; border:1px solid #e2e8f0; padding:1rem; border-radius:12px; margin-bottom:1rem; position:relative;">
+                                                                                                                                                                                            <div class="form-group">
+                                                                                                                                                                                                <label class="form-label">Pertanyaan</label>
+                                                                                                                                                                                                <input type="text" name="faqs[${faqIdx}][question]" class="form-input">
+                                                                                                                                                                                            </div>
+                                                                                                                                                                                            <div class="form-group">
+                                                                                                                                                                                                <label class="form-label">Jawaban</label>
+                                                                                                                                                                                                <textarea name="faqs[${faqIdx}][answer]" class="form-input" rows="2"></textarea>
+                                                                                                                                                                                            </div>
+                                                                                                                                                                                            <button type="button" onclick="this.closest('.faq-row').remove()" style="position:absolute; top:1rem; right:1rem; background:#fee2e2; color:#ef4444; border:none; border-radius:6px; padding:0.25rem 0.5rem; cursor:pointer; font-size:0.75rem; font-weight:bold;">Hapus</button>
+                                                                                                                                                                                        </div>`;
             container.insertAdjacentHTML('beforeend', html);
             faqIdx++;
         }
@@ -2442,42 +2464,42 @@
             row.style.cssText = 'background:#FFFFFF; border:1.5px solid #E2E8F0; border-radius:12px; padding:0.85rem; box-shadow:0 1px 3px rgba(0,0,0,0.03); font-family:\'Montserrat\', sans-serif;';
 
             row.innerHTML = `
-                    <div class="cf-fields-grid" style="font-family:'Montserrat', sans-serif;">
-                        <div class="cf-col-label">
-                            <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">Judul Pertanyaan / Kolom <span style="color:#ef4444;">*</span></label>
-                            <input type="text" name="custom_fields[${idx}][label]" class="form-input cf-label" placeholder="Misal: Ukuran Jersey / Asal Institusi" value="${escapeHtml(label)}" required style="font-family:'Montserrat', sans-serif; font-size:0.82rem; padding:0.45rem 0.65rem; height:38px; width:100%;">
+                        <div class="cf-fields-grid" style="font-family:'Montserrat', sans-serif;">
+                            <div class="cf-col-label">
+                                <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">Judul Pertanyaan / Kolom <span style="color:#ef4444;">*</span></label>
+                                <input type="text" name="custom_fields[${idx}][label]" class="form-input cf-label" placeholder="Misal: Ukuran Jersey / Asal Institusi" value="${escapeHtml(label)}" required style="font-family:'Montserrat', sans-serif; font-size:0.82rem; padding:0.45rem 0.65rem; height:38px; width:100%;">
+                            </div>
+                            <div class="cf-col-type">
+                                <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">Tipe Isian</label>
+                                <select name="custom_fields[${idx}][type]" class="form-input cf-type" onchange="handleCfTypeChange(this)" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; padding:0.45rem 0.65rem; height:38px; width:100%;">
+                                    <option value="text" ${type === 'text' ? 'selected' : ''}>Teks Bebas</option>
+                                    <option value="select" ${type === 'select' ? 'selected' : ''}>Pilihan Dropdown</option>
+                                    <option value="number" ${type === 'number' ? 'selected' : ''}>Angka</option>
+                                    <option value="date" ${type === 'date' ? 'selected' : ''}>Tanggal</option>
+                                    <option value="textarea" ${type === 'textarea' ? 'selected' : ''}>Teks Panjang</option>
+                                </select>
+                            </div>
+                            <div class="cf-col-req">
+                                <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">Sifat</label>
+                                <label style="font-family:'Montserrat', sans-serif; display:inline-flex; align-items:center; gap:0.4rem; height:38px; font-size:0.78rem; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap;">
+                                    <input type="checkbox" name="custom_fields[${idx}][required]" value="1" ${isReq ? 'checked' : ''} style="width:16px; height:16px; accent-color:#0f172a; cursor:pointer;">
+                                    <span>Wajib Diisi</span>
+                                </label>
+                            </div>
+                            <div class="cf-col-del" style="padding-bottom:1px;">
+                                <button type="button" onclick="removeCustomFieldRow(this)" style="background:#fee2e2; color:#ef4444; border:none; border-radius:8px; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;" title="Hapus Form">
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                </button>
+                            </div>
                         </div>
-                        <div class="cf-col-type">
-                            <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">Tipe Isian</label>
-                            <select name="custom_fields[${idx}][type]" class="form-input cf-type" onchange="handleCfTypeChange(this)" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; padding:0.45rem 0.65rem; height:38px; width:100%;">
-                                <option value="text" ${type === 'text' ? 'selected' : ''}>Teks Bebas</option>
-                                <option value="select" ${type === 'select' ? 'selected' : ''}>Pilihan Dropdown</option>
-                                <option value="number" ${type === 'number' ? 'selected' : ''}>Angka</option>
-                                <option value="date" ${type === 'date' ? 'selected' : ''}>Tanggal</option>
-                                <option value="textarea" ${type === 'textarea' ? 'selected' : ''}>Teks Panjang</option>
-                            </select>
-                        </div>
-                        <div class="cf-col-req">
-                            <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">Sifat</label>
-                            <label style="font-family:'Montserrat', sans-serif; display:inline-flex; align-items:center; gap:0.4rem; height:38px; font-size:0.78rem; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap;">
-                                <input type="checkbox" name="custom_fields[${idx}][required]" value="1" ${isReq ? 'checked' : ''} style="width:16px; height:16px; accent-color:#0f172a; cursor:pointer;">
-                                <span>Wajib Diisi</span>
+                        <div class="cf-options-wrap" style="display:${type === 'select' ? 'block' : 'none'}; margin-top:0.65rem; padding-top:0.6rem; border-top:1px dashed #E2E8F0; font-family:'Montserrat', sans-serif;">
+                            <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">
+                                Pilihan Dropdown (Pisahkan dengan koma) <span style="color:#ef4444;">*</span>
                             </label>
+                            <input type="text" name="custom_fields[${idx}][options]" class="form-input cf-options" placeholder="Contoh: XS, S, M, L, XL, XXL atau 5K, 10K, Half Marathon" value="${escapeHtml(options)}" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; padding:0.45rem 0.65rem; height:38px; width:100%;">
+                            <span style="font-family:'Montserrat', sans-serif; font-size:0.71rem; color:#64748B; margin-top:0.2rem; display:block;">Pembeli tiket akan memilih salah satu dari opsi ini saat checkout.</span>
                         </div>
-                        <div class="cf-col-del" style="padding-bottom:1px;">
-                            <button type="button" onclick="removeCustomFieldRow(this)" style="background:#fee2e2; color:#ef4444; border:none; border-radius:8px; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;" title="Hapus Form">
-                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="cf-options-wrap" style="display:${type === 'select' ? 'block' : 'none'}; margin-top:0.65rem; padding-top:0.6rem; border-top:1px dashed #E2E8F0; font-family:'Montserrat', sans-serif;">
-                        <label style="font-family:'Montserrat', sans-serif; font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.25rem;">
-                            Pilihan Dropdown (Pisahkan dengan koma) <span style="color:#ef4444;">*</span>
-                        </label>
-                        <input type="text" name="custom_fields[${idx}][options]" class="form-input cf-options" placeholder="Contoh: XS, S, M, L, XL, XXL atau 5K, 10K, Half Marathon" value="${escapeHtml(options)}" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; padding:0.45rem 0.65rem; height:38px; width:100%;">
-                        <span style="font-family:'Montserrat', sans-serif; font-size:0.71rem; color:#64748B; margin-top:0.2rem; display:block;">Pembeli tiket akan memilih salah satu dari opsi ini saat checkout.</span>
-                    </div>
-                `;
+                    `;
 
             container.appendChild(row);
             if (emptyNotice) emptyNotice.style.display = 'none';
@@ -2963,18 +2985,18 @@
                 const ttMatch = url.match(/(?:tiktok\.com\/.*\/video\/|tiktok\.com\/v\/)(\d+)/i);
                 if (ttMatch) {
                     html += `
-                                                                                                                                                                                        <div style="flex:0 0 min(260px, 75vw); aspect-ratio:9/16; max-height:460px; border-radius:10px; overflow:hidden; background:#000; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
-                                                                                                                                                                                            <iframe src="https://www.tiktok.com/player/v1/${ttMatch[1]}?music_info=1&description=1"
-                                                                                                                                                                                                style="width:100%; height:100%; border:none; display:block;"
-                                                                                                                                                                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                                                                                                                                                                allowfullscreen loading="lazy"></iframe>
-                                                                                                                                                                                        </div>`;
+                                                                                                                                                                                            <div style="flex:0 0 min(260px, 75vw); aspect-ratio:9/16; max-height:460px; border-radius:10px; overflow:hidden; background:#000; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+                                                                                                                                                                                                <iframe src="https://www.tiktok.com/player/v1/${ttMatch[1]}?music_info=1&description=1"
+                                                                                                                                                                                                    style="width:100%; height:100%; border:none; display:block;"
+                                                                                                                                                                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                                                                                                                                                                    allowfullscreen loading="lazy"></iframe>
+                                                                                                                                                                                            </div>`;
                 } else {
                     html += `
-                                                                                                                                                                                        <div style="flex:0 0 min(260px, 75vw); border-radius:10px; background:#1e293b; padding:1rem; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-                                                                                                                                                                                            <span style="font-size:0.75rem; color:#94a3b8; margin-bottom:0.4rem;">Video TikTok #${i + 1}</span>
-                                                                                                                                                                                            <a href="${url}" target="_blank" rel="noopener" style="color:#a5cf37; font-size:0.75rem; word-break:break-all;">${url}</a>
-                                                                                                                                                                                        </div>`;
+                                                                                                                                                                                            <div style="flex:0 0 min(260px, 75vw); border-radius:10px; background:#1e293b; padding:1rem; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                                                                                                                                                                                                <span style="font-size:0.75rem; color:#94a3b8; margin-bottom:0.4rem;">Video TikTok #${i + 1}</span>
+                                                                                                                                                                                                <a href="${url}" target="_blank" rel="noopener" style="color:#a5cf37; font-size:0.75rem; word-break:break-all;">${url}</a>
+                                                                                                                                                                                            </div>`;
                 }
             });
             html += '</div>';
@@ -3071,35 +3093,35 @@
             const actualVal = matchedPreset ? matchedPreset.val : trimmedName;
 
             return `
-                    <div class="ticket-tax-row" id="tax_row_${idx}" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:0.65rem 0.85rem;">
-                        <div style="display:grid; grid-template-columns: 2fr 1.1fr auto; gap:0.65rem; align-items:end;">
-                            <div>
-                                <label style="font-size:0.74rem; font-weight:700; margin-bottom:0.25rem; color:#334155; display:block;">Nama Pajak / Tagihan</label>
-                                <select class="form-input tax-preset-select" onchange="handleTaxPresetChange(this, ${idx})" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; height:38px; background:#fff; margin-bottom:${isCustom ? '0.35rem' : '0'};">
-                                    <option value="Pajak Hiburan / Daerah" data-rate="10" ${(!isCustom && actualVal === 'Pajak Hiburan / Daerah') ? 'selected' : ''}>Pajak Hiburan / Daerah (10%)</option>
-                                    <option value="Pajak Hiburan (15%)" data-rate="15" ${(!isCustom && actualVal === 'Pajak Hiburan (15%)') ? 'selected' : ''}>Pajak Hiburan (15%)</option>
-                                    <option value="Pajak Daerah / PB1" data-rate="10" ${(!isCustom && actualVal === 'Pajak Daerah / PB1') ? 'selected' : ''}>Pajak Daerah / PB1 (10%)</option>
-                                    <option value="PPN" data-rate="11" ${(!isCustom && actualVal === 'PPN') ? 'selected' : ''}>PPN (11%)</option>
-                                    <option value="Pajak Daerah" data-rate="5" ${(!isCustom && actualVal === 'Pajak Daerah') ? 'selected' : ''}>Pajak Daerah (5%)</option>
-                                    <option value="custom" ${isCustom ? 'selected' : ''}>-- Ketik Nama Lainnya (Custom) --</option>
-                                </select>
-                                <input type="${isCustom ? 'text' : 'hidden'}" name="ticket_taxes[${idx}][name]" value="${escapeHtml(actualVal || 'Pajak Hiburan / Daerah')}" class="form-input tax-name-input" placeholder="Tuliskan nama pajak khusus..." style="font-family:'Montserrat', sans-serif; font-size:0.82rem; height:36px; background:#fff; ${isCustom ? '' : 'display:none;'}" oninput="updateTaxTotalSummary()">
-                            </div>
-                            <div>
-                                <label style="font-size:0.74rem; font-weight:700; margin-bottom:0.25rem; color:#334155; display:block;">Tarif Pajak (%)</label>
-                                <div style="position:relative;">
-                                    <input type="number" step="0.1" min="0" max="100" name="ticket_taxes[${idx}][rate]" value="${rate}" class="form-input tax-rate-input" placeholder="10" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; height:38px; padding-right:1.8rem; background:#fff;" oninput="updateTaxTotalSummary()">
-                                    <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-weight:700; color:#94a3b8; font-size:0.78rem;">%</span>
+                        <div class="ticket-tax-row" id="tax_row_${idx}" style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:0.65rem 0.85rem;">
+                            <div style="display:grid; grid-template-columns: 2fr 1.1fr auto; gap:0.65rem; align-items:end;">
+                                <div>
+                                    <label style="font-size:0.74rem; font-weight:700; margin-bottom:0.25rem; color:#334155; display:block;">Nama Pajak / Tagihan</label>
+                                    <select class="form-input tax-preset-select" onchange="handleTaxPresetChange(this, ${idx})" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; height:38px; background:#fff; margin-bottom:${isCustom ? '0.35rem' : '0'};">
+                                        <option value="Pajak Hiburan / Daerah" data-rate="10" ${(!isCustom && actualVal === 'Pajak Hiburan / Daerah') ? 'selected' : ''}>Pajak Hiburan / Daerah (10%)</option>
+                                        <option value="Pajak Hiburan (15%)" data-rate="15" ${(!isCustom && actualVal === 'Pajak Hiburan (15%)') ? 'selected' : ''}>Pajak Hiburan (15%)</option>
+                                        <option value="Pajak Daerah / PB1" data-rate="10" ${(!isCustom && actualVal === 'Pajak Daerah / PB1') ? 'selected' : ''}>Pajak Daerah / PB1 (10%)</option>
+                                        <option value="PPN" data-rate="11" ${(!isCustom && actualVal === 'PPN') ? 'selected' : ''}>PPN (11%)</option>
+                                        <option value="Pajak Daerah" data-rate="5" ${(!isCustom && actualVal === 'Pajak Daerah') ? 'selected' : ''}>Pajak Daerah (5%)</option>
+                                        <option value="custom" ${isCustom ? 'selected' : ''}>-- Ketik Nama Lainnya (Custom) --</option>
+                                    </select>
+                                    <input type="${isCustom ? 'text' : 'hidden'}" name="ticket_taxes[${idx}][name]" value="${escapeHtml(actualVal || 'Pajak Hiburan / Daerah')}" class="form-input tax-name-input" placeholder="Tuliskan nama pajak khusus..." style="font-family:'Montserrat', sans-serif; font-size:0.82rem; height:36px; background:#fff; ${isCustom ? '' : 'display:none;'}" oninput="updateTaxTotalSummary()">
+                                </div>
+                                <div>
+                                    <label style="font-size:0.74rem; font-weight:700; margin-bottom:0.25rem; color:#334155; display:block;">Tarif Pajak (%)</label>
+                                    <div style="position:relative;">
+                                        <input type="number" step="0.1" min="0" max="100" name="ticket_taxes[${idx}][rate]" value="${rate}" class="form-input tax-rate-input" placeholder="10" style="font-family:'Montserrat', sans-serif; font-size:0.82rem; height:38px; padding-right:1.8rem; background:#fff;" oninput="updateTaxTotalSummary()">
+                                        <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-weight:700; color:#94a3b8; font-size:0.78rem;">%</span>
+                                    </div>
+                                </div>
+                                <div style="padding-bottom:1px;">
+                                    <button type="button" onclick="removeTaxRow(${idx})" style="background:#FEE2E2; border:none; color:#EF4444; width:36px; height:36px; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s;" title="Hapus Pajak Ini">
+                                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                    </button>
                                 </div>
                             </div>
-                            <div style="padding-bottom:1px;">
-                                <button type="button" onclick="removeTaxRow(${idx})" style="background:#FEE2E2; border:none; color:#EF4444; width:36px; height:36px; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s;" title="Hapus Pajak Ini">
-                                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                </button>
-                            </div>
                         </div>
-                    </div>
-                `;
+                    `;
         }
 
         function addTaxRow(data = {}) {

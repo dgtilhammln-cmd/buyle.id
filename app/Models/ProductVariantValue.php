@@ -16,6 +16,7 @@ class ProductVariantValue extends Model
         'price',
         'price_adjustment',
         'stock',
+        'ticket_pax',
         'sku',
     ];
 
@@ -25,6 +26,7 @@ class ProductVariantValue extends Model
             'price'            => 'decimal:2',
             'price_adjustment' => 'decimal:2',
             'stock'            => 'integer',
+            'ticket_pax'       => 'integer',
         ];
     }
 

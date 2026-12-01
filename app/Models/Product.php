@@ -25,6 +25,7 @@ class Product extends Model
         'product_category_id', 'product_sub_category_id', 'is_featured', 'is_buyle_checkout',
         'product_type', 'file_type', 'digital_resource', 'seller_id', 'creator_group_id', 'sold_count', 'views_count', 'unit', 'min_order', 'max_order', 'rating', 'tiktok_video_url',
         // Event / Ticket fields
+        'ticket_pax',
         'event_date', 'event_end_date', 'event_time', 'event_location', 'event_type', 'event_sub_type', 'custom_fields', 'event_platform',
         'tax_name', 'tax_rate', 'tax_enabled', 'ticket_taxes',
         'ots_enabled', 'ots_price', 'ots_quota',
@@ -67,6 +68,7 @@ class Product extends Model
         'min_order'      => 'integer',
         'max_order'      => 'integer',
         'rating'         => 'decimal:1',
+        'ticket_pax'     => 'integer',
         'event_date'     => 'date',
         'event_end_date' => 'date',
         'ticket_war_start' => 'datetime',

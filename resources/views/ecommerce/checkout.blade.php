@@ -1146,26 +1146,37 @@
                                         Atas Nama Pemegang Tiket
                                     </div>
 
-                                    {{-- Loop setiap item tiket × qty --}}
+                                    {{-- Loop setiap item tiket × (qty × ticket_pax) --}}
+                                    @php
+                                        $productSlotCounters = [];
+                                    @endphp
                                     @foreach($ticketItems as $item)
                                         @php
                                             $pid = $item->product_id ?? ($item->product->id ?? 0);
                                             $pname = $item->product->name ?? 'Produk';
-                                            $qty = (int) ($item->qty ?? 1);
+                                            $vName = $item->variantValue?->value ?? ($item->variant_name ?? '');
+                                            $qty = max(1, (int) ($item->qty ?? 1));
+                                            $paxMultiplier = max(1, (int) ($item->variantValue?->ticket_pax ?: ($item->product?->ticket_pax ?: 1)));
+                                            $totalItemPax = $qty * $paxMultiplier;
                                             $oldVals = old("ticket_holders.{$pid}", []);
                                             $oldIdTypes = old("ticket_id_types.{$pid}", []);
                                             $oldNiks = old("ticket_niks.{$pid}", []);
+                                            if (!isset($productSlotCounters[$pid])) {
+                                                $productSlotCounters[$pid] = 0;
+                                            }
                                         @endphp
 
-                                        @for($ticketIdx = 0; $ticketIdx < $qty; $ticketIdx++)
+                                        @for($ticketIdx = 0; $ticketIdx < $totalItemPax; $ticketIdx++)
                                             @php
+                                                $productSlotIdx = $productSlotCounters[$pid]++;
                                                 $isFirstSlot = ($ticketSlotCounter === 0);
-                                                $slotLabel = ($qty > 1 || $ticketItems->count() > 1)
-                                                    ? "{$pname} — Tiket #" . ($ticketIdx + 1)
+                                                $itemTitleWithVariant = $vName ? "{$pname} ({$vName})" : $pname;
+                                                $slotLabel = ($totalItemPax > 1 || $ticketItems->count() > 1)
+                                                    ? "{$itemTitleWithVariant} — Tiket #" . ($ticketIdx + 1)
                                                     : "Pemegang Tiket";
-                                                $defaultVal = $isFirstSlot && auth()->check() ? $authUserName : ($oldVals[$ticketIdx] ?? '');
-                                                $defaultIdType = $oldIdTypes[$ticketIdx] ?? 'KTP';
-                                                $defaultNik = $oldNiks[$ticketIdx] ?? '';
+                                                $defaultVal = $isFirstSlot && auth()->check() ? $authUserName : ($oldVals[$productSlotIdx] ?? '');
+                                                $defaultIdType = $oldIdTypes[$productSlotIdx] ?? 'KTP';
+                                                $defaultNik = $oldNiks[$productSlotIdx] ?? '';
 
                                                 // Otomatis isi NIK jika pengguna sudah login dan punya NIK tersimpan / pernah beli tiket
                                                 if ($isFirstSlot && auth()->check() && empty($defaultNik)) {
@@ -1175,26 +1186,31 @@
                                                         $defaultIdType = 'KTP';
                                                     }
                                                 }
-                                                $inputId = "ticket_holder_{$pid}_{$ticketIdx}";
-                                                $typeId = "ticket_id_type_{$pid}_{$ticketIdx}";
-                                                $nikId = "ticket_nik_{$pid}_{$ticketIdx}";
+                                                $inputId = "ticket_holder_{$pid}_{$productSlotIdx}";
+                                                $typeId = "ticket_id_type_{$pid}_{$productSlotIdx}";
+                                                $nikId = "ticket_nik_{$pid}_{$productSlotIdx}";
                                                 $ticketSlotCounter++;
                                             @endphp
 
                                             <div class="ticket-holder-row"
-                                                style="margin-bottom:{{ $ticketIdx < $qty - 1 ? '1rem' : '0' }};
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            {{ !$loop->last || $ticketIdx < $qty - 1 ? 'padding-bottom:1rem;border-bottom:1px dashed #E2E8F0;' : '' }}">
+                                                style="margin-bottom:{{ $ticketIdx < $totalItemPax - 1 ? '1rem' : '0' }};
+                                                       {{ !$loop->last || $ticketIdx < $totalItemPax - 1 ? 'padding-bottom:1rem;border-bottom:1px dashed #E2E8F0;' : '' }}">
 
                                                 {{-- Slot label dengan nomor tiket --}}
                                                 <div
-                                                    style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+                                                    style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
                                                     <label for="{{ $inputId }}"
-                                                        style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:0.4rem;">
+                                                        style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                                                         <span
                                                             style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:{{ $isFirstSlot ? 'linear-gradient(135deg,#1eb349,#a5cf37)' : '#E2E8F0' }};color:{{ $isFirstSlot ? '#fff' : '#64748B' }};font-size:0.72rem;font-weight:800;flex-shrink:0;">
                                                             {{ $ticketSlotCounter }}
                                                         </span>
-                                                        {{ $slotLabel }}
+                                                        <span>{{ $slotLabel }}</span>
+                                                        @if($paxMultiplier > 1)
+                                                            <span style="background:#EFF6FF;color:#1D4ED8;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid #BFDBFE;">
+                                                                Bundling {{ $paxMultiplier }} Tiket
+                                                            </span>
+                                                        @endif
                                                         <span style="color:#EF4444;">*</span>
                                                     </label>
 
@@ -1239,7 +1255,7 @@
                                                         <div>
                                                             <select id="{{ $typeId }}" name="ticket_id_types[{{ $pid }}][]"
                                                                 class="ticket-id-type-select"
-                                                                onchange="updateIdentitySlot('{{ $pid }}_{{ $ticketIdx }}')">
+                                                                onchange="updateIdentitySlot('{{ $pid }}_{{ $productSlotIdx }}')">
                                                                 <option value="KTP" {{ $defaultIdType === 'KTP' ? 'selected' : '' }}>KTP (NIK)
                                                                 </option>
                                                                 <option value="SIM" {{ $defaultIdType === 'SIM' ? 'selected' : '' }}>SIM
@@ -1278,7 +1294,7 @@
                                                 {{-- ═══ DYNAMIC CUSTOM FIELDS PER EVENT ═══ --}}
                                                 @php
                                                     $customFields = $item->product->custom_fields ?? [];
-                                                    $extraOld = old("ticket_extra.{$pid}.{$ticketIdx}", []);
+                                                    $extraOld = old("ticket_extra.{$pid}.{$productSlotIdx}", []);
                                                 @endphp
                                                 @if(!empty($customFields) && is_array($customFields))
                                                     <div
@@ -1315,7 +1331,7 @@
                                                                             @php
                                                                                 $optList = array_filter(array_map('trim', explode(',', $fOptions)));
                                                                             @endphp
-                                                                            <select name="ticket_extra[{{ $pid }}][{{ $ticketIdx }}][{{ $fLabel }}]"
+                                                                            <select name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
                                                                                 class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;" {{ $fReq ? 'required' : '' }}>
                                                                                 <option value="">— Pilih —</option>
                                                                                 @foreach($optList as $opt)
@@ -1325,21 +1341,21 @@
                                                                             </select>
                                                                         @elseif($fType === 'date')
                                                                             <input type="date"
-                                                                                name="ticket_extra[{{ $pid }}][{{ $ticketIdx }}][{{ $fLabel }}]"
+                                                                                name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
                                                                                 class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
                                                                                 value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
                                                                         @elseif($fType === 'number')
                                                                             <input type="number"
-                                                                                name="ticket_extra[{{ $pid }}][{{ $ticketIdx }}][{{ $fLabel }}]"
+                                                                                name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
                                                                                 class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
                                                                                 placeholder="0" value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
                                                                         @elseif($fType === 'textarea')
-                                                                            <textarea name="ticket_extra[{{ $pid }}][{{ $ticketIdx }}][{{ $fLabel }}]"
+                                                                            <textarea name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
                                                                                 class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
                                                                                 rows="2" placeholder="Isi {{ strtolower($fLabel) }}" {{ $fReq ? 'required' : '' }}>{{ $valOld }}</textarea>
                                                                         @else
                                                                             <input type="text"
-                                                                                name="ticket_extra[{{ $pid }}][{{ $ticketIdx }}][{{ $fLabel }}]"
+                                                                                name="ticket_extra[{{ $pid }}][{{ $productSlotIdx }}][{{ $fLabel }}]"
                                                                                 class="form-input" style="font-size:0.82rem;padding:0.45rem 0.6rem;"
                                                                                 placeholder="Isi {{ strtolower($fLabel) }}" value="{{ $valOld }}" {{ $fReq ? 'required' : '' }}>
                                                                         @endif
@@ -1763,15 +1779,25 @@
                                                     <span>Dukungan Seikhlasnya</span>
                                                 </div>
                                             @endif
+                                            @php
+                                                $itemPax = ($item->product && $item->product->product_type === 'ticket')
+                                                    ? max(1, (int) ($item->variantValue?->ticket_pax ?: ($item->product?->ticket_pax ?: 1)))
+                                                    : 1;
+                                            @endphp
                                             @if($item->variantValue)
                                                 <div
-                                                    style="font-size:0.75rem; color:#1eb349; font-weight:600; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:3px;">
+                                                    style="font-size:0.75rem; color:#1eb349; font-weight:600; margin-bottom:0.2rem; display:inline-flex; align-items:center; gap:3px; flex-wrap:wrap;">
                                                     <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"
                                                         viewBox="0 0 24 24">
                                                         <polyline points="20 6 9 17 4 12" />
                                                     </svg>
                                                     {{ $item->variantValue->variantOption->name ?? 'Varian' }}:
                                                     {{ $item->variantValue->value }}
+                                                </div>
+                                            @endif
+                                            @if($itemPax > 1)
+                                                <div style="font-size:0.7rem; color:#1d4ed8; font-weight:700; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 7px; border-radius:6px; display:inline-block; margin-bottom:0.25rem;">
+                                                    Paket {{ $itemPax }} Tiket (Total {{ $item->qty * $itemPax }} E-Tiket / QR)
                                                 </div>
                                             @endif
                                             <div class="summary-meta">{{ $item->qty }} x Rp

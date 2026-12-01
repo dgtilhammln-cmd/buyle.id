@@ -533,6 +533,11 @@ class CheckoutService
                     $variantLabel = $optName ? "{$optName}: {$cartItem->variantValue->value}" : $cartItem->variantValue->value;
                 }
 
+                $ticketPax = 1;
+                if ($product->product_type === 'ticket') {
+                    $ticketPax = max(1, (int) ($cartItem->variantValue?->ticket_pax ?: ($product->ticket_pax ?: 1)));
+                }
+
                 OrderItem::create([
                     'order_id'                    => $order->id,
                     'product_id'                  => $product->id,
@@ -549,6 +554,7 @@ class CheckoutService
                     'affiliate_commission_rate'   => $affiliateCommissionRate,
                     'affiliate_commission_amount' => $affiliateCommissionAmount,
                     'qty'                         => $cartItem->qty,
+                    'ticket_pax'                  => $ticketPax,
                     'subtotal'                    => $cartItem->subtotal,
                 ]);
             }
@@ -757,63 +763,8 @@ class CheckoutService
                 ]);
             }
 
-            // Generate TicketPass jika terdapat produk bertipe ticket
-            $ticketHoldersSnapshot = $order->shipping_address['ticket_holders'] ?? [];
-            $ticketNiksSnapshot    = $order->shipping_address['ticket_niks'] ?? [];
-            $ticketIdTypesSnapshot = $order->shipping_address['ticket_id_types'] ?? [];
-            $ticketExtraSnapshot   = $order->shipping_address['ticket_extra'] ?? [];
-
-            foreach ($order->items as $item) {
-                if ($item->product && $item->product->product_type === 'ticket') {
-                    $holdersForProduct = $ticketHoldersSnapshot[$item->product_id] ?? [];
-                    $niksForProduct    = $ticketNiksSnapshot[$item->product_id] ?? [];
-                    $idTypesForProduct = $ticketIdTypesSnapshot[$item->product_id] ?? [];
-                    $extraForProduct   = $ticketExtraSnapshot[$item->product_id] ?? [];
-
-                    for ($i = 0; $i < $item->qty; $i++) {
-                        $customHolder = !empty($holdersForProduct[$i]) ? trim($holdersForProduct[$i]) : null;
-                        $customNik    = !empty($niksForProduct[$i]) ? trim($niksForProduct[$i]) : null;
-                        $customIdType = !empty($idTypesForProduct[$i]) ? trim($idTypesForProduct[$i]) : null;
-                        $rawExtra     = $extraForProduct[$i] ?? [];
-                        $cleanExtra   = is_array($rawExtra) ? array_filter($rawExtra, fn($v) => $v !== null && $v !== '') : [];
-
-                        $finalNik = $customNik;
-                        if ($customNik && $customIdType && !str_starts_with(strtolower($customNik), strtolower($customIdType))) {
-                            $finalNik = "{$customIdType}: {$customNik}";
-                        }
-
-                        \App\Models\TicketPass::create([
-                            'order_id'      => $order->id,
-                            'order_item_id' => $item->id,
-                            'product_id'    => $item->product_id,
-                            'user_id'       => $order->user_id,
-                            'seller_id'     => $item->product->seller_id,
-                            'holder_name'   => $customHolder ?: ($order->user?->name ?? ($order->shipping_address['receiver_name'] ?? 'Pemegang Tiket')),
-                            'holder_email'  => $order->user?->email ?? $order->customer_email,
-                            'holder_phone'  => $order->user?->phone ?? ($order->shipping_address['phone'] ?? null),
-                            'holder_nik'    => $finalNik,
-                            'extra_data'    => !empty($cleanExtra) ? $cleanExtra : null,
-                            'status'        => 'valid',
-                        ]);
-
-                        // Auto-sync NIK ke user jika belum ada
-                        if ($order->user_id && !empty($customNik) && $i === 0) {
-                            $cleanNikNum = $customNik;
-                            if (str_contains($cleanNikNum, ':')) {
-                                [, $cleanNikNum] = explode(':', $cleanNikNum, 2);
-                            }
-                            $cleanNikNum = trim($cleanNikNum);
-                            if (!empty($cleanNikNum)) {
-                                \App\Models\User::where('id', $order->user_id)
-                                    ->where(function ($q) {
-                                        $q->whereNull('nik')->orWhere('nik', '');
-                                    })
-                                    ->update(['nik' => $cleanNikNum]);
-                            }
-                        }
-                    }
-                }
-            }
+            // Generate TicketPass jika terdapat produk bertipe ticket (mendukung bundling / multi-pax)
+            \App\Models\TicketPass::generateForOrder($order);
 
             // Bebaskan slot antrean war tiket jika ada produk bertipe tiket war
             $warService = app(\App\Services\TicketWarQueueService::class);
