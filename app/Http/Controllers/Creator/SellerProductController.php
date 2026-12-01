@@ -767,13 +767,13 @@ class SellerProductController extends Controller
             $valueId = $vData['id'] ?? null;
             $valName = trim($vData['name']);
 
-            // Parse price cleanly (numeric or from Indonesian currency format)
+            // Parse price cleanly (null jika dikosongkan agar otomatis mengikuti harga efektif/diskon produk utama)
             $rawPrice = $vData['price'] ?? null;
             if ($rawPrice !== null && $rawPrice !== '') {
                 $cleanPrice = preg_replace('/[^\d]/', '', (string)$rawPrice);
-                $valPrice = $cleanPrice !== '' ? (float)$cleanPrice : (float)$product->price;
+                $valPrice = $cleanPrice !== '' ? (float)$cleanPrice : null;
             } else {
-                $valPrice = (float) $product->price;
+                $valPrice = null;
             }
 
             // Parse stock cleanly

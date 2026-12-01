@@ -108,7 +108,7 @@ class Cart extends Model
             return $this->variantValue->finalPrice();
         }
 
-        return (float) ($this->product?->sale_price ?? $this->product?->price ?? 0);
+        return (float) ($this->product?->effective_price ?? $this->product?->price ?? 0);
     }
 
     /**

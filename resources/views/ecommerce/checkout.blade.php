@@ -1800,8 +1800,12 @@
                                                     Paket {{ $itemPax }} Tiket (Total {{ $item->qty * $itemPax }} E-Tiket / QR)
                                                 </div>
                                             @endif
-                                            <div class="summary-meta">{{ $item->qty }} x Rp
-                                                {{ number_format($item->unit_price, 0, ',', '.') }}
+                                            <div class="summary-meta">
+                                                @if($itemPax > 1)
+                                                    {{ $item->qty }} Paket ({{ $itemPax }} Tiket) &times; Rp {{ number_format($item->unit_price, 0, ',', '.') }}
+                                                @else
+                                                    {{ $item->qty }} x Rp {{ number_format($item->unit_price, 0, ',', '.') }}
+                                                @endif
                                             </div>
                                             <div class="summary-price mt-1">Rp {{ number_format($item->subtotal, 0, ',', '.') }}
                                             </div>

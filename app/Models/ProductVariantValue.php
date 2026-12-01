@@ -79,7 +79,8 @@ class ProductVariantValue extends Model
         if ($this->price !== null && (float)$this->price > 0) {
             return (float)$this->price;
         }
-        $basePrice = $this->variantOption?->product?->price ?? 0;
+        $product = $this->variantOption?->product;
+        $basePrice = $product ? (float) ($product->effective_price ?? $product->price ?? 0) : 0;
         return max(0, $basePrice + $this->price_adjustment);
     }
 
