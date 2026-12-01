@@ -1155,6 +1155,7 @@
                                         <label
                                             style="display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; cursor:pointer; user-select:none; margin:0; background:#f8fafc;">
                                             <div style="position:relative; width:44px; height:24px; flex-shrink:0;">
+                                                <input type="hidden" name="tax_enabled" value="0">
                                                 <input type="checkbox" name="tax_enabled" id="ticketTaxToggle" value="1" {{ old('tax_enabled', '0') == '1' ? 'checked' : '' }}
                                                     style="opacity:0; width:0; height:0;"
                                                     onchange="toggleTicketTaxBox(this.checked)">
@@ -1205,6 +1206,7 @@
                                         <label
                                             style="display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; cursor:pointer; user-select:none; margin:0; background:#f8fafc;">
                                             <div style="position:relative; width:44px; height:24px; flex-shrink:0;">
+                                                <input type="hidden" name="ots_enabled" value="0">
                                                 <input type="checkbox" name="ots_enabled" id="ticketOtsToggle" value="1" {{ old('ots_enabled', '1') == '1' ? 'checked' : '' }}
                                                     style="opacity:0; width:0; height:0;"
                                                     onchange="toggleTicketOtsBox(this.checked)">
@@ -3198,11 +3200,11 @@
                 `;
         }
 
-        function addTaxRow(data = {}) {
+        function addTaxRow(data = {}, autoEnable = true) {
             const container = document.getElementById('ticketTaxItemsContainer');
             if (!container) return;
             const toggle = document.getElementById('ticketTaxToggle');
-            if (toggle && !toggle.checked) {
+            if (autoEnable && toggle && !toggle.checked) {
                 toggle.checked = true;
                 toggleTicketTaxBox(true);
             }
@@ -3221,7 +3223,7 @@
             if (row) row.remove();
             const container = document.getElementById('ticketTaxItemsContainer');
             if (container && container.querySelectorAll('.ticket-tax-row').length === 0) {
-                addTaxRow({ name: '', rate: 0 });
+                addTaxRow({ name: '', rate: 0 }, false);
             }
             updateTaxTotalSummary();
         }
@@ -3264,10 +3266,10 @@
             const initialTaxes = @json(old('ticket_taxes', []));
             if (Array.isArray(initialTaxes) && initialTaxes.length > 0) {
                 initialTaxes.forEach(t => {
-                    addTaxRow(t);
+                    addTaxRow(t, false);
                 });
             } else {
-                addTaxRow({ name: 'Pajak Hiburan / Daerah', rate: 10 });
+                addTaxRow({ name: 'Pajak Hiburan / Daerah', rate: 10 }, false);
             }
         });
     </script>
