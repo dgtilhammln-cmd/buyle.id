@@ -16,7 +16,7 @@ class CartService
      */
     public function getItems(): Collection
     {
-        $query = Cart::with(['product.category', 'variantValue.variantOption']);
+        $query = Cart::with(['product.category', 'variantValue.variantOption.product']);
 
         // Buy Now mode: hanya tampilkan 1 item spesifik yang diklik "Beli Sekarang"
         // Mendukung parameter URL ?buy_now={cart_id} dan session('buy_now_cart_id')

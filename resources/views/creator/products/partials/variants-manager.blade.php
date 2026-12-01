@@ -93,7 +93,7 @@ Maksimal 7 variasi per produk, layout compact & proporsional.
                 Foto Benefit &amp; Fitur Bundling Tiket
             </div>
             <div>
-                Upload foto variasi format <strong>Landscape (16:9)</strong> untuk menampilkan denah atau benefit tiket. Untuk menjual <strong>Paket Bundling</strong> (misal: <em>Paket Bertiga</em> = 1 checkout dapat 3 QR), ubah kolom <strong>Isi Tiket</strong> menjadi <strong>3</strong>. Pembeli otomatis diminta mengisi data 3 peserta dan mendapat 3 QR terpisah!
+                Upload foto variasi format <strong>Landscape (16:9)</strong> untuk menampilkan denah atau benefit tiket. Untuk menjual <strong>Paket Bundling</strong> (misal: <em>Paket Bertiga</em> = 1 checkout dapat 3 QR), ubah kolom <strong>Isi Tiket</strong> menjadi <strong>3</strong>. Jika kolom <strong>Harga (Rp)</strong> dikosongkan (<em>Ikut harga utama</em>), harga otomatis dihitung <strong>Harga Utama &times; Isi Tiket</strong>; atau isi nominal khusus jika ingin memberikan harga promo paket.
             </div>
         </div>
 

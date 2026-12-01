@@ -72,7 +72,9 @@ class ProductVariantValue extends Model
     // =========================================================================
 
     /**
-     * Hitung harga final varian berdasarkan harga khusus varian atau harga dasar produk + price_adjustment.
+     * Hitung harga final varian berdasarkan harga khusus varian atau harga efektif produk + price_adjustment.
+     * Jika harga khusus varian dikosongkan (null) pada varian tiket bundling (ticket_pax > 1),
+     * harga otomatis dikalikan dengan jumlah isi tiket (effective_price * ticket_pax).
      */
     public function finalPrice(): float
     {
@@ -81,7 +83,9 @@ class ProductVariantValue extends Model
         }
         $product = $this->variantOption?->product;
         $basePrice = $product ? (float) ($product->effective_price ?? $product->price ?? 0) : 0;
-        return max(0, $basePrice + $this->price_adjustment);
+        $unitPrice = max(0, $basePrice + $this->price_adjustment);
+        $pax = max(1, (int) ($this->ticket_pax ?? 1));
+        return $unitPrice * $pax;
     }
 
     /**
