@@ -49,7 +49,7 @@
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
             <path d="M10 11v6M14 11v6" />
           </svg>
-          Hapus Semua Produk
+          Hapus Semua
         </button>
       </form>
     @endif
@@ -81,11 +81,58 @@
     .prod-actions-row {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
       flex: 1;
       justify-content: flex-end;
       min-width: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .cr-topbar-header-row {
+        flex-wrap: nowrap !important;
+        gap: 0.75rem !important;
+      }
+
+      .cr-topbar-title-box {
+        flex-shrink: 0 !important;
+      }
+
+      .cr-topbar-title-box h1 {
+        font-size: 1.35rem !important;
+        white-space: nowrap;
+      }
+
+      .cr-topbar-title-box p {
+        white-space: nowrap;
+      }
+
+      .cr-topbar-actions-wrapper {
+        flex-wrap: nowrap !important;
+        gap: 0.5rem !important;
+      }
+
+      .btn-smart-import {
+        height: 38px !important;
+        padding: 0 0.85rem !important;
+        font-size: 0.78rem !important;
+      }
+
+      .prod-add-btn {
+        height: 38px !important;
+        padding: 0 0.9rem !important;
+        font-size: 0.78rem !important;
+        border-radius: 999px !important;
+      }
+
+      .btn-danger-sm {
+        height: 38px !important;
+        padding: 0 0.7rem !important;
+        font-size: 0.76rem !important;
+        border-radius: 999px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
     }
 
     .prod-search-form {
@@ -94,18 +141,19 @@
       background: #fff;
       border: 1px solid #E2E8F0;
       border-radius: 12px;
-      padding: 4px;
+      padding: 3px 4px;
+      height: 38px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-      flex: 1;
-      min-width: 160px;
-      max-width: 280px;
+      flex: 0 1 190px;
+      min-width: 120px;
+      max-width: 210px;
     }
 
     .prod-search-input {
       border: none;
       outline: none;
-      padding: 8px 12px;
-      font-size: 0.875rem;
+      padding: 4px 10px;
+      font-size: 0.82rem;
       width: 100%;
       flex: 1;
       min-width: 0;
@@ -116,28 +164,32 @@
       background: #F1F5F9;
       border: none;
       border-radius: 8px;
-      padding: 8px;
+      padding: 6px;
       cursor: pointer;
       color: #64748B;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .prod-view-toggle {
       display: flex;
+      align-items: center;
+      height: 38px;
       background: #fff;
       border: 1px solid #E2E8F0;
       border-radius: 12px;
-      padding: 4px;
+      padding: 3px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      flex-shrink: 0;
     }
 
     .prod-toggle-btn {
       border: none;
       background: transparent;
       border-radius: 8px;
-      padding: 8px;
+      padding: 6px;
       cursor: pointer;
       color: #94A3B8;
       display: flex;

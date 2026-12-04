@@ -3899,8 +3899,8 @@
                 </div> {{-- Close .home-hero-row (Side-by-side Calendar & Event Card) --}}
 
                 @else
-                {{-- Card: Belum KYC - Jelajahi Semua Event Tersedia + Apply Volunteer --}}
-                @if(isset($allTicketEvents) && $allTicketEvents->count() > 0)
+                {{-- Card: Khusus Mode Kru saat belum ada penugasan / belum KYC — Eksplor Event & Lowongan Kru --}}
+                @if(($isCrewMode ?? false) && isset($allTicketEvents) && $allTicketEvents->count() > 0)
                 <div style="margin-bottom:1.25rem;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
                         <div style="display:flex; align-items:center; gap:0.4rem;">
