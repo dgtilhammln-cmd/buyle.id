@@ -416,5 +416,7 @@ HTML
         Cache::forget('articles.categories.id');
         Cache::forget('articles.popular');
         Cache::forget('articles.popular.id');
+
+        $this->call(TixEoEducationArticleSeeder::class);
     }
 }
