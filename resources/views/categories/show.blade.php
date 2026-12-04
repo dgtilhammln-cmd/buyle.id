@@ -1303,10 +1303,11 @@
                                     $isCatActive = $category->slug === $cat->slug;
                                     $hasSubs = $cat->subCategories && $cat->subCategories->count() > 0;
                                     $hasActiveSub = $hasSubs && isset($subcategory) && $subcategory && $subcategory->category_id === $cat->id;
+                                    $catHref = \App\Http\Controllers\TixController::resolveTixCategoryUrlFromSlug($cat->slug) ?? route('category.show', $cat->slug);
                                 @endphp
                                 <div class="sp-cat-group {{ ($isCatActive || $hasActiveSub) ? 'open' : '' }}">
                                     <div class="sp-cat-parent-row">
-                                        <a href="{{ route('category.show', $cat->slug) }}"
+                                        <a href="{{ $catHref }}"
                                             class="sp-cat-item {{ ($isCatActive && (!isset($subcategory) || !$subcategory)) ? 'active' : '' }}">
                                             <div class="sp-cat-check">
                                                 <svg width="10" height="10" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24">
@@ -1333,8 +1334,9 @@
                                                 @foreach($cat->subCategories as $sub)
                                                     @php
                                                         $isSubActive = isset($subcategory) && $subcategory && $subcategory->id === $sub->id;
+                                                        $subHref = \App\Http\Controllers\TixController::resolveTixCategoryUrlFromSlug($sub->slug) ?? route('category.show', $sub->slug);
                                                     @endphp
-                                                    <a href="{{ route('category.show', $sub->slug) }}"
+                                                    <a href="{{ $subHref }}"
                                                        class="sp-subcat-item {{ $isSubActive ? 'active' : '' }}">
                                                         <span class="sp-subcat-dot"></span>
                                                         <span class="sp-subcat-name">{{ $sub->name }}</span>

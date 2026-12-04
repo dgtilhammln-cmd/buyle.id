@@ -16,9 +16,11 @@ class CategoryController extends Controller
     public function redirectLegacySubcategory($categorySlug, $subcategorySlug)
     {
         $queryString = request()->getQueryString();
-        $targetUrl = route('category.show', ['slug' => $subcategorySlug]);
+        $tixUrl = TixController::resolveTixCategoryUrlFromSlug($subcategorySlug)
+            ?? TixController::resolveTixCategoryUrlFromSlug($categorySlug);
+        $targetUrl = $tixUrl ?: route('category.show', ['slug' => $subcategorySlug]);
         if ($queryString) {
-            $targetUrl .= '?' . $queryString;
+            $targetUrl .= (str_contains($targetUrl, '?') ? '&' : '?') . $queryString;
         }
         return redirect($targetUrl, 301);
     }
@@ -28,6 +30,11 @@ class CategoryController extends Controller
      */
     public function show($slug)
     {
+        if ($tixUrl = TixController::resolveTixCategoryUrlFromSlug($slug)) {
+            $qs = request()->getQueryString();
+            return redirect($tixUrl . ($qs ? '?' . $qs : ''), 301);
+        }
+
         $subcategory = ProductSubCategory::where('slug', $slug)
             ->where('is_active', true)
             ->first();

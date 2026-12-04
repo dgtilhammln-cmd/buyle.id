@@ -1781,19 +1781,23 @@
                     <div class="swiper-wrapper">
                         @foreach($categoryItems as $cat)
                             @php
+                                $catUrl = \App\Http\Controllers\TixController::resolveTixCategoryUrlFromSlug($cat->slug)
+                                    ?? route('category.show', $cat->slug);
                                 $subList = $cat->subCategories ? $cat->subCategories->map(function ($sub) {
+                                    $subUrl = \App\Http\Controllers\TixController::resolveTixCategoryUrlFromSlug($sub->slug)
+                                        ?? route('category.show', $sub->slug);
                                     return [
                                         'id' => $sub->id,
                                         'name' => $sub->name,
                                         'slug' => $sub->slug,
-                                        'url' => route('category.show', $sub->slug)
+                                        'url' => $subUrl
                                     ];
                                 }) : collect();
                             @endphp
                             <div class="swiper-slide">
-                                <a href="{{ route('category.show', $cat->slug) }}" class="cv-cat-slide"
+                                <a href="{{ $catUrl }}" class="cv-cat-slide"
                                     aria-label="{{ $cat->name }}" data-cat-name="{{ $cat->name }}"
-                                    data-cat-url="{{ route('category.show', $cat->slug) }}"
+                                    data-cat-url="{{ $catUrl }}"
                                     data-has-sub="{{ $subList->count() > 0 ? '1' : '0' }}" data-subs="{{ json_encode($subList) }}">
                                     <div class="cv-cat-icon-wrap">
                                         @if($cat->icon_type === 'upload' && $cat->icon_value)

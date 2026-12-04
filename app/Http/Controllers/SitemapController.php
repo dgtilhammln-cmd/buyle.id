@@ -111,25 +111,29 @@ class SitemapController extends Controller
             'images'     => [],
         ])->toArray();
 
-        // Category URLs (priority 0.9 — paling penting setelah beranda, strategi seperti Shopee/Tokopedia)
+        // Category URLs (skip kategori tiket karena sudah diindeks langsung melalui /tix/{category})
         $categoryUrls = [];
         foreach ($categories as $cat) {
-            $categoryUrls[] = [
-                'url'        => route('category.show', ['slug' => $cat->slug]),
-                'priority'   => '0.9',
-                'changefreq' => 'weekly',
-                'lastmod'    => $cat->updated_at ? $cat->updated_at->toDateString() : now()->toDateString(),
-                'images'     => [],
-            ];
-            // Sub-kategori juga dimasukkan secara bersih: /kategori/{sub-slug}
-            foreach ($cat->subCategories as $sub) {
+            if (!TixController::resolveTixCategoryUrlFromSlug($cat->slug)) {
                 $categoryUrls[] = [
-                    'url'        => route('category.show', ['slug' => $sub->slug]),
-                    'priority'   => '0.8',
+                    'url'        => route('category.show', ['slug' => $cat->slug]),
+                    'priority'   => '0.9',
                     'changefreq' => 'weekly',
-                    'lastmod'    => $sub->updated_at ? $sub->updated_at->toDateString() : now()->toDateString(),
+                    'lastmod'    => $cat->updated_at ? $cat->updated_at->toDateString() : now()->toDateString(),
                     'images'     => [],
                 ];
+            }
+            // Sub-kategori juga dimasukkan secara bersih: /kategori/{sub-slug}
+            foreach ($cat->subCategories as $sub) {
+                if (!TixController::resolveTixCategoryUrlFromSlug($sub->slug)) {
+                    $categoryUrls[] = [
+                        'url'        => route('category.show', ['slug' => $sub->slug]),
+                        'priority'   => '0.8',
+                        'changefreq' => 'weekly',
+                        'lastmod'    => $sub->updated_at ? $sub->updated_at->toDateString() : now()->toDateString(),
+                        'images'     => [],
+                    ];
+                }
             }
         }
 

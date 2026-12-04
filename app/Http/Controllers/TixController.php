@@ -133,6 +133,49 @@ class TixController extends Controller
     }
 
     /**
+     * Petakan slug ProductCategory / ProductSubCategory DB (dari produk create/edit & home head kategori)
+     * langsung ke URL BuyleTIX yang sinkron (/tix atau /tix/{category}).
+     */
+    public static function resolveTixCategoryUrlFromSlug(?string $slug): ?string
+    {
+        if (!$slug) return null;
+        $map = [
+            // 5 Head Categories dari DB (ProductCategory)
+            'tiket-konser-musik'         => 'musik',
+            'event-workshop-edukasi'     => 'seminar',
+            'tiket-wisata-rekreasi'      => 'wisata',
+            'olahraga-hobi-komunitas'    => 'olahraga',
+            'booking-jasa-layanan-online'=> '',
+
+            // 15 SubCategories dari DB (ProductSubCategory)
+            'konser-musik-live'          => 'konser',
+            'festival-expo'              => 'festival',
+            'pertunjukan-seni'           => 'pameran',
+            'webinar-zoom-live'          => 'webinar',
+            'workshop-bootcamp'          => 'workshop',
+            'seminar-konferensi'         => 'seminar',
+            'tempat-wisata-wahana'       => 'wisata',
+            'tur-open-trip'              => 'wisata',
+            'aktivitas-outdoor'          => 'wisata',
+            'lari-maraton-fun-run'       => 'olahraga',
+            'turnamen-esports'           => 'olahraga',
+            'meetup-gathering'           => 'komunitas',
+            'reservasi-sesi-1on1'        => 'workshop',
+            'sewa-lapangan-studio'       => 'olahraga',
+            'voucher-egift-card'         => '',
+        ];
+
+        $clean = strtolower(trim($slug));
+        if (!array_key_exists($clean, $map)) {
+            return null;
+        }
+        $target = $map[$clean];
+        return $target === ''
+            ? route('tix.index')
+            : route('tix.category', ['category' => $target]);
+    }
+
+    /**
      * Display the dedicated Ticketing Marketplace (BuyleTIX).
      */
     public function index(Request $request)
@@ -168,11 +211,26 @@ class TixController extends Controller
                   ->orWhereNotNull('event_date');
             })
             ->where('is_active', true)
-            ->with(['seller.creatorProfile', 'category']);
+            ->with(['seller.creatorProfile', 'category', 'subCategory']);
 
-        // Category Filter (untuk /tix/{category})
+        // Category Filter (untuk /tix/{category} — dukung ProductCategory & ProductSubCategory dari form produk)
+        $subSlugMap = [
+            'musik'     => ['konser-musik-live', 'festival-expo', 'pertunjukan-seni'],
+            'konser'    => ['konser-musik-live'],
+            'festival'  => ['festival-expo'],
+            'pameran'   => ['pertunjukan-seni', 'festival-expo'],
+            'seminar'   => ['seminar-konferensi', 'webinar-zoom-live', 'workshop-bootcamp'],
+            'webinar'   => ['webinar-zoom-live'],
+            'workshop'  => ['workshop-bootcamp', 'reservasi-sesi-1on1'],
+            'wisata'    => ['tempat-wisata-wahana', 'tur-open-trip', 'aktivitas-outdoor'],
+            'olahraga'  => ['lari-maraton-fun-run', 'turnamen-esports', 'sewa-lapangan-studio'],
+            'komunitas' => ['meetup-gathering'],
+        ];
+
         if ($activeCategory) {
-            $baseQuery->where(function ($q) use ($activeCategory) {
+            $activeCatSlug = $activeCategory['slug'];
+            $matchingSubSlugs = $subSlugMap[$activeCatSlug] ?? [];
+            $baseQuery->where(function ($q) use ($activeCategory, $matchingSubSlugs) {
                 if (!empty($activeCategory['free_only'])) {
                     $q->where(function ($fq) {
                         $fq->where('price', '<=', 0)
@@ -188,6 +246,11 @@ class TixController extends Controller
                 if (!empty($activeCategory['cat_slugs'])) {
                     $q->orWhereHas('category', function ($cq) use ($activeCategory) {
                         $cq->whereIn('slug', $activeCategory['cat_slugs']);
+                    });
+                }
+                if (!empty($matchingSubSlugs)) {
+                    $q->orWhereHas('subCategory', function ($sq) use ($matchingSubSlugs) {
+                        $sq->whereIn('slug', $matchingSubSlugs);
                     });
                 }
                 foreach (($activeCategory['terms'] ?? []) as $term) {
