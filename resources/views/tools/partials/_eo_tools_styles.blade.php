@@ -69,9 +69,9 @@
         border-color: #cbd5e1;
     }
     .eo-tool-pill.active {
-        background: linear-gradient(135deg, #475569, #1e293b);
+        background: linear-gradient(135deg, #27272a, #18181b);
         color: #ffffff;
-        border-color: #1e293b;
+        border-color: #18181b;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
     }
 

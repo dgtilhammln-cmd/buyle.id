@@ -134,9 +134,15 @@
             color: #0f172a;
         }
         .eo-dock-item.active {
-            background: linear-gradient(135deg, #475569, #1e293b);
+            background: linear-gradient(135deg, #27272a, #18181b);
             color: #ffffff;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
+        }
+        .eo-dock-item.active .eo-dock-ico {
+            color: #b4e33d;
+        }
+        .eo-dock-hub.active {
+            background: #f4f4f5;
         }
         .eo-dock-ico {
             width: 22px;
@@ -171,7 +177,7 @@
 <aside class="eo-side-dock no-print" aria-label="Navigasi Tools Event dan Digital">
     {{-- Pod 1: Event Organizer Tools --}}
     <div class="eo-dock-pod">
-        <a href="{{ route('tools.index') }}" class="eo-dock-hub" title="Semua Buyle Tools">
+        <a href="{{ route('tools.index') }}" class="eo-dock-hub {{ $curTool === 'tools.index' ? 'active' : '' }}" title="Pusat Tools">
             <span class="eo-dock-hub-circle">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="#b4e33d">
                     <rect x="3" y="3" width="8" height="8" rx="2.5"/>
@@ -180,7 +186,7 @@
                     <circle cx="17" cy="17" r="4"/>
                 </svg>
             </span>
-            <span class="eo-dock-txt" style="font-weight:800; color:#0f172a;">Pusat Tools EO</span>
+            <span class="eo-dock-txt" style="font-weight:800; color:#0f172a;">Pusat Tools</span>
         </a>
 
         <div class="eo-dock-group-tag">Event Tools</div>
@@ -213,14 +219,5 @@
             </a>
             @endif
         @endforeach
-
-        <a href="{{ route('tools.index') }}"
-           class="eo-dock-item {{ $curTool === 'tools.index' ? 'active' : '' }}"
-           title="Katalog Semua Tools">
-            <span class="eo-dock-ico">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </span>
-            <span class="eo-dock-txt">Semua Tools</span>
-        </a>
     </div>
 </aside>
