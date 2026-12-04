@@ -55,6 +55,28 @@ class HandleCustomDomain
                     return response(app(\App\Http\Controllers\BioCheckoutController::class)->finish($request, $profile->store_slug, $matches[1]));
                 }
 
+                // Theme 5 dedicated Buyer Auth & Pembeli Portal on Custom Domain
+                if ($path === 'daftar') {
+                    return response(app(\App\Http\Controllers\BioBuyerController::class)->register($request, $profile->store_slug));
+                }
+                if ($path === 'masuk') {
+                    return response(app(\App\Http\Controllers\BioBuyerController::class)->login($request, $profile->store_slug));
+                }
+                if ($path === 'pembeli') {
+                    return response(app(\App\Http\Controllers\BioBuyerController::class)->portal($request, $profile->store_slug));
+                }
+                if ($path === 'pembeli/profil' && $request->isMethod('post')) {
+                    return app(\App\Http\Controllers\BioBuyerController::class)->updateProfile($request, $profile->store_slug);
+                }
+                if (preg_match('#^pembeli/pesanan/(\d+)$#', $path, $matches)) {
+                    $orderObj = \App\Models\Order::findOrFail((int) $matches[1]);
+                    return response(app(\App\Http\Controllers\BioBuyerController::class)->showOrder($request, $profile->store_slug, $orderObj));
+                }
+                if (preg_match('#^pembeli/pesanan/(\d+)/selesai$#', $path, $matches) && $request->isMethod('post')) {
+                    $orderObj = \App\Models\Order::findOrFail((int) $matches[1]);
+                    return app(\App\Http\Controllers\BioBuyerController::class)->completeOrder($request, $profile->store_slug, $orderObj);
+                }
+
                 // Dynamic robots.txt khusus domain creator
                 if ($path === 'robots.txt') {
                     return app(\App\Http\Controllers\SitemapController::class)->customDomainRobots($profile);

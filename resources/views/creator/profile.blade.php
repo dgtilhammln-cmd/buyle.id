@@ -2102,19 +2102,24 @@
                     });
             }
 
-            // Load Villages (Kelurahan/Desa) — pakai route RajaOngkir (EMSIFA via server)
+            // Load Villages (Kelurahan/Desa) — pakai route RajaOngkir (auto-resolve EMSIFA via nama kecamatan & kota)
             function loadVillages(districtId, selectedId = null) {
                 villSel.innerHTML = '<option value="">⏳ Memuat...</option>';
                 villSel.disabled = true;
-                fetch(`/api/rajaongkir/subdistricts/${districtId}`)
+                const dName = distSel.options[distSel.selectedIndex]?.text || '';
+                const cName = citySel.options[citySel.selectedIndex]?.text || '';
+                const pId = provSel.value || '';
+                const q = `?district_name=${encodeURIComponent(dName)}&city_name=${encodeURIComponent(cName)}&province_id=${encodeURIComponent(pId)}&city_id=${encodeURIComponent(citySel.value || '')}`;
+                fetch(`/api/rajaongkir/subdistricts/${districtId}${q}`)
                     .then(r => r.json())
                     .then(data => {
-                        villSel.innerHTML = '<option value="">— Pilih Kelurahan/Desa —</option>';
+                        villSel.innerHTML = '<option value="">Pilih Kelurahan/Desa</option>';
+                        const savedVillName = (document.getElementById('village_name')?.value || '').toLowerCase().trim();
                         data.forEach(v => {
                             const name = v.village_name || v.name || '';
                             const id = v.village_id || v.id || '';
                             const opt = new Option(name, id);
-                            if (id == selectedId) {
+                            if (id == selectedId || (savedVillName && name.toLowerCase().trim() === savedVillName)) {
                                 opt.selected = true;
                                 document.getElementById('village_name').value = name;
                             }
@@ -2123,7 +2128,7 @@
                         villSel.disabled = false;
                     })
                     .catch(() => {
-                        villSel.innerHTML = '<option value="">— Kelurahan tidak tersedia —</option>';
+                        villSel.innerHTML = '<option value="">Kelurahan tidak tersedia</option>';
                         villSel.disabled = false;
                     });
             }
@@ -2348,20 +2353,22 @@
                                 const a = data.address;
                                 const stateName = a.state || a.province || a.region || '';
                                 const cityName = a.city || a.regency || a.county || a.town || '';
-                                const distName = a.suburb || a.quarter || a.neighbourhood || '';
-                                const villName = a.village || a.hamlet || '';
+                                const distName = a.city_district || a.suburb || a.district || '';
+                                const villName = a.village || a.neighbourhood || a.quarter || a.hamlet || a.suburb || '';
                                 const postCode = a.postcode || '';
 
                                 // Susun alamat lengkap detail level jalan
                                 const parts = [
                                     a.road,
                                     a.house_number ? 'No. ' + a.house_number : null,
-                                    a.suburb,
+                                    a.neighbourhood && a.neighbourhood !== villName ? a.neighbourhood : null,
                                     villName,
+                                    distName && distName !== villName ? distName : null,
                                     cityName,
-                                    stateName
+                                    stateName,
+                                    postCode
                                 ].filter(Boolean);
-                                const fullAddr = parts.length ? parts.join(', ') : (data.display_name || '');
+                                const fullAddr = parts.length > 2 ? parts.join(', ') : (data.display_name || parts.join(', '));
                                 const af = document.querySelector('textarea[name="address"]');
                                 if (af && fullAddr) af.value = fullAddr;
 

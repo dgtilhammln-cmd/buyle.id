@@ -2124,7 +2124,7 @@
                 <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
-                <span>Produk Digital</span>
+                <span>Produk &amp; Fisik</span>
                 <span class="rp-pill-badge">{{ count($buyers ?? []) }}</span>
             </button>
             <button type="button" class="rp-pill-btn {{ $activeTab === 'leads' ? 'active' : '' }}"
@@ -2362,8 +2362,16 @@
 
             {{-- Buyers Table --}}
             <div class="panel-card">
-                <div class="panel-head">
-                    <h3 class="panel-title">Daftar Transaksi Pembeli</h3>
+                <div class="panel-head" style="flex-wrap:wrap; gap:0.75rem;">
+                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+                        <h3 class="panel-title">Daftar Transaksi Pembeli</h3>
+                        <div style="display:inline-flex; gap:0.35rem; flex-wrap:wrap;" id="buyerTypeFilterBar">
+                            <button type="button" class="rp-type-chip active" onclick="filterBuyerOrderType('all', this)" style="padding:0.25rem 0.65rem; border-radius:999px; border:1px solid #cbd5e1; background:#0f172a; color:#fff; font-size:0.7rem; font-weight:600; cursor:pointer;">Semua</button>
+                            <button type="button" class="rp-type-chip" onclick="filterBuyerOrderType('physical', this)" style="padding:0.25rem 0.65rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-size:0.7rem; font-weight:600; cursor:pointer;">Produk Fisik</button>
+                            <button type="button" class="rp-type-chip" onclick="filterBuyerOrderType('food', this)" style="padding:0.25rem 0.65rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-size:0.7rem; font-weight:600; cursor:pointer;">Kuliner / FnB</button>
+                            <button type="button" class="rp-type-chip" onclick="filterBuyerOrderType('digital', this)" style="padding:0.25rem 0.65rem; border-radius:999px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-size:0.7rem; font-weight:600; cursor:pointer;">Digital &amp; Tiket</button>
+                        </div>
+                    </div>
                     <div class="export-group">
                         <a href="{{ route('creator.sales.report.export', array_merge(request()->query(), ['type' => 'pembeli', 'format' => 'xls'])) }}"
                             class="btn-export">
@@ -2405,7 +2413,7 @@
                                     $statusVal = is_object($order->status) ? $order->status->value : (string) $order->status;
                                     $statusLabel = is_object($order->status) && method_exists($order->status, 'label') ? $order->status->label() : ucfirst($statusVal);
                                     $statusBadgeStyle = match ($statusVal) {
-                                        'completed' => 'background:#dcfce7;color:#166534;border:1px solid #bbf7d0;',
+                                        'completed', 'delivered' => 'background:#dcfce7;color:#166534;border:1px solid #bbf7d0;',
                                         'shipped' => 'background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;',
                                         'processing' => 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;',
                                         'cancelled' => 'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;',
@@ -2413,25 +2421,30 @@
                                     };
                                     $shipment = $order->shipment;
                                     $addr = is_array($order->shipping_address) ? $order->shipping_address : (json_decode($order->shipping_address ?? '', true) ?? []);
+                                    $isPhysicalRow = $order->items->contains(fn($i) => in_array(strtolower($i->product?->product_type ?? $i->product?->type ?? ''), ['physical', 'physical_product', 'barang', 'fisik', 'umkm']));
+                                    $isFnbRow = !$isPhysicalRow && ($order->items->contains(fn($i) => in_array(strtolower($i->product?->product_type ?? $i->product?->type ?? ''), ['makanan', 'fnb', 'kuliner', 'food', 'pos'])) || !empty($addr['fnb_service_type']));
+                                    $rowCategory = $isPhysicalRow ? 'physical' : ($isFnbRow ? 'food' : 'digital');
                                 @endphp
-                                <tr>
+                                <tr class="buyer-order-row" data-order-cat="{{ $rowCategory }}">
                                     <td style="white-space:nowrap; color:#64748b; font-size:0.75rem;">
-                                        <div style="display:flex;align-items:center;gap:6px;">
+                                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                             <span
                                                 style="font-weight:700;color:#0f172a;">#{{ $order->order_number ?? ('BYL-' . $order->id) }}</span>
-                                            @if(($order->source ?? '') === 'pos')
+                                            @if($isPhysicalRow)
+                                                <span style="background:#dcfce7;color:#15803d;font-size:0.65rem;padding:1px 6px;border-radius:4px;font-weight:700;">Produk Fisik</span>
+                                            @elseif(($order->source ?? '') === 'pos')
                                                 <span
                                                     style="background:#e0e7ff;color:#3730a3;font-size:0.65rem;padding:1px 6px;border-radius:4px;font-weight:700;">POS</span>
                                             @else
                                                 <span
-                                                    style="background:#f1f5f9;color:#475569;font-size:0.65rem;padding:1px 6px;border-radius:4px;font-weight:600;">Bio</span>
+                                                    style="background:#f1f5f9;color:#475569;font-size:0.65rem;padding:1px 6px;border-radius:4px;font-weight:600;">Bio / Web</span>
                                             @endif
                                         </div>
                                         <div>{{ $order->created_at->format('d M Y H:i') }}</div>
                                     </td>
                                     <td class="td-user">
                                         <div class="name" style="font-weight:700; color:#0f172a;">
-                                            {{ $addr['name'] ?? $order->user?->name ?? 'Pembeli' }}
+                                            {{ $addr['receiver_name'] ?? $addr['name'] ?? $order->user?->name ?? 'Pembeli' }}
                                         </div>
                                         @if(!empty($addr['phone']) || !empty($order->user?->phone))
                                             <div class="phone" style="font-size:0.75rem;color:#1eb349;font-weight:600;">
@@ -2439,7 +2452,7 @@
                                             </div>
                                         @endif
                                         <div class="email" style="font-size:0.72rem;color:#94a3b8;">
-                                            {{ $order->user?->email ?? '' }}
+                                            {{ $order->user?->email ?? ($order->customer_email ?? '') }}
                                         </div>
                                     </td>
                                     <td>
@@ -2487,9 +2500,9 @@
                                                 'date' => $order->created_at->format('d M Y H:i'),
                                                 'status' => $statusVal,
                                                 'status_label' => $statusLabel,
-                                                'user_name' => $addr['name'] ?? $order->user?->name ?? 'Pembeli',
+                                                'user_name' => $addr['receiver_name'] ?? $addr['name'] ?? $order->user?->name ?? 'Pembeli',
                                                 'phone' => $addr['phone'] ?? $order->user?->phone ?? '',
-                                                'email' => $order->user?->email ?? '',
+                                                'email' => $order->user?->email ?? ($order->customer_email ?? ''),
                                                 'notes' => $order->notes ?: ($addr['notes'] ?? ''),
                                                 'shipping_address' => $addr,
                                                 'items' => $order->items->map(fn($i) => [
@@ -3573,19 +3586,25 @@
             }
 
             // Check if order contains physical items vs digital/service/ticket
-            const isPhysical = (data.items || []).some(item => ['physical', 'physical_product'].includes(item.product_type));
+            const isPhysical = (data.items || []).some(item => ['physical', 'physical_product', 'barang', 'fisik', 'umkm'].includes((item.product_type || '').toLowerCase()));
 
             // Shipping Address Box
             const addrBox = document.getElementById('od_address_box');
             const addrContent = document.getElementById('od_address_content');
             const sa = data.shipping_address || {};
+            const saFullAddr = sa.address || sa.full_address || '';
+            const saRecvName = sa.receiver_name || sa.name || data.user_name;
+            const saRecvPhone = sa.phone || data.phone || '';
 
-            if (isPhysical && (sa.address || sa.city || sa.province || sa.district)) {
+            if ((isPhysical || saFullAddr || sa.city || sa.province || sa.district) && !sa.fnb_service_type) {
                 let lines = [];
-                if (sa.name) lines.push(`<strong>Penerima:</strong> ${sa.name} (${sa.phone || ''})`);
-                if (sa.address) lines.push(sa.address);
-                let locParts = [sa.district, sa.city, sa.province, sa.postal_code].filter(Boolean);
+                if (saRecvName) lines.push(`<strong>Penerima:</strong> ${saRecvName}${saRecvPhone ? ' (' + saRecvPhone + ')' : ''}`);
+                if (saFullAddr) lines.push(saFullAddr);
+                let locParts = [sa.village, sa.district, sa.city, sa.province, sa.postal_code].filter(Boolean);
                 if (locParts.length) lines.push(locParts.join(', '));
+                if (sa.latitude && sa.longitude) {
+                    lines.push(`<a href="https://maps.google.com/?q=${sa.latitude},${sa.longitude}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;color:#15803d;font-weight:700;text-decoration:none;">📍 Buka Pin Lokasi GPS di Google Maps →</a>`);
+                }
 
                 addrContent.innerHTML = lines.join('<br>');
                 addrBox.style.display = 'block';
@@ -3710,7 +3729,7 @@
             // Set Form values
             document.getElementById('od_order_id').value = data.id;
             document.getElementById('od_update_url').value = data.update_url;
-            document.getElementById('od_input_status').value = data.status || 'processing';
+            document.getElementById('od_input_status').value = (data.status === 'completed' ? 'delivered' : (data.status || 'processing'));
             document.getElementById('od_input_courier').value = data.courier_name || '';
             document.getElementById('od_input_resi').value = data.tracking_number || '';
 
@@ -3778,16 +3797,45 @@
                         }
 
                         closeOrderModal();
-                        alert(res.message);
+                        showReportToast(res.message || 'Status pesanan & resi berhasil disimpan!', 'success');
                     } else {
-                        alert('Gagal memperbarui: ' + (res.message || 'Terjadi kesalahan'));
+                        showReportToast('Gagal memperbarui: ' + (res.message || 'Terjadi kesalahan'), 'error');
                     }
                 })
                 .catch(err => {
                     btn.disabled = false;
                     btn.innerText = 'Simpan Perubahan';
-                    alert('Terjadi kesalahan jaringan!');
+                    showReportToast('Terjadi kesalahan jaringan!', 'error');
                 });
+        }
+
+        function filterBuyerOrderType(cat, el) {
+            document.querySelectorAll('#buyerTypeFilterBar .rp-type-chip').forEach(btn => {
+                btn.style.background = '#fff';
+                btn.style.color = '#475569';
+            });
+            if (el) {
+                el.style.background = '#0f172a';
+                el.style.color = '#fff';
+            }
+            document.querySelectorAll('.buyer-order-row').forEach(row => {
+                row.style.display = (cat === 'all' || row.dataset.orderCat === cat) ? '' : 'none';
+            });
+        }
+
+        function showReportToast(msg, type = 'success') {
+            let t = document.getElementById('rpFloatingToast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'rpFloatingToast';
+                t.style.cssText = 'position:fixed;right:1.25rem;bottom:1.25rem;z-index:99999;padding:0.85rem 1.2rem;border-radius:12px;color:#fff;font-size:0.84rem;font-weight:600;box-shadow:0 12px 30px rgba(15,23,42,0.22);display:flex;align-items:center;gap:0.5rem;';
+                document.body.appendChild(t);
+            }
+            t.style.background = type === 'error' ? '#b91c1c' : '#15803d';
+            t.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+            t.style.display = 'flex';
+            clearTimeout(window._rpToastTimer);
+            window._rpToastTimer = setTimeout(() => { t.style.display = 'none'; }, 3600);
         }
 
         function printReceipt(data) {
@@ -4040,9 +4088,9 @@
                                 <select id="od_input_status"
                                     style="width:100%; padding:0.55rem 0.75rem; border:1px solid #cbd5e1; border-radius:10px; font-size:0.82rem; font-weight:600; outline:none; font-family:'Montserrat',sans-serif;">
                                     <option value="pending">Menunggu Pembayaran</option>
-                                    <option value="processing">Diproses</option>
+                                    <option value="processing">Diproses / Dikemas</option>
                                     <option value="shipped">Dikirim (Dalam Pengiriman)</option>
-                                    <option value="completed">Selesai</option>
+                                    <option value="delivered">Selesai (Diterima)</option>
                                     <option value="cancelled">Dibatalkan</option>
                                 </select>
                             </div>

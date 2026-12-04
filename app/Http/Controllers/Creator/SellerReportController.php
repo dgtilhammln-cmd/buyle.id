@@ -618,13 +618,26 @@ class SellerReportController extends Controller
         }
 
         $request->validate([
-            'order_status'    => 'nullable|string|in:pending,processing,shipped,completed,cancelled',
+            'order_status'    => 'nullable|string|in:pending,confirmed,processing,shipped,delivered,completed,cancelled',
             'tracking_number' => 'nullable|string|max:100',
             'courier_name'    => 'nullable|string|max:100',
         ]);
 
-        if ($request->filled('order_status')) {
-            $order->status = $request->order_status;
+        $newStatus = $request->input('order_status');
+        if ($newStatus === 'completed') {
+            $newStatus = 'delivered';
+        }
+
+        // Jika resi baru diisi sementara status masih confirmed/processing, otomatis ubah ke shipped agar pembeli bisa melacak
+        if (!$newStatus && $request->filled('tracking_number')) {
+            $curr = is_object($order->status) ? $order->status->value : (string) $order->status;
+            if (in_array($curr, ['confirmed', 'processing', 'pending'])) {
+                $newStatus = 'shipped';
+            }
+        }
+
+        if ($newStatus) {
+            $order->status = $newStatus;
             $order->save();
         }
 
@@ -637,12 +650,12 @@ class SellerReportController extends Controller
             if ($request->filled('courier_name')) {
                 $shipment->courier_name = trim($request->courier_name);
             }
-            if ($request->filled('order_status')) {
-                if ($request->order_status === 'shipped') {
+            if ($newStatus) {
+                if ($newStatus === 'shipped') {
                     $shipment->status = \App\Enums\ShipmentStatus::InTransit;
-                } elseif ($request->order_status === 'completed') {
+                } elseif ($newStatus === 'delivered') {
                     $shipment->status = \App\Enums\ShipmentStatus::Delivered;
-                } elseif ($request->order_status === 'cancelled') {
+                } elseif ($newStatus === 'cancelled') {
                     $shipment->status = \App\Enums\ShipmentStatus::Cancelled;
                 }
             }

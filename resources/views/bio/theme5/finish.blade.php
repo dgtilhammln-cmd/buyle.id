@@ -77,10 +77,10 @@
         .t5-pill-failed { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
         .t5-fin-title {
-            font-size: 1.45rem;
-            font-weight: 800;
-            margin: 0 0 0.5rem;
-            letter-spacing: -0.02em;
+            font-size: 1.22rem;
+            font-weight: 700;
+            margin: 0 0 0.45rem;
+            letter-spacing: -0.015em;
             color: var(--t5-slate-900);
         }
         .t5-fin-sub {
@@ -138,8 +138,8 @@
             margin-top: 1.25rem;
         }
         .t5-info-head {
-            font-size: 0.74rem;
-            font-weight: 800;
+            font-size: 0.73rem;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             color: var(--t5-slate-500);
@@ -166,8 +166,8 @@
             padding-top: 0.85rem;
             margin-top: 0.85rem;
             border-top: 1px dashed var(--t5-slate-200);
-            font-size: 1rem;
-            font-weight: 800;
+            font-size: 0.96rem;
+            font-weight: 700;
         }
         .t5-item-row {
             display: flex;
@@ -269,7 +269,7 @@
                                 <rect x="2" y="5" width="20" height="14" rx="2" ry="2"/>
                                 <line x1="2" y1="10" x2="22" y2="10"/>
                             </svg>
-                            Bayar Sekarang — Rp {{ number_format($order->total, 0, ',', '.') }}
+                            Bayar Sekarang (Rp {{ number_format($order->total, 0, ',', '.') }})
                         </button>
 
                         <script src="{{ $snapUrl }}" data-client-key="{{ $midtransClientKey }}"></script>
@@ -313,8 +313,8 @@
                         @if(!empty($addr['latitude']) && !empty($addr['longitude']))
                             <div class="t5-info-line" style="margin-top:0.4rem;">
                                 <a href="https://maps.google.com/?q={{ $addr['latitude'] }},{{ $addr['longitude'] }}" target="_blank" rel="noopener noreferrer"
-                                   style="color:var(--t5-emerald-dark); font-weight:700; text-decoration:none;">
-                                    📍 Lihat Pin Lokasi GPS di Google Maps →
+                                   style="color:var(--t5-emerald-dark); font-weight:600; text-decoration:none;">
+                                    📍 Pin Lokasi GPS di Google Maps →
                                 </a>
                             </div>
                         @endif
@@ -338,7 +338,7 @@
             </div>
 
             <div class="t5-card">
-                <h2 style="font-size:1.05rem; font-weight:800; margin:0 0 0.85rem; padding-bottom:0.75rem; border-bottom:1px solid #f1f5f9;">
+                <h2 style="font-size:1rem; font-weight:700; margin:0 0 0.85rem; padding-bottom:0.75rem; border-bottom:1px solid #f1f5f9;">
                     Ringkasan Pesanan
                 </h2>
 
@@ -352,7 +352,7 @@
                         <div class="t5-item-row">
                             <img src="{{ $pImg }}" alt="{{ $item->product?->name ?? 'Produk' }}" class="t5-item-img">
                             <div style="flex:1; min-width:0;">
-                                <div style="font-size:0.86rem; font-weight:700; color:var(--t5-slate-900); line-height:1.3;">{{ $item->product?->name ?? 'Produk' }}</div>
+                                <div style="font-size:0.86rem; font-weight:600; color:var(--t5-slate-900); line-height:1.3;">{{ $item->product?->name ?? 'Produk' }}</div>
                                 @if($item->variantValue)
                                     <div style="font-size:0.74rem; color:var(--t5-emerald-dark); font-weight:600;">{{ $item->variantValue->value }}</div>
                                 @endif
@@ -360,7 +360,7 @@
                                     {{ $item->qty }} &times; Rp {{ number_format($item->price, 0, ',', '.') }}
                                 </div>
                             </div>
-                            <div style="font-size:0.86rem; font-weight:800; color:var(--t5-slate-900); white-space:nowrap;">
+                            <div style="font-size:0.86rem; font-weight:700; color:var(--t5-slate-900); white-space:nowrap;">
                                 Rp {{ number_format($item->subtotal, 0, ',', '.') }}
                             </div>
                         </div>
@@ -398,7 +398,7 @@
                     @endif
                     <div class="t5-sum-total">
                         <span>Total Pembayaran</span>
-                        <span style="font-size:1.18rem; color:var(--t5-emerald-dark);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
+                        <span style="font-size:1.08rem; font-weight:700; color:var(--t5-emerald-dark);">Rp {{ number_format($order->total, 0, ',', '.') }}</span>
                     </div>
                 </div>
             </div>

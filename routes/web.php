@@ -1282,6 +1282,31 @@ Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->grou
 // ── Public Bio Link Page - MUST be last route (/username)
 // Reserved slugs are blocked in BioPageController
 
+// Theme 5 dedicated Buyer Auth (Google-only) & Buyer Portal: /{username}/daftar, /masuk, /pembeli
+Route::get('/{username}/daftar', [\App\Http\Controllers\BioBuyerController::class, 'register'])
+    ->name('bio.auth.register')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::get('/{username}/masuk', [\App\Http\Controllers\BioBuyerController::class, 'login'])
+    ->name('bio.auth.login')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::get('/{username}/pembeli', [\App\Http\Controllers\BioBuyerController::class, 'portal'])
+    ->name('bio.buyer.portal')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::post('/{username}/pembeli/profil', [\App\Http\Controllers\BioBuyerController::class, 'updateProfile'])
+    ->name('bio.buyer.profile.update')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::get('/{username}/pembeli/pesanan/{order}', [\App\Http\Controllers\BioBuyerController::class, 'showOrder'])
+    ->name('bio.buyer.order.show')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::post('/{username}/pembeli/pesanan/{order}/selesai', [\App\Http\Controllers\BioBuyerController::class, 'completeOrder'])
+    ->name('bio.buyer.order.complete')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
 // Theme 5 dedicated Cart, Checkout & Payment pages: /{username}/keranjang, /{username}/checkout
 Route::get('/{username}/keranjang', [\App\Http\Controllers\BioCheckoutController::class, 'cart'])
     ->name('bio.cart.index')

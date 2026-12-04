@@ -64,11 +64,11 @@
         }
         .t5-breadcrumb a:hover { color: var(--t5-emerald-dark); }
         .t5-page-title {
-            font-size: 1.55rem;
-            font-weight: 800;
+            font-size: 1.25rem;
+            font-weight: 700;
             color: var(--t5-slate-900);
-            letter-spacing: -0.02em;
-            margin: 0 0 0.35rem;
+            letter-spacing: -0.015em;
+            margin: 0 0 0.3rem;
         }
         .t5-page-sub {
             font-size: 0.86rem;
@@ -149,8 +149,8 @@
             border: 1px solid var(--t5-emerald-border);
         }
         .t5-item-price {
-            font-size: 0.95rem;
-            font-weight: 800;
+            font-size: 0.92rem;
+            font-weight: 700;
             color: var(--t5-emerald-dark);
         }
         .t5-item-actions {
@@ -208,19 +208,19 @@
 
         .t5-summary-card { padding: 1.35rem; position: sticky; top: 88px; }
         .t5-summary-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            margin: 0 0 1rem;
-            padding-bottom: 0.75rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 0 0 0.9rem;
+            padding-bottom: 0.7rem;
             border-bottom: 1px solid #f1f5f9;
         }
         .t5-sum-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             color: var(--t5-slate-600);
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.6rem;
         }
         .t5-sum-total {
             display: flex;
@@ -229,11 +229,11 @@
             padding-top: 0.85rem;
             margin-top: 0.85rem;
             border-top: 1px dashed var(--t5-slate-200);
-            font-size: 1rem;
-            font-weight: 800;
+            font-size: 0.95rem;
+            font-weight: 700;
             color: var(--t5-slate-900);
         }
-        .t5-sum-total-val { font-size: 1.2rem; color: var(--t5-emerald-dark); }
+        .t5-sum-total-val { font-size: 1.08rem; font-weight: 700; color: var(--t5-emerald-dark); }
         .t5-btn-primary {
             display: flex;
             align-items: center;
@@ -346,7 +346,7 @@
             <strong style="color:var(--t5-slate-900);">Keranjang Belanja</strong>
         </div>
 
-        <h1 class="t5-page-title">Keranjang Belanja — {{ $bioName }}</h1>
+        <h1 class="t5-page-title">Keranjang Belanja | {{ $bioName }}</h1>
         <p class="t5-page-sub">Periksa kembali item pesanan Anda sebelum melanjutkan ke pengiriman & pembayaran.</p>
 
         @if(session('success'))
@@ -365,7 +365,7 @@
                         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
                     </svg>
                 </div>
-                <h2 style="margin:0 0 0.45rem; font-size:1.15rem; font-weight:800;">Keranjang Toko Masih Kosong</h2>
+                <h2 style="margin:0 0 0.45rem; font-size:1.1rem; font-weight:700;">Keranjang Toko Masih Kosong</h2>
                 <p style="margin:0 auto 1.35rem; max-width:380px; font-size:0.86rem; color:var(--t5-slate-500);">
                     Jelajahi katalog produk dari {{ $bioName }} dan tambahkan produk pilihan Anda ke keranjang.
                 </p>
@@ -485,7 +485,7 @@
             <div class="t5-mobile-sticky">
                 <div>
                     <div style="font-size:0.7rem; font-weight:600; color:var(--t5-slate-500);">Subtotal ({{ $summary['count'] }} item)</div>
-                    <div style="font-size:1.08rem; font-weight:800; color:var(--t5-emerald-dark);">Rp {{ number_format($summary['subtotal'], 0, ',', '.') }}</div>
+                    <div style="font-size:1.05rem; font-weight:700; color:var(--t5-emerald-dark);">Rp {{ number_format($summary['subtotal'], 0, ',', '.') }}</div>
                 </div>
                 <a href="{{ $checkoutUrl }}" class="t5-btn-primary">
                     Checkout ({{ $summary['count'] }})

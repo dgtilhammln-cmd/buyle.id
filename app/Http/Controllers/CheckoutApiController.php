@@ -150,19 +150,18 @@ class CheckoutApiController extends Controller
     // =========================================================
     public function provinces()
     {
-        // Try API first (with short 5s timeout), cache for 24h
-        $cached = Cache::get('rajaongkir_provinces');
+        $isLive = $this->isLiveMode();
+        $cacheKey = 'rajaongkir_provinces_' . ($isLive ? 'live' : 'sb');
+        $cached = Cache::get($cacheKey);
         if ($cached) {
             return response()->json($cached);
         }
 
         $apiKey = $this->getTariffApiKey();
-        $isLive = $this->isLiveMode();
 
         if ($apiKey) {
             try {
                 if ($isLive) {
-                    // LIVE: Komerce Shipping Cost API
                     $response = Http::withoutVerifying()
                                     ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
                                     ->timeout(5)
@@ -176,7 +175,6 @@ class CheckoutApiController extends Controller
                                         'type'    => 'province',
                                     ]);
                 } else {
-                    // SANDBOX: Legacy RajaOngkir Komerce Proxy
                     $response = Http::withoutVerifying()
                                     ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
                                     ->timeout(5)
@@ -197,7 +195,7 @@ class CheckoutApiController extends Controller
                         ];
                     }, $json['data']);
 
-                    Cache::put('rajaongkir_provinces', $results, now()->addHours(24));
+                    Cache::put($cacheKey, $results, now()->addHours(24));
                     return response()->json($results);
                 }
 
@@ -207,7 +205,6 @@ class CheckoutApiController extends Controller
             }
         }
 
-        // Fallback: always return static data
         return response()->json(self::$staticProvinces);
     }
 
@@ -216,15 +213,14 @@ class CheckoutApiController extends Controller
     // =========================================================
     public function cities($provinceId)
     {
-        // Check cache first
-        $cacheKey = 'rajaongkir_cities_' . $provinceId;
+        $isLive = $this->isLiveMode();
+        $cacheKey = 'rajaongkir_cities_' . ($isLive ? 'live_' : 'sb_') . $provinceId;
         $cached = Cache::get($cacheKey);
         if ($cached) {
             return response()->json($cached);
         }
 
         $apiKey = $this->getTariffApiKey();
-        $isLive = $this->isLiveMode();
 
         if ($apiKey) {
             try {
@@ -464,21 +460,58 @@ class CheckoutApiController extends Controller
             '34' => '11', // Aceh
         ];
 
+        // Komerce province_id bisa berbeda dengan ID RajaOngkir lama (mis. 18=Jawa Timur di Komerce vs Lampung di lama),
+        // sehingga jika provinsi utama tidak cocok dengan nama kota, lanjutkan pencarian ke semua provinsi EMSIFA.
         $emsifaProvId = $provMap[(string)$provinceId] ?? null;
-        $searchProvinces = $emsifaProvId ? [$emsifaProvId] : array_values($provMap);
+        $allProvs = array_values(array_unique(array_values($provMap)));
+        $searchProvinces = $emsifaProvId
+            ? array_values(array_unique(array_merge([$emsifaProvId], $allProvs)))
+            : $allProvs;
+
+        $rawCityLower = strtolower(trim((string) ($cityName ?? '')));
         $cleanCityName = trim(preg_replace('/^(kota|kabupaten|kab\.)\s+/i', '', $cityName ?? ''));
+        $wantsKota = str_starts_with($rawCityLower, 'kota ');
+        $wantsKab  = str_starts_with($rawCityLower, 'kab');
+
+        // Cek cache lookup regency_id agar cepat
+        $regCacheKey = 'emsifa_reg_id_' . md5($rawCityLower);
+        $cachedRegId = $rawCityLower ? Cache::get($regCacheKey) : null;
+        if ($cachedRegId) {
+            try {
+                $resDist = Http::timeout(5)->get("https://www.emsifa.com/api-wilayah-indonesia/api/districts/{$cachedRegId}.json");
+                if ($resDist->successful() && is_array($resDist->json()) && count($resDist->json()) > 0) {
+                    return $resDist->json();
+                }
+            } catch (\Exception $e) {}
+        }
 
         foreach ($searchProvinces as $emsProv) {
             try {
                 $resReg = Http::timeout(5)->get("https://www.emsifa.com/api-wilayah-indonesia/api/regencies/{$emsProv}.json");
                 if ($resReg->successful() && is_array($resReg->json())) {
+                    $fallbackRegId = null;
                     foreach ($resReg->json() as $reg) {
+                        $regLower = strtolower($reg['name'] ?? '');
                         $cleanRegName = trim(preg_replace('/^(kota|kabupaten|kab\.)\s+/i', '', $reg['name']));
-                        if ($cleanCityName && (strcasecmp($cleanRegName, $cleanCityName) === 0 || stristr($cleanRegName, $cleanCityName) || stristr($cleanCityName, $cleanRegName))) {
-                            $resDist = Http::timeout(5)->get("https://www.emsifa.com/api-wilayah-indonesia/api/districts/{$reg['id']}.json");
-                            if ($resDist->successful() && is_array($resDist->json()) && count($resDist->json()) > 0) {
-                                return $resDist->json();
+                        if ($cleanCityName && strcasecmp($cleanRegName, $cleanCityName) === 0) {
+                            $isRegKota = str_starts_with($regLower, 'kota ');
+                            if (($wantsKota && $isRegKota) || ($wantsKab && !$isRegKota) || (!$wantsKota && !$wantsKab)) {
+                                Cache::put($regCacheKey, $reg['id'], now()->addDays(7));
+                                $resDist = Http::timeout(5)->get("https://www.emsifa.com/api-wilayah-indonesia/api/districts/{$reg['id']}.json");
+                                if ($resDist->successful() && is_array($resDist->json()) && count($resDist->json()) > 0) {
+                                    return $resDist->json();
+                                }
                             }
+                            $fallbackRegId = $fallbackRegId ?? $reg['id'];
+                        } elseif (!$fallbackRegId && $cleanCityName && (stristr($cleanRegName, $cleanCityName) || stristr($cleanCityName, $cleanRegName))) {
+                            $fallbackRegId = $reg['id'];
+                        }
+                    }
+                    if ($fallbackRegId) {
+                        Cache::put($regCacheKey, $fallbackRegId, now()->addDays(7));
+                        $resDist = Http::timeout(5)->get("https://www.emsifa.com/api-wilayah-indonesia/api/districts/{$fallbackRegId}.json");
+                        if ($resDist->successful() && is_array($resDist->json()) && count($resDist->json()) > 0) {
+                            return $resDist->json();
                         }
                     }
                 }
@@ -491,32 +524,140 @@ class CheckoutApiController extends Controller
     // =========================================================
     // SUBDISTRICTS / VILLAGES (Kelurahan / Desa & Kode Pos)
     // =========================================================
-    public function subdistricts($districtId)
+    public function subdistricts(Request $request, $districtId)
     {
-        $cacheKey = 'rajaongkir_subdistricts_' . $districtId;
+        $districtName = trim((string) $request->query('district_name', ''));
+        $cityName     = trim((string) $request->query('city_name', ''));
+        $provinceId   = $request->query('province_id');
+        $cityId       = $request->query('city_id');
+
+        $cacheKey = 'rajaongkir_subdistricts_' . $districtId . '_' . md5($districtName . '|' . $cityName);
         $cached = Cache::get($cacheKey);
         if ($cached) {
             return response()->json($cached);
         }
 
-        try {
-            $response = Http::timeout(6)->get("https://www.emsifa.com/api-wilayah-indonesia/api/villages/{$districtId}.json");
-            if ($response->successful() && is_array($response->json())) {
-                $results = array_map(function($item) {
-                    return [
-                        'village_id'   => $item['id'],
-                        'village_name' => ucwords(strtolower($item['name'])),
-                        'district_id'  => $item['district_id'] ?? '',
-                    ];
-                }, $response->json());
-                Cache::put($cacheKey, $results, now()->addHours(24));
-                return response()->json($results);
+        $fetchVillages = function ($emsifaDistrictId) {
+            try {
+                $response = Http::timeout(6)->get("https://www.emsifa.com/api-wilayah-indonesia/api/villages/{$emsifaDistrictId}.json");
+                if ($response->successful() && is_array($response->json()) && count($response->json()) > 0) {
+                    return array_map(function ($item) {
+                        return [
+                            'village_id'   => $item['id'],
+                            'village_name' => ucwords(strtolower($item['name'])),
+                            'district_id'  => $item['district_id'] ?? '',
+                        ];
+                    }, $response->json());
+                }
+            } catch (\Exception $e) {
+                Log::warning('Subdistricts API error for district ' . $emsifaDistrictId . ': ' . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            Log::warning('Subdistricts API error for district ' . $districtId . ': ' . $e->getMessage());
+            return [];
+        };
+
+        // 1. Jika sudah 7-digit EMSIFA ID, langsung fetch
+        if (strlen((string) $districtId) >= 7) {
+            $direct = $fetchVillages($districtId);
+            if (!empty($direct)) {
+                Cache::put($cacheKey, $direct, now()->addHours(24));
+                return response()->json($direct);
+            }
+        }
+
+        // 2. Resolusi EMSIFA district ID dari nama kecamatan & nama kota (jika districtId berasal dari Komerce)
+        if ($districtName !== '') {
+            $emsifaDistricts = $this->resolveEmsifaDistricts($cityId ?: $districtId, $cityName, $provinceId);
+            $cleanTargetDist = trim(preg_replace('/^(kecamatan|kec\.?)\s+/i', '', strtolower($districtName)));
+            $matchedId = null;
+
+            foreach ($emsifaDistricts as $ed) {
+                $edName = trim(preg_replace('/^(kecamatan|kec\.?)\s+/i', '', strtolower($ed['name'] ?? '')));
+                if ($edName === $cleanTargetDist) {
+                    $matchedId = $ed['id'];
+                    break;
+                }
+            }
+            if (!$matchedId) {
+                foreach ($emsifaDistricts as $ed) {
+                    $edName = trim(preg_replace('/^(kecamatan|kec\.?)\s+/i', '', strtolower($ed['name'] ?? '')));
+                    if ($edName && (str_contains($edName, $cleanTargetDist) || str_contains($cleanTargetDist, $edName))) {
+                        $matchedId = $ed['id'];
+                        break;
+                    }
+                }
+            }
+
+            if ($matchedId) {
+                $villages = $fetchVillages($matchedId);
+                if (!empty($villages)) {
+                    Cache::put($cacheKey, $villages, now()->addHours(24));
+                    return response()->json($villages);
+                }
+            }
+        }
+
+        // 3. Fallback terakhir langsung coba $districtId
+        $fallback = $fetchVillages($districtId);
+        if (!empty($fallback)) {
+            Cache::put($cacheKey, $fallback, now()->addHours(24));
+            return response()->json($fallback);
         }
 
         return response()->json([]);
+    }
+
+    /**
+     * Resolusi Komerce city_id dari nama kota agar ongkir akurat meskipun profil menyimpan ID lama (304 / EMSIFA).
+     */
+    private function resolveKomerceCityIdByName(string $cityName, ?string $apiKey, bool $isLive): ?int
+    {
+        $cleanTarget = trim(preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', strtolower($cityName)));
+        if (!$cleanTarget || !$apiKey) return null;
+
+        $cacheKey = 'komerce_city_lookup_' . ($isLive ? 'live_' : 'sb_') . md5($cleanTarget);
+        $cached = Cache::get($cacheKey);
+        if ($cached) return (int) $cached;
+
+        try {
+            if (!$isLive) {
+                $provRes = Http::withoutVerifying()->timeout(5)
+                    ->withHeaders(['key' => $apiKey, 'User-Agent' => 'Mozilla/5.0'])
+                    ->get('https://rajaongkir.komerce.id/api/v1/destination/province');
+                $provs = $provRes->json('data') ?? [];
+                foreach ($provs as $p) {
+                    $cRes = Http::withoutVerifying()->timeout(5)
+                        ->withHeaders(['key' => $apiKey, 'User-Agent' => 'Mozilla/5.0'])
+                        ->get('https://rajaongkir.komerce.id/api/v1/destination/city/' . ($p['id'] ?? ''));
+                    foreach (($cRes->json('data') ?? []) as $c) {
+                        $cName = trim(preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', strtolower($c['name'] ?? '')));
+                        if ($cName === $cleanTarget || str_contains($cName, $cleanTarget) || str_contains($cleanTarget, $cName)) {
+                            $id = (int) ($c['id'] ?? 0);
+                            if ($id > 0) {
+                                Cache::put($cacheKey, $id, now()->addDays(7));
+                                return $id;
+                            }
+                        }
+                    }
+                }
+            } else {
+                $res = Http::withoutVerifying()->timeout(5)
+                    ->withHeaders(['x-api-key' => $apiKey, 'Accept' => 'application/json', 'User-Agent' => 'Mozilla/5.0'])
+                    ->get('https://api.collaborator.komerce.id/tariff/api/v1/destination', [
+                        'keyword' => $cleanTarget,
+                        'type'    => 'city',
+                    ]);
+                $first = $res->json('data.0') ?? null;
+                if ($first && !empty($first['id'])) {
+                    $id = (int) $first['id'];
+                    Cache::put($cacheKey, $id, now()->addDays(7));
+                    return $id;
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('[ONGKIR] City lookup failed for ' . $cityName . ': ' . $e->getMessage());
+        }
+
+        return null;
     }
 
     // =========================================================
@@ -525,12 +666,13 @@ class CheckoutApiController extends Controller
     public function cost(Request $request)
     {
         $request->validate([
-            'destination' => 'required|integer',
-            'weight'      => 'required|integer|min:1',
-            'courier'     => 'required|string',
-            'origin'      => 'nullable|integer',
-            'seller_id'   => 'nullable|integer',
-            'creator_id'  => 'nullable|integer',
+            'destination'      => 'required|integer',
+            'weight'           => 'required|integer|min:1',
+            'courier'          => 'required|string',
+            'origin'           => 'nullable|integer',
+            'seller_id'        => 'nullable|integer',
+            'creator_id'       => 'nullable|integer',
+            'destination_name' => 'nullable|string|max:120',
         ]);
 
         // Intercept Custom Courier (Kurir Toko)
@@ -548,22 +690,19 @@ class CheckoutApiController extends Controller
 
         if (!$apiKey) {
             Log::warning('[ONGKIR] Tariff API Key belum dikonfigurasi. Menggunakan estimasi ongkir fallback.');
-            return response()->json($this->getFallbackShippingOptions($request->courier));
+            return response()->json($this->getFallbackShippingOptions($request->courier, (int) $request->weight, true));
         }
 
-        // Resolve origin kota pengirim:
-        // 1) parameter origin eksplisit > 2) raja_city_id toko/seller (creator_id / seller_id / item keranjang)
-        // > 3) Admin Setting rajaongkir_origin_city > 4) Default Surabaya (304)
+        // Resolve origin kota pengirim & pastikan valid untuk Komerce (hindari ID legacy 304 / EMSIFA)
         $origin = (int) $request->input('origin', 0);
+        $sellerProfile = null;
 
         if (!$origin) {
-            $sellerProfile = null;
             if ($request->filled('creator_id')) {
                 $sellerProfile = \App\Models\CreatorProfile::find((int) $request->input('creator_id'));
             } elseif ($request->filled('seller_id')) {
                 $sellerProfile = \App\Models\CreatorProfile::where('user_id', (int) $request->input('seller_id'))->first();
             } else {
-                // Coba ambil seller dari item fisik di keranjang aktif
                 try {
                     $cartItems = app(\App\Services\CartService::class)->getItems();
                     $firstItem = $cartItems->first(fn($i) => !empty($i->product?->seller_id));
@@ -577,57 +716,78 @@ class CheckoutApiController extends Controller
                 $origin = (int) ($isLive
                     ? ($sellerProfile->raja_district_id ?: $sellerProfile->raja_city_id ?: 0)
                     : ($sellerProfile->raja_city_id ?: 0));
+
+                if ((!$origin || (!$isLive && ($origin === 304 || $origin >= 1000))) && !empty($sellerProfile->city)) {
+                    $resolvedOrigin = $this->resolveKomerceCityIdByName($sellerProfile->city, $apiKey, $isLive);
+                    if ($resolvedOrigin) {
+                        $origin = $resolvedOrigin;
+                    }
+                }
             }
         }
 
         if (!$origin) {
             $origin = (int) Setting::get('rajaongkir_origin_city', 0);
         }
-        if (!$origin) $origin = 304; // Default: Surabaya
+        // Surabaya di Komerce Sandbox = 577
+        if (!$origin || (!$isLive && $origin === 304)) {
+            $origin = $isLive ? 304 : 577;
+        }
+
+        // Resolusi destination jika ID berasal dari EMSIFA (>= 1000) & destination_name tersedia
+        $destination = (int) $request->destination;
+        if ($destination >= 1000 && $request->filled('destination_name')) {
+            $resolvedDest = $this->resolveKomerceCityIdByName((string) $request->input('destination_name'), $apiKey, $isLive);
+            if ($resolvedDest) {
+                $destination = $resolvedDest;
+            }
+        }
 
         Log::info('[ONGKIR] Request dikirim', [
             'mode'        => $isLive ? 'LIVE' : 'SANDBOX',
             'origin'      => $origin,
-            'destination' => $request->destination,
+            'destination' => $destination,
             'weight'      => $request->weight,
             'courier'     => $request->courier,
         ]);
 
         try {
-            if ($isLive) {
-                // LIVE: Komerce Shipping Cost API (GET)
-                $response = Http::withoutVerifying()
-                                ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
-                                ->timeout(10)
-                                ->withHeaders([
-                                    'x-api-key'  => $apiKey,
-                                    'Accept'     => 'application/json',
-                                    'User-Agent' => 'Mozilla/5.0',
-                                ])
-                                ->get('https://api.collaborator.komerce.id/tariff/api/v1/calculate', [
-                                    'origin_id'      => $origin,
-                                    'destination_id' => $request->destination,
-                                    'weight'         => $request->weight,
-                                    'courier_code'   => strtolower($request->courier),
-                                ]);
-            } else {
-                // SANDBOX: Legacy RajaOngkir Komerce Proxy (POST form data)
-                $response = Http::withoutVerifying()
-                                ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
-                                ->timeout(10)
-                                ->withHeaders([
-                                    'key'        => $apiKey,
-                                    'User-Agent' => 'Mozilla/5.0'
-                                ])
-                                ->asForm()
-                                ->post('https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost', [
-                                    'origin'      => $origin,
-                                    'destination' => $request->destination,
-                                    'weight'      => $request->weight,
-                                    'courier'     => strtolower($request->courier),
-                                ]);
-            }
+            $courierReq = strtolower(trim($request->courier));
+            $queryCost = function (string $courierCode) use ($isLive, $apiKey, $origin, $destination, $request) {
+                if ($isLive) {
+                    return Http::withoutVerifying()
+                        ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+                        ->timeout(10)
+                        ->withHeaders([
+                            'x-api-key'  => $apiKey,
+                            'Accept'     => 'application/json',
+                            'User-Agent' => 'Mozilla/5.0',
+                        ])
+                        ->get('https://api.collaborator.komerce.id/tariff/api/v1/calculate', [
+                            'origin_id'      => $origin,
+                            'destination_id' => $destination,
+                            'weight'         => $request->weight,
+                            'courier_code'   => $courierCode,
+                        ]);
+                }
 
+                return Http::withoutVerifying()
+                    ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+                    ->timeout(10)
+                    ->withHeaders([
+                        'key'        => $apiKey,
+                        'User-Agent' => 'Mozilla/5.0'
+                    ])
+                    ->asForm()
+                    ->post('https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost', [
+                        'origin'      => $origin,
+                        'destination' => $destination,
+                        'weight'      => $request->weight,
+                        'courier'     => $courierCode,
+                    ]);
+            };
+
+            $response   = $queryCost($courierReq);
             $statusCode = $response->status();
             $json       = $response->json();
 
@@ -638,18 +798,36 @@ class CheckoutApiController extends Controller
                 'results_count' => count($json['data'] ?? []),
             ]);
 
-            // Cek HTTP status & meta error — jika ada kesalahan API Key atau API failure, gunakan fallback estimasi ongkir
-            if ($statusCode !== 200 || isset($json['error']) || (isset($json['meta']['status']) && strtolower($json['meta']['status']) === 'error') || (isset($json['status']) && $json['status'] === false)) {
+            $isApiError = ($statusCode !== 200 || isset($json['error']) || (isset($json['meta']['status']) && strtolower($json['meta']['status']) === 'error') || (isset($json['status']) && $json['status'] === false));
+            $results    = (!$isApiError) ? ($json['data'] ?? $json['rajaongkir']['results'] ?? []) : [];
+
+            // Jika kurir tertentu (mis. sicepat/tiki/anteraja) belum tersedia di sandbox Komerce (404),
+            // ukur tarif rute origin->destination riil memakai JNT/JNE agar ongkir antar kota berbeda tetap akurat!
+            if (empty($results)) {
+                $baseRes     = $queryCost('jnt');
+                $baseResults = $baseRes->successful() ? ($baseRes->json('data') ?? []) : [];
+                if (empty($baseResults)) {
+                    $baseRes     = $queryCost('jne');
+                    $baseResults = $baseRes->successful() ? ($baseRes->json('data') ?? []) : [];
+                }
+                if (!empty($baseResults)) {
+                    $baseCost = (int) ($baseResults[0]['cost'] ?? 15000);
+                    foreach ($baseResults as $br) {
+                        if (strtoupper($br['service'] ?? '') !== 'JTR') {
+                            $baseCost = (int) ($br['cost'] ?? $baseCost);
+                            break;
+                        }
+                    }
+                    $cUpper = strtoupper($courierReq);
+                    return response()->json([
+                        ['service' => 'REG', 'description' => $cUpper . ' Reguler', 'cost' => [['value' => $baseCost, 'etd' => '2-3']]],
+                        ['service' => 'EXP', 'description' => $cUpper . ' Express', 'cost' => [['value' => (int) round($baseCost * 1.45, -3), 'etd' => '1-2']]],
+                    ]);
+                }
+
                 $desc = $json['meta']['message'] ?? $json['message'] ?? $json['error'] ?? "HTTP Error {$statusCode}";
                 Log::warning('[ONGKIR] Error dari API Komerce/RajaOngkir (' . $desc . '). Menggunakan estimasi ongkir fallback.');
-                return response()->json($this->getFallbackShippingOptions($request->courier));
-            }
-
-            // Validasi struktur data
-            $results = $json['data'] ?? $json['rajaongkir']['results'] ?? [];
-            if (empty($results)) {
-                Log::warning('[ONGKIR] Data kosong dari API Komerce/RajaOngkir. Menggunakan estimasi ongkir fallback.');
-                return response()->json($this->getFallbackShippingOptions($request->courier));
+                return response()->json($this->getFallbackShippingOptions($courierReq, (int) $request->weight, $origin !== $destination));
             }
 
             // Map Komerce structure to what the frontend expects
@@ -691,42 +869,44 @@ class CheckoutApiController extends Controller
 
         } catch (\Exception $e) {
             Log::error('[ONGKIR] Exception ongkir: ' . $e->getMessage() . '. Menggunakan fallback estimasi.');
-            return response()->json($this->getFallbackShippingOptions($request->courier));
+            return response()->json($this->getFallbackShippingOptions($request->courier, (int) $request->weight, $origin !== $destination));
         }
     }
 
-    private function getFallbackShippingOptions(string $courier): array
+    private function getFallbackShippingOptions(string $courier, int $weight = 1000, bool $interCity = true): array
     {
-        $c = strtolower(trim($courier));
+        $kg   = max(1, (int) ceil($weight / 1000));
+        $mult = ($interCity ? 1.6 : 1.0) * $kg;
+        $c    = strtolower(trim($courier));
         if ($c === 'jnt') {
             return [
-                ['service' => 'EZ', 'description' => 'J&T Express (EZ)', 'cost' => [['value' => 10000, 'etd' => '2-3']]],
-                ['service' => 'J&T Super', 'description' => 'J&T Express Super', 'cost' => [['value' => 18000, 'etd' => '1-2']]],
+                ['service' => 'EZ', 'description' => 'J&T Express (EZ)', 'cost' => [['value' => (int) round(10000 * $mult, -3), 'etd' => $interCity ? '2-3' : '1-2']]],
+                ['service' => 'J&T Super', 'description' => 'J&T Express Super', 'cost' => [['value' => (int) round(17000 * $mult, -3), 'etd' => '1-2']]],
             ];
         } elseif ($c === 'jne') {
             return [
-                ['service' => 'REG', 'description' => 'JNE Reguler', 'cost' => [['value' => 10000, 'etd' => '2-3']]],
-                ['service' => 'YES', 'description' => 'JNE Yakin Esok Sampai', 'cost' => [['value' => 19000, 'etd' => '1']]],
+                ['service' => 'REG', 'description' => 'JNE Reguler', 'cost' => [['value' => (int) round(11000 * $mult, -3), 'etd' => $interCity ? '2-3' : '1-2']]],
+                ['service' => 'YES', 'description' => 'JNE Yakin Esok Sampai', 'cost' => [['value' => (int) round(19000 * $mult, -3), 'etd' => '1']]],
             ];
         } elseif ($c === 'sicepat') {
             return [
-                ['service' => 'REG', 'description' => 'SiCepat Reguler', 'cost' => [['value' => 10000, 'etd' => '2-3']]],
-                ['service' => 'BEST', 'description' => 'SiCepat Besok Sampai Tujuan', 'cost' => [['value' => 18000, 'etd' => '1']]],
+                ['service' => 'REG', 'description' => 'SiCepat Reguler', 'cost' => [['value' => (int) round(10000 * $mult, -3), 'etd' => $interCity ? '2-3' : '1-2']]],
+                ['service' => 'BEST', 'description' => 'SiCepat Besok Sampai Tujuan', 'cost' => [['value' => (int) round(18000 * $mult, -3), 'etd' => '1']]],
             ];
         } elseif ($c === 'pos') {
             return [
-                ['service' => 'Pos Reguler', 'description' => 'POS Indonesia Reguler', 'cost' => [['value' => 9000, 'etd' => '2-4']]],
-                ['service' => 'Pos Nextday', 'description' => 'POS Indonesia Nextday', 'cost' => [['value' => 17000, 'etd' => '1']]],
+                ['service' => 'Pos Reguler', 'description' => 'POS Indonesia Reguler', 'cost' => [['value' => (int) round(9000 * $mult, -3), 'etd' => '2-4']]],
+                ['service' => 'Pos Nextday', 'description' => 'POS Indonesia Nextday', 'cost' => [['value' => (int) round(17000 * $mult, -3), 'etd' => '1']]],
             ];
         } elseif ($c === 'tiki') {
             return [
-                ['service' => 'REG', 'description' => 'TIKI Reguler', 'cost' => [['value' => 10000, 'etd' => '2-3']]],
-                ['service' => 'ONS', 'description' => 'TIKI Over Night Service', 'cost' => [['value' => 18000, 'etd' => '1']]],
+                ['service' => 'REG', 'description' => 'TIKI Reguler', 'cost' => [['value' => (int) round(10000 * $mult, -3), 'etd' => $interCity ? '2-3' : '1-2']]],
+                ['service' => 'ONS', 'description' => 'TIKI Over Night Service', 'cost' => [['value' => (int) round(18000 * $mult, -3), 'etd' => '1']]],
             ];
         } else {
             return [
-                ['service' => 'REG', 'description' => strtoupper($c) . ' Layanan Reguler', 'cost' => [['value' => 10000, 'etd' => '2-3']]],
-                ['service' => 'EXP', 'description' => strtoupper($c) . ' Layanan Ekstra Cepat', 'cost' => [['value' => 18000, 'etd' => '1-2']]],
+                ['service' => 'REG', 'description' => strtoupper($c) . ' Layanan Reguler', 'cost' => [['value' => (int) round(11000 * $mult, -3), 'etd' => $interCity ? '2-3' : '1-2']]],
+                ['service' => 'EXP', 'description' => strtoupper($c) . ' Layanan Ekstra Cepat', 'cost' => [['value' => (int) round(18000 * $mult, -3), 'etd' => '1-2']]],
             ];
         }
     }

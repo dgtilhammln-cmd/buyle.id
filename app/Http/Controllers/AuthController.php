@@ -498,7 +498,17 @@ class AuthController extends Controller
         }
         if ($request->filled('redirect')) {
             $redirect = $request->query('redirect');
-            if (Str::startsWith($redirect, [url('/'), '/'])) {
+            $isAllowedCustomDomain = false;
+            if (Str::startsWith($redirect, ['http://', 'https://'])) {
+                $parsedHost = strtolower((string) parse_url($redirect, PHP_URL_HOST));
+                $cleanHost  = preg_replace('/^www\./i', '', $parsedHost);
+                if ($cleanHost) {
+                    $isAllowedCustomDomain = \App\Models\CreatorProfile::where('custom_domain', $cleanHost)
+                        ->orWhere('custom_domain', 'www.' . $cleanHost)
+                        ->exists();
+                }
+            }
+            if (Str::startsWith($redirect, [url('/'), '/']) || $isAllowedCustomDomain) {
                 session()->put('url.intended', $redirect);
                 session()->put('auth_redirect', $redirect);
             }

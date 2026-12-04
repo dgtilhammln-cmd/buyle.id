@@ -124,6 +124,46 @@
         border-color: #1eb349;
         color: #15803d;
     }
+    .t5-btn-auth-login {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        font-weight: 600;
+    }
+    .t5-btn-auth-login:hover {
+        border-color: #1eb349;
+        color: #15803d;
+        background: #f0fdf4;
+    }
+    .t5-btn-auth-register {
+        background: linear-gradient(135deg, #1eb349 0%, #15803d 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        font-weight: 600;
+        box-shadow: 0 3px 10px rgba(30, 179, 73, 0.22);
+    }
+    .t5-btn-auth-register:hover {
+        opacity: 0.94;
+        transform: translateY(-1px);
+    }
+    .t5-btn-buyer-pill {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+        font-weight: 600;
+    }
+    .t5-btn-buyer-pill:hover {
+        background: #dcfce7;
+        border-color: #1eb349;
+    }
+    .t5-auth-desktop-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+    @media (max-width: 768px) {
+        .t5-auth-desktop-group { display: none !important; }
+    }
     .t5-btn-wa {
         background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%) !important;
         color: #ffffff !important;
@@ -587,6 +627,31 @@
                 </a>
             @endif
 
+            @php
+                $t5DaftarUrl = !empty($profile->custom_domain)
+                    ? 'https://' . rtrim($profile->custom_domain, '/') . '/daftar'
+                    : route('bio.auth.register', ['username' => $storeSlug]);
+                $t5MasukUrl = !empty($profile->custom_domain)
+                    ? 'https://' . rtrim($profile->custom_domain, '/') . '/masuk'
+                    : route('bio.auth.login', ['username' => $storeSlug]);
+                $t5PembeliUrl = !empty($profile->custom_domain)
+                    ? 'https://' . rtrim($profile->custom_domain, '/') . '/pembeli'
+                    : route('bio.buyer.portal', ['username' => $storeSlug]);
+            @endphp
+            <div class="t5-auth-desktop-group">
+                @auth
+                    <a href="{{ $t5PembeliUrl }}" class="t5-action-btn t5-btn-buyer-pill" title="Akun & Pesanan Pembeli">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span>Pembeli</span>
+                    </a>
+                @else
+                    <a href="{{ $t5MasukUrl }}" class="t5-action-btn t5-btn-auth-login">Masuk</a>
+                    <a href="{{ $t5DaftarUrl }}" class="t5-action-btn t5-btn-auth-register">Daftar</a>
+                @endauth
+            </div>
+
             <button type="button" class="t5-action-btn t5-btn-share" onclick="openShareSheet()" title="Bagikan Profil">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -653,6 +718,20 @@
             @endif
 
             <a href="{{ $contactLink }}" onclick="{{ $contactOnClick }} toggleT5Drawer();" class="t5-drawer-link">Kontak</a>
+
+            <div style="border-top:1px solid #e2e8f0; margin-top:0.5rem; padding-top:0.75rem; display:flex; flex-direction:column; gap:0.5rem;">
+                @auth
+                    <a href="{{ $t5PembeliUrl }}" onclick="toggleT5Drawer()" class="t5-drawer-link" style="background:#f0fdf4; color:#15803d; font-weight:600; display:flex; align-items:center; gap:0.45rem;">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Akun &amp; Pesanan Saya
+                    </a>
+                @else
+                    <a href="{{ $t5MasukUrl }}" onclick="toggleT5Drawer()" class="t5-drawer-link" style="border:1px solid #cbd5e1; text-align:center; font-weight:600;">Masuk</a>
+                    <a href="{{ $t5DaftarUrl }}" onclick="toggleT5Drawer()" class="t5-drawer-link" style="background:linear-gradient(135deg,#1eb349,#15803d); color:#ffffff; text-align:center; font-weight:600;">Daftar</a>
+                @endauth
+            </div>
         </nav>
     </div>
 </div>
