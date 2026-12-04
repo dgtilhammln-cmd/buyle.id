@@ -528,6 +528,9 @@ class CheckoutApiController extends Controller
             'destination' => 'required|integer',
             'weight'      => 'required|integer|min:1',
             'courier'     => 'required|string',
+            'origin'      => 'nullable|integer',
+            'seller_id'   => 'nullable|integer',
+            'creator_id'  => 'nullable|integer',
         ]);
 
         // Intercept Custom Courier (Kurir Toko)
@@ -548,13 +551,37 @@ class CheckoutApiController extends Controller
             return response()->json($this->getFallbackShippingOptions($request->courier));
         }
 
-        // Origin: admin Setting > creator's raja_city_id > hardcoded Surabaya (304)
-        $origin = (int) Setting::get('rajaongkir_origin_city', 0);
-        if (!$origin && auth()->check()) {
-            $creatorProfile = auth()->user()->creatorProfile ?? null;
-            if ($creatorProfile && !empty($creatorProfile->raja_city_id)) {
-                $origin = (int) $creatorProfile->raja_city_id;
+        // Resolve origin kota pengirim:
+        // 1) parameter origin eksplisit > 2) raja_city_id toko/seller (creator_id / seller_id / item keranjang)
+        // > 3) Admin Setting rajaongkir_origin_city > 4) Default Surabaya (304)
+        $origin = (int) $request->input('origin', 0);
+
+        if (!$origin) {
+            $sellerProfile = null;
+            if ($request->filled('creator_id')) {
+                $sellerProfile = \App\Models\CreatorProfile::find((int) $request->input('creator_id'));
+            } elseif ($request->filled('seller_id')) {
+                $sellerProfile = \App\Models\CreatorProfile::where('user_id', (int) $request->input('seller_id'))->first();
+            } else {
+                // Coba ambil seller dari item fisik di keranjang aktif
+                try {
+                    $cartItems = app(\App\Services\CartService::class)->getItems();
+                    $firstItem = $cartItems->first(fn($i) => !empty($i->product?->seller_id));
+                    if ($firstItem && $firstItem->product?->seller_id) {
+                        $sellerProfile = \App\Models\CreatorProfile::where('user_id', $firstItem->product->seller_id)->first();
+                    }
+                } catch (\Throwable $e) {}
             }
+
+            if ($sellerProfile) {
+                $origin = (int) ($isLive
+                    ? ($sellerProfile->raja_district_id ?: $sellerProfile->raja_city_id ?: 0)
+                    : ($sellerProfile->raja_city_id ?: 0));
+            }
+        }
+
+        if (!$origin) {
+            $origin = (int) Setting::get('rajaongkir_origin_city', 0);
         }
         if (!$origin) $origin = 304; // Default: Surabaya
 

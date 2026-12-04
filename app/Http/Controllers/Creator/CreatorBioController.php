@@ -208,7 +208,7 @@ class CreatorBioController extends Controller
             'countdown_cta_bg'            => 'nullable|string|max:50',
             'countdown_cta_color'         => 'nullable|string|max:50',
             // Web Type
-            'web_type'                    => 'nullable|in:company_profile,event_organizer',
+            'web_type'                    => 'nullable|in:company_profile,event_organizer,ecommerce',
         ]);
 
         $profile = $this->getProfile();

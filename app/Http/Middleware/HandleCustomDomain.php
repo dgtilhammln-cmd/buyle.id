@@ -32,11 +32,27 @@ class HandleCustomDomain
                     str_starts_with($path, 'api/') ||
                     str_starts_with($path, 'payment/') ||
                     str_starts_with($path, 'track') ||
-                    str_starts_with($path, 'qr-code') ||
-                    str_starts_with($path, 'checkout') ||
-                    str_starts_with($path, 'keranjang')
+                    str_starts_with($path, 'qr-code')
                 ) {
                     return $next($request);
+                }
+
+                // Theme 5 dedicated Cart, Checkout & Payment on Custom Domain
+                if ($path === 'keranjang') {
+                    return response(app(\App\Http\Controllers\BioCheckoutController::class)->cart($request, $profile->store_slug));
+                }
+
+                if ($path === 'checkout') {
+                    if ($request->isMethod('post')) {
+                        $checkoutReq = \App\Http\Requests\CheckoutRequest::createFrom($request);
+                        $checkoutReq->setContainer(app())->setRedirector(app('redirect'))->validateResolved();
+                        return app(\App\Http\Controllers\BioCheckoutController::class)->store($checkoutReq, $profile->store_slug);
+                    }
+                    return response(app(\App\Http\Controllers\BioCheckoutController::class)->checkout($request, $profile->store_slug));
+                }
+
+                if (preg_match('#^checkout/selesai/([a-zA-Z0-9\-]+)$#', $path, $matches)) {
+                    return response(app(\App\Http\Controllers\BioCheckoutController::class)->finish($request, $profile->store_slug, $matches[1]));
                 }
 
                 // Dynamic robots.txt khusus domain creator

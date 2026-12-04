@@ -1516,6 +1516,43 @@
                     </div>
                 @endif
 
+                @php
+                    $isPhysicalProdShow = $product && in_array(strtolower($product->product_type ?? ''), ['physical', 'barang', 'fisik', 'umkm']);
+                    $storeCityOrigin = $profile->city ?? $profile->subdistrict_name ?? 'Indonesia';
+                    $prodWeightGram = $product ? (int) ($product->effective_weight ?? 1000) : 1000;
+                @endphp
+                @if($isPhysicalProdShow)
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:0.9rem 1rem; margin-bottom:1.1rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:0.75rem;">
+                        <div style="display:flex; align-items:center; gap:0.55rem;">
+                            <div style="width:32px; height:32px; border-radius:9px; background:#ecfdf5; color:#15803d; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                            </div>
+                            <div>
+                                <div style="font-size:0.68rem; color:#64748b; font-weight:600; text-transform:uppercase;">Berat Produk</div>
+                                <div style="font-size:0.84rem; color:#0f172a; font-weight:700;">{{ $prodWeightGram >= 1000 ? number_format($prodWeightGram / 1000, 1) . ' kg' : $prodWeightGram . ' gr' }}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.55rem;">
+                            <div style="width:32px; height:32px; border-radius:9px; background:#ecfdf5; color:#15803d; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <div>
+                                <div style="font-size:0.68rem; color:#64748b; font-weight:600; text-transform:uppercase;">Dikirim Dari</div>
+                                <div style="font-size:0.84rem; color:#0f172a; font-weight:700;">{{ $storeCityOrigin ?: 'Kota Toko' }}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.55rem;">
+                            <div style="width:32px; height:32px; border-radius:9px; background:#ecfdf5; color:#15803d; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                            </div>
+                            <div>
+                                <div style="font-size:0.68rem; color:#64748b; font-weight:600; text-transform:uppercase;">Pengiriman</div>
+                                <div style="font-size:0.84rem; color:#0f172a; font-weight:700;">Ekspedisi / Kurir</div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 {{-- Seller mini card --}}
                 <div class="ps-seller">
                     <div class="ps-seller-l">
@@ -2275,6 +2312,7 @@
                         <form action="{{ route('cart.add') }}" method="POST" style="display:contents;"
                             class="t5-add-cart-form">
                             @csrf
+                            <input type="hidden" name="bio_store" value="{{ $username }}">
                             <input type="hidden" name="action" id="t5_action_input" value="cart">
                             <input type="hidden" name="product_id" value="{{ $prodId }}">
                             <input type="hidden" name="qty" id="t5_form_qty" value="1">
@@ -2912,7 +2950,7 @@
         });
 
         // ── THEME 5 VARIANT MODAL & CONTROLS ──
-        var t5HasVariants = document.getElementById('t5-variant-section') !== null;
+        var t5HasVariants = document.getElementById('t5-variant-modal') !== null;
         window._t5CurrentAction = 'buy';
 
         window.openT5VariantModal = function(action) {
@@ -3130,7 +3168,7 @@
         window.doT5DirectCheckout = function () {
             var form = document.querySelector('.t5-add-cart-form');
             if (!form) {
-                window.location.href = "{{ route('cart.index') }}";
+                window.location.href = "{{ !empty($profile->custom_domain) ? 'https://' . rtrim($profile->custom_domain, '/') . '/keranjang' : route('bio.cart.index', ['username' => $username]) }}";
                 return;
             }
             var act = document.getElementById('t5_action_input') || form.querySelector('input[name="action"]');

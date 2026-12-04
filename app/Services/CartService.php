@@ -14,9 +14,9 @@ class CartService
      * Dapatkan semua item cart milik user (atau session jika guest).
      * Jika ada buy_now_cart_id di session, hanya kembalikan item tersebut.
      */
-    public function getItems(): Collection
+    public function getItems(?int $sellerId = null): Collection
     {
-        $query = Cart::with(['product.category', 'variantValue.variantOption.product']);
+        $query = Cart::with(['product.category', 'product.seller.creatorProfile', 'variantValue.variantOption.product']);
 
         // Buy Now mode: hanya tampilkan 1 item spesifik yang diklik "Beli Sekarang"
         // Mendukung parameter URL ?buy_now={cart_id} dan session('buy_now_cart_id')
@@ -33,6 +33,9 @@ class CartService
                 });
             }
             $buyItems = $buyQuery->get();
+            if ($sellerId !== null) {
+                $buyItems = $buyItems->filter(fn($i) => (int)($i->product?->seller_id ?? 0) === $sellerId)->values();
+            }
             if ($buyItems->isNotEmpty()) {
                 if (!session('buy_now_cart_id')) {
                     session(['buy_now_cart_id' => $buyNowCartId]);
@@ -47,7 +50,11 @@ class CartService
             $query->forSession(Session::getId());
         }
 
-        return $query->get();
+        $items = $query->get();
+        if ($sellerId !== null) {
+            $items = $items->filter(fn($i) => (int)($i->product?->seller_id ?? 0) === $sellerId)->values();
+        }
+        return $items;
     }
 
     /**
@@ -271,9 +278,9 @@ class CartService
     /**
      * Dapatkan ringkasan cart.
      */
-    public function getSummary(): array
+    public function getSummary(?int $sellerId = null): array
     {
-        $items = $this->getItems();
+        $items = $this->getItems($sellerId);
         $subtotal = 0;
         $totalWeight = 0;
         
@@ -315,8 +322,11 @@ class CartService
                                        || in_array($blockCat, ['jasa', 'digital', 'whitelabel'])
                                        || in_array($catName, ['jasa', 'service', 'layanan', 'booking & jasa layanan online', 'booking', 'tiket & event', 'ticket']);
 
-                // 2. Food / FnB classification (HANYA jika bukan digital/service/traktir)
-                $isFood = !$isDigitalOrService && (
+                // Jika product_type eksplisit barang/fisik, jangan ketimpa heuristic nama makanan
+                $isExplicitPhysical = in_array($pType, ['physical', 'barang', 'fisik', 'umkm']) || $blockCat === 'barang';
+
+                // 2. Food / FnB classification (HANYA jika bukan digital/service/traktir dan bukan produk fisik eksplisit)
+                $isFood = !$isDigitalOrService && !$isExplicitPhysical && (
                     $pType === 'makanan' 
                     || $pType === 'fnb'
                     || $pType === 'food'
@@ -329,9 +339,7 @@ class CartService
 
                 // 3. Goods / Barang Physical classification (HANYA jika BUKAN digital/service DAN BUKAN makanan)
                 $isGoods = !$isDigitalOrService && !$isFood && (
-                    $blockCat === 'barang' 
-                    || $pType === 'physical' 
-                    || $pType === 'barang' 
+                    $isExplicitPhysical
                     || in_array($catName, ['barang', 'produk fisik', 'umkm', 'peralatan dapur', 'kebersihan', 'kamar tidur', 'kamar mandi', 'elektronik', 'taman & outdoor', 'perkakas', 'laundry', 'penyimpanan', 'pengiriman kilat'])
                 );
 

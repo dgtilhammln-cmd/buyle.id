@@ -1,10 +1,11 @@
 @php
     $webType = $config['web_type'] ?? 'company_profile';
     $isEO = ($webType === 'event_organizer');
+    $isEcommerce = ($webType === 'ecommerce');
 
     $cdActive = !empty($config['countdown_enabled'] ?? 0);
 
-    $catalogProducts = $products->reject(function ($p) use ($isEO, $cdActive) {
+    $catalogProducts = $products->reject(function ($p) use ($isEO, $isEcommerce, $cdActive) {
         // Sembunyikan produk yang tidak aktif / diarsipkan
         if (isset($p->is_active) && !$p->is_active) return true;
 
@@ -29,7 +30,13 @@
             return !$isTicket;
         }
 
-        // Mode Company Profile: Sembunyikan Jasa, Makanan, Barang Fisik jika ada section terpisah
+        // Mode E-Commerce: tampilkan produk fisik, digital, makanan (hanya sembunyikan jasa murni jika section jasa aktif)
+        if ($isEcommerce) {
+            if (in_array($pType, ['service', 'jasa', 'layanan', 'jasa / layanan / service', 'services'])) return true;
+            return false;
+        }
+
+        // Mode Company Profile: Sembunyikan Jasa & Makanan (produk fisik tetap tampil karena tidak ada section fisik terpisah)
         if (in_array($pType, ['service', 'jasa', 'layanan', 'jasa / layanan / service', 'services'])
             || in_array($catName, ['service', 'jasa', 'layanan', 'services'])
             || str_contains($pName, 'jasa')
@@ -39,9 +46,6 @@
         if (in_array($pType, ['makanan', 'fnb', 'kuliner', 'food', 'dapur', 'resto'])
             || in_array($catName, ['makanan', 'fnb', 'kuliner', 'food'])) return true;
 
-        if (in_array($pType, ['physical', 'barang', 'fisik', 'umkm'])
-            || in_array($catName, ['physical', 'barang', 'fisik', 'umkm'])) return true;
-
         return false;
     });
 
@@ -49,10 +53,10 @@
     $productsEnabled = !empty($config['products_section_enabled'] ?? 1);
 
     $hasHeadlineKey = array_key_exists('products_headline', $config);
-    $headline = $hasHeadlineKey ? ($config['products_headline'] ?? '') : ($isEO ? 'Tiket Event' : 'Produk Unggulan');
+    $headline = $hasHeadlineKey ? ($config['products_headline'] ?? '') : ($isEO ? 'Tiket Event' : ($isEcommerce ? 'Produk Pilihan' : 'Produk Unggulan'));
 
     $hasSubKey = array_key_exists('products_subheadline', $config);
-    $subheadline = $hasSubKey ? ($config['products_subheadline'] ?? '') : ($isEO ? 'Daftar tiket event resmi dan terpercaya.' : 'Katalog produk pilihan terbaik.');
+    $subheadline = $hasSubKey ? ($config['products_subheadline'] ?? '') : ($isEO ? 'Daftar tiket event resmi dan terpercaya.' : ($isEcommerce ? 'Belanja produk pilihan langsung dari toko resmi kami.' : 'Katalog produk pilihan terbaik.'));
 
     $seeAllEnabled = !empty($config['products_see_all_enabled'] ?? 1);
     $seeAllText = !empty($config['products_see_all_text']) ? $config['products_see_all_text'] : ($isEO ? 'Lihat Semua Tiket' : 'Lihat Semua');
@@ -211,8 +215,16 @@
                         || ($product && method_exists($product, 'isTicketProduct') && $product->isTicketProduct())
                         || (($linkedProd->product_type ?? ($product->product_type ?? '')) === 'ticket');
 
+                    $resolvedType = strtolower($linkedProd->product_type ?? ($product->product_type ?? ($bData['category'] ?? '')));
+                    $isPhysicalCard = in_array($resolvedType, ['physical', 'barang', 'fisik', 'umkm']);
+                    $storeUsernameCard = $profile->store_slug ?? ($username ?? 'creator');
+
                     $targetSlug = !empty($linkedProd->slug) ? $linkedProd->slug : (!empty($product->slug) ? $product->slug : $prodIdentifier);
-                    if ($isTix) {
+                    if ($isEcommerce || $isPhysicalCard) {
+                        $productUrl = !empty($profile->custom_domain)
+                            ? 'https://' . rtrim($profile->custom_domain, '/') . '/produk/' . $targetSlug
+                            : route('bio.product.show', ['username' => $storeUsernameCard, 'identifier' => $targetSlug]);
+                    } elseif ($isTix) {
                         $productUrl = route('tix.show', ['slug' => $targetSlug]);
                     } else {
                         $productUrl = route('products.show', ['slug' => $targetSlug]);

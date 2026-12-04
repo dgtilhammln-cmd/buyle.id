@@ -87,16 +87,24 @@ class BioProductsPageController extends Controller
             $isTix = ($product && method_exists($product, 'isTicketProduct') && $product->isTicketProduct())
                 || (($product->product_type ?? ($data['category'] ?? '')) === 'ticket');
 
-            if ($product && !empty($product->slug)) {
-                $targetSlug = $product->slug;
-                $productUrl = $isTix ? route('tix.show', ['slug' => $targetSlug]) : route('products.show', ['slug' => $targetSlug]);
+            $targetSlug = ($product && !empty($product->slug)) ? $product->slug : $slug;
+            $productType = $data['category'] ?? ($product->product_type ?? '');
+            $tLower = strtolower($productType);
+            $isPhysicalProd = in_array($tLower, ['physical', 'barang', 'fisik', 'umkm']);
+            $webType = $config['web_type'] ?? 'company_profile';
+            $isEcommerceMode = ($webType === 'ecommerce');
+
+            if ($isEcommerceMode || $isPhysicalProd) {
+                $productUrl = !empty($profile->custom_domain)
+                    ? 'https://' . rtrim($profile->custom_domain, '/') . '/produk/' . $targetSlug
+                    : route('bio.product.show', ['username' => $username, 'identifier' => $targetSlug]);
+            } elseif ($isTix) {
+                $productUrl = route('tix.show', ['slug' => $targetSlug]);
             } else {
-                $productUrl = $isTix ? route('tix.show', ['slug' => $slug]) : route('products.show', ['slug' => $slug]);
+                $productUrl = route('products.show', ['slug' => $targetSlug]);
             }
 
             $ratingVal = $product ? $product->getEffectiveRating() : null;
-
-            $productType = $data['category'] ?? ($product->product_type ?? '');
 
             $salePrice = $data['sale_price'] ?? null;
             if (!$salePrice && $product && !empty($product->sale_price))
@@ -109,7 +117,7 @@ class BioProductsPageController extends Controller
             $allProducts->push([
                 'block_id'         => $block->id,
                 'product_id'       => $product->id ?? null,
-                'creator_group_id' => $data['creator_group_id'] ?? ($product ? $product->creator_group_id : null),
+                'creator_group_id' => $product->creator_group_id ?? ($data['creator_group_id'] ?? null),
                 'name'             => $name,
                 'slug'             => $slug,
                 'image_url'        => $imageUrl,
@@ -125,19 +133,69 @@ class BioProductsPageController extends Controller
             ]);
         }
 
+        // Sertakan produk aktif milik creator yang belum tertaut ke bio block (terutama produk fisik / POS / e-commerce)
+        $webType = $config['web_type'] ?? 'company_profile';
+        $isEcommerceMode = ($webType === 'ecommerce');
+        $includedProductIds = $allProducts->pluck('product_id')->filter()->unique()->all();
+        $directProducts = Product::where('seller_id', $profile->user_id)
+            ->where('is_active', true)
+            ->when(!empty($includedProductIds), fn($q) => $q->whereNotIn('id', $includedProductIds))
+            ->latest()
+            ->get();
+
+        foreach ($directProducts as $dp) {
+            $dpSlug = $dp->slug ?: (Str::slug($dp->name) ?: (string)$dp->id);
+            $dpImg = !empty($dp->image)
+                ? (Str::startsWith($dp->image, ['http://', 'https://']) ? $dp->image : asset('storage/' . ltrim($dp->image, '/')))
+                : asset('images/buyle-placeholder.svg');
+            $dpPrice = (float) ($dp->price ?? 0);
+            $dpSale  = !empty($dp->sale_price) ? (float) $dp->sale_price : null;
+            $dpHasDisc = $dpSale && $dpSale < $dpPrice;
+            $dpType = strtolower($dp->product_type ?? 'digital');
+            $dpIsPhysical = in_array($dpType, ['physical', 'barang', 'fisik', 'umkm']);
+            $dpIsTix = (method_exists($dp, 'isTicketProduct') && $dp->isTicketProduct()) || $dpType === 'ticket';
+
+            if ($isEcommerceMode || $dpIsPhysical) {
+                $dpUrl = !empty($profile->custom_domain)
+                    ? 'https://' . rtrim($profile->custom_domain, '/') . '/produk/' . $dpSlug
+                    : route('bio.product.show', ['username' => $username, 'identifier' => $dpSlug]);
+            } elseif ($dpIsTix) {
+                $dpUrl = route('tix.show', ['slug' => $dpSlug]);
+            } else {
+                $dpUrl = route('products.show', ['slug' => $dpSlug]);
+            }
+
+            $allProducts->push([
+                'block_id'         => 0,
+                'product_id'       => $dp->id,
+                'creator_group_id' => $dp->creator_group_id,
+                'name'             => $dp->name,
+                'slug'             => $dpSlug,
+                'image_url'        => $dpImg,
+                'price'            => $dpPrice,
+                'sale_price'       => $dpSale,
+                'effective_price'  => $dpHasDisc ? $dpSale : $dpPrice,
+                'has_discount'     => $dpHasDisc,
+                'discount_pct'     => $dpHasDisc ? round((($dpPrice - $dpSale) / $dpPrice) * 100) : 0,
+                'product_url'      => $dpUrl,
+                'rating'           => $dp->getEffectiveRating(),
+                'product_type'     => $dp->product_type ?? 'digital',
+                'created_at'       => $dp->created_at,
+            ]);
+        }
+
         // =========================================================================
-        // Filter: HANYA tampilkan Produk Digital/Link dan Tiket di Digital Store.
-        // Semua tipe makanan, barang/fisik, dan jasa/layanan disembunyikan.
+        // Filter tipe produk berdasarkan Web Type Tema 5:
+        // - Mode E-Commerce: tampilkan produk fisik, digital, makanan, dll (sembunyikan jasa murni jika bukan fisik)
+        // - Mode Lainnya: produk fisik tetap tampil (tidak dibuang lagi), hanya sembunyikan makanan/jasa
         // =========================================================================
-        $hiddenTypes = ['makanan', 'fnb', 'kuliner', 'food', 'dapur', 'resto',
-                        'physical', 'barang', 'fisik', 'umkm',
-                        'service', 'jasa', 'layanan'];
+        $hiddenTypes = $isEcommerceMode
+            ? ['service', 'jasa', 'layanan']
+            : ['makanan', 'fnb', 'kuliner', 'food', 'dapur', 'resto', 'service', 'jasa', 'layanan'];
 
         $allProducts = $allProducts->filter(function ($p) use ($hiddenTypes) {
             $t = strtolower($p['product_type'] ?? '');
-            // Jika tipe ada dalam daftar yang disembunyikan, reject
             if (in_array($t, $hiddenTypes)) return false;
-            // Periksa nama produk untuk menghindari lolos filter berdasarkan nama
             return true;
         })->values();
 

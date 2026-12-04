@@ -560,11 +560,14 @@
                     $cartBadgeVal = 0;
                     try {
                         if (class_exists(\App\Services\CartService::class)) {
-                            $cartBadgeVal = (int) app(\App\Services\CartService::class)->getItems()->sum('qty');
+                            $cartBadgeVal = (int) app(\App\Services\CartService::class)->getItems($profile->user_id ?? null)->sum('qty');
                         }
                     } catch (\Throwable $e) {}
+                    $t5CartUrl = !empty($profile->custom_domain)
+                        ? 'https://' . rtrim($profile->custom_domain, '/') . '/keranjang'
+                        : route('bio.cart.index', ['username' => $storeSlug]);
                 @endphp
-                <a href="https://buyle.id/keranjang" class="t5-action-btn t5-btn-cart" title="Keranjang Belanja">
+                <a href="{{ $t5CartUrl }}" class="t5-action-btn t5-btn-cart" title="Keranjang Belanja">
                     <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="9" cy="21" r="1"></circle>
                         <circle cx="20" cy="21" r="1"></circle>
@@ -618,7 +621,7 @@
             
             @if($hasProductsOrServices)
                 <a href="{{ $productsUrl }}" onclick="toggleT5Drawer()" class="t5-drawer-link">{{ $isEO ? 'Tiket Event' : 'Produk / Layanan' }}</a>
-                <a href="https://buyle.id/keranjang" class="t5-drawer-link t5-drawer-cart-link">
+                <a href="{{ $t5CartUrl ?? route('bio.cart.index', ['username' => $storeSlug]) }}" class="t5-drawer-link t5-drawer-cart-link">
                     <span style="display:inline-flex; align-items:center; gap:0.45rem;">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:#1eb349;">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>

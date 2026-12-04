@@ -77,8 +77,11 @@ class CartController extends Controller
 
             if ($request->input('action') === 'cart') {
                 session()->forget('buy_now_cart_id');
-                $summary = $this->cartService->getSummary();
-                $totalItems = (int)($summary['total_items'] ?? 1);
+                $bioStoreProfile = $request->filled('bio_store')
+                    ? \App\Models\CreatorProfile::where('store_slug', $request->input('bio_store'))->first()
+                    : null;
+                $summary = $this->cartService->getSummary($bioStoreProfile?->user_id);
+                $totalItems = (int)($summary['count'] ?? 1);
 
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json([
@@ -124,6 +127,23 @@ class CartController extends Controller
             if ($mejaVal && $isFoodProduct) {
                 $checkoutParams['meja'] = $mejaVal;
             }
+
+            if ($request->filled('bio_store')) {
+                $storeSlug = trim((string) $request->input('bio_store'));
+                $storeProfile = \App\Models\CreatorProfile::where('store_slug', $storeSlug)->first();
+                if ($storeProfile && ($storeProfile->bio_theme ?? 'theme5') === 'theme5') {
+                    if (!empty($storeProfile->custom_domain)) {
+                        $cdUrl = 'https://' . rtrim($storeProfile->custom_domain, '/') . '/checkout';
+                        if (!empty($checkoutParams)) {
+                            $cdUrl .= '?' . http_build_query($checkoutParams);
+                        }
+                        return redirect($cdUrl)->with('success', 'Produk siap untuk checkout.');
+                    }
+                    return redirect()->route('bio.checkout.index', array_merge(['username' => $storeSlug], $checkoutParams))
+                        ->with('success', 'Produk siap untuk checkout.');
+                }
+            }
+
             return redirect()->route('checkout.index', $checkoutParams)->with('success', 'Produk siap untuk checkout.');
         } catch (\Exception $e) {
             if ($request->wantsJson() || $request->ajax()) {
@@ -145,6 +165,10 @@ class CartController extends Controller
 
         try {
             $this->cartService->update($request->cart_id, $request->qty);
+            if ($request->filled('bio_store')) {
+                $storeSlug = trim((string) $request->input('bio_store'));
+                return redirect()->route('bio.cart.index', ['username' => $storeSlug])->with('success', 'Keranjang berhasil diperbarui.');
+            }
             return redirect()->route('cart.index')->with('success', 'Keranjang berhasil diperbarui.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
@@ -158,6 +182,10 @@ class CartController extends Controller
         ]);
 
         $this->cartService->remove($request->cart_id);
+        if ($request->filled('bio_store')) {
+            $storeSlug = trim((string) $request->input('bio_store'));
+            return redirect()->route('bio.cart.index', ['username' => $storeSlug])->with('success', 'Produk dihapus dari keranjang.');
+        }
         return redirect()->route('cart.index')->with('success', 'Produk dihapus dari keranjang.');
     }
 }

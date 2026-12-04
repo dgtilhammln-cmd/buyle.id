@@ -33,9 +33,9 @@ class CheckoutService
     /**
      * Memproses checkout: validasi, buat order, item, payment, kurangi stok, kosongkan cart.
      */
-    public function processCheckout(array $data, ?User $user): Order
+    public function processCheckout(array $data, ?User $user, ?int $sellerId = null): Order
     {
-        $summary = $this->cartService->getSummary();
+        $summary = $this->cartService->getSummary($sellerId);
         $items = $summary['items'];
 
         if ($items->isEmpty()) {
@@ -87,10 +87,10 @@ class CheckoutService
             if ($coupon) {
                 $coupon->validate($subtotal);
                 
-                // Cek pemakaian oleh user
-                $used = CouponUsage::where('coupon_id', $coupon->id)
-                                   ->where('user_id', $user->id)
-                                   ->exists();
+                // Cek pemakaian oleh user (jika login)
+                $used = ($user && $user->id)
+                    ? CouponUsage::where('coupon_id', $coupon->id)->where('user_id', $user->id)->exists()
+                    : false;
                 if ($used) {
                     throw new Exception('Anda sudah pernah menggunakan kupon ini.');
                 }
@@ -231,9 +231,12 @@ class CheckoutService
                         'province'      => $addrObj->province,
                         'city'          => $addrObj->city,
                         'district'      => $addrObj->district,
+                        'village'       => $addrObj->village ?? '',
                         'postal_code'   => $addrObj->postal_code,
-                        'address'       => $addrObj->address,
+                        'address'       => $addrObj->full_address ?? $addrObj->address ?? '',
                         'label'         => $addrObj->label,
+                        'latitude'      => $addrObj->latitude ?? null,
+                        'longitude'     => $addrObj->longitude ?? null,
                     ];
                 }
             }
@@ -245,9 +248,12 @@ class CheckoutService
                     'province'      => $data['new_address_province'] ?? '',
                     'city'          => $data['new_address_city'] ?? '',
                     'district'      => $data['new_address_district'] ?? '',
+                    'village'       => $data['new_address_village'] ?? '',
                     'postal_code'   => $data['new_address_postal'] ?? '',
                     'address'       => $data['new_address_full'] ?? '',
                     'label'         => $data['new_address_label'] ?? 'Rumah',
+                    'latitude'      => $data['new_address_lat'] ?? null,
+                    'longitude'     => $data['new_address_lng'] ?? null,
                 ];
 
                 if ($user && $user->id) {
@@ -260,8 +266,11 @@ class CheckoutService
                             'province'      => $shippingAddressArray['province'],
                             'city'          => $shippingAddressArray['city'],
                             'district'      => $shippingAddressArray['district'],
+                            'village'       => $shippingAddressArray['village'] ?? '',
                             'postal_code'   => $shippingAddressArray['postal_code'],
-                            'address'       => $shippingAddressArray['address'],
+                            'full_address'  => $shippingAddressArray['address'],
+                            'latitude'      => $shippingAddressArray['latitude'] ?: null,
+                            'longitude'     => $shippingAddressArray['longitude'] ?: null,
                             'is_default'    => ($user->addresses()->count() === 0),
                         ]);
                     } catch (\Exception $ex) {

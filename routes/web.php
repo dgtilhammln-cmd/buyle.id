@@ -1282,6 +1282,24 @@ Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->grou
 // ── Public Bio Link Page - MUST be last route (/username)
 // Reserved slugs are blocked in BioPageController
 
+// Theme 5 dedicated Cart, Checkout & Payment pages: /{username}/keranjang, /{username}/checkout
+Route::get('/{username}/keranjang', [\App\Http\Controllers\BioCheckoutController::class, 'cart'])
+    ->name('bio.cart.index')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::get('/{username}/checkout', [\App\Http\Controllers\BioCheckoutController::class, 'checkout'])
+    ->name('bio.checkout.index')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::post('/{username}/checkout', [\App\Http\Controllers\BioCheckoutController::class, 'store'])
+    ->name('bio.checkout.store')
+    ->middleware('throttle:checkout-limit')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
+Route::get('/{username}/checkout/selesai/{order}', [\App\Http\Controllers\BioCheckoutController::class, 'finish'])
+    ->name('bio.checkout.finish')
+    ->where('username', '[a-zA-Z0-9_\-]+');
+
 // Products listing page: /{username}/produk
 Route::get('/{username}/produk', [\App\Http\Controllers\BioProductsPageController::class, 'index'])
     ->name('bio.products.page')

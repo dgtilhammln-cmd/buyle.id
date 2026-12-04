@@ -173,12 +173,22 @@ class BioProductController extends Controller
             cookie()->queue('buyle_aff_' . $product->id, $affiliateUserId, 60 * 24 * 30);
         }
 
+        $config = $profile->bio_config ?? [];
+        $theme  = $profile->bio_theme ?? 'theme5';
+        $webType = $config['web_type'] ?? 'company_profile';
+        $isEcommerce = ($webType === 'ecommerce');
+        $pTypeLower = strtolower($product->product_type ?? '');
+        $isPhysical = in_array($pTypeLower, ['physical', 'barang', 'fisik', 'umkm']);
+
         // ── REDIRECT KE SLUG ASLI BUYLE (/tix/{slug} atau /produk/{slug}) ──
-        // Mengarahkan ke core marketplace Buyle yang paling up-to-date
-        if ($product && !empty($product->slug)) {
+        // Khusus Tema 5 untuk produk fisik atau mode Web E-Commerce:
+        // render product_show dedicated di dalam Tema 5 (header & footer Tema 5 tetap dipakai).
+        $renderInsideTheme5 = ($theme === 'theme5') && ($isEcommerce || $isPhysical);
+
+        if ($product && !empty($product->slug) && !$renderInsideTheme5) {
             $isTicket = method_exists($product, 'isTicketProduct')
                 ? $product->isTicketProduct()
-                : (($product->product_type ?? '') === 'ticket');
+                : ($pTypeLower === 'ticket');
 
             $targetRoute = $isTicket ? 'tix.show' : 'products.show';
             $queryParams = request()->query();
@@ -186,8 +196,10 @@ class BioProductController extends Controller
             return redirect()->route($targetRoute, array_merge(['slug' => $product->slug], $queryParams));
         }
 
-        $config = $profile->bio_config ?? [];
-        $theme  = $profile->bio_theme ?? 'theme5';
+        if ($product) {
+            $product->loadMissing(['variantOptions.values', 'category', 'seller.creatorProfile']);
+        }
+
         $blocks = $profile->bioBlocks;
         $products = CreatorBioBlock::where('creator_id', $profile->id)
             ->where('is_active', true)

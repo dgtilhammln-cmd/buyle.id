@@ -1214,7 +1214,7 @@
             {{-- LEFT SIDEBAR: KATEGORI PRODUK CARD (MATCHES /c/hvmdigital/) --}}
             <aside class="pp-sidebar">
                 <div class="pp-sidebar-card">
-                    <div class="pp-sidebar-heading">Kategori Produk</div>
+                    <div class="pp-sidebar-heading">Kelompok Produk / Layanan</div>
                     <div class="pp-sidebar-menu">
                         <button type="button" class="pp-sidebar-item active" onclick="filterGroup('all', this)"
                             title="Tampilkan Semua Produk">
