@@ -40,12 +40,7 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
             : $shortDesc);
 
     $rawKeywords = !empty($seoData['keywords']) ? $seoData['keywords'] : (!empty($settings['meta_keywords_home']) ? $settings['meta_keywords_home'] : 'buyle.id, digital marketplace, produk digital, creator, jual beli digital');
-    $competitorTerms = 'lynk.id, lynk id, agus leo halim, lynk.id indonesia, lynk';
-    if (stripos($rawKeywords, 'lynk.id') === false) {
-        $autoKeywords = $rawKeywords . ', ' . $competitorTerms;
-    } else {
-        $autoKeywords = $rawKeywords;
-    }
+    $autoKeywords = trim($rawKeywords);
 
     // Canonical — always use app.url, never localhost
     $rawCanonical = $seoData['canonical'] ?? url()->current();
@@ -97,11 +92,11 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
 <meta property="og:image" content="{{ $ogImage }}">
 <meta property="og:image:secure_url" content="{{ $ogImage }}">
 @if(\Illuminate\Support\Str::endsWith($ogImage, ['.webp', '.WEBP']))
-<meta property="og:image:type" content="image/webp">
+    <meta property="og:image:type" content="image/webp">
 @elseif(\Illuminate\Support\Str::endsWith($ogImage, ['.png', '.PNG']))
-<meta property="og:image:type" content="image/png">
+    <meta property="og:image:type" content="image/png">
 @elseif(\Illuminate\Support\Str::endsWith($ogImage, ['.jpg', '.jpeg', '.JPG', '.JPEG']))
-<meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:type" content="image/jpeg">
 @endif
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -147,16 +142,16 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
 {{-- og:locale explicit --}}
 <meta property="og:locale" content="id_ID">
 
-{{-- JSON-LD LocalBusiness (AEO) --}}
+{{-- JSON-LD Organization (Digital Platform, bukan LocalBusiness fisik) --}}
 @php
     $formattedWa = $waNumber ? '+62' . ltrim(preg_replace('/[^0-9]/', '', $waNumber), '062') : '';
 
     $lbSchema = [
         '@@context' => 'https://schema.org',
-        '@@type' => ['LocalBusiness', 'Organization'],
+        '@@type' => 'Organization',
         '@@id' => $appUrl . '/#organization',
         'name' => $siteName,
-        'alternateName' => [$domain],
+        'alternateName' => [$domain, 'BuyleTIX', 'Buyle TIX'],
         'description' => $shortDesc,
         'url' => $appUrl,
         'image' => $ogImage,
@@ -167,8 +162,8 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
         'sameAs' => [
             $appUrl,
             $appUrl . '/tix',
+            $appUrl . '/tix/info',
         ],
-        'priceRange' => '$$',
         'address' => [
             '@@type' => 'PostalAddress',
             'streetAddress' => $streetAddress,
@@ -176,15 +171,6 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
             'addressRegion' => $province,
             'postalCode' => $postal,
             'addressCountry' => 'ID',
-        ],
-        'hasMap' => 'https://www.google.com/maps?q=' . urlencode($city . ', ' . $province),
-        'openingHoursSpecification' => [
-            [
-                '@@type' => 'OpeningHoursSpecification',
-                'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-                'opens' => '08:00',
-                'closes' => '17:00',
-            ],
         ],
         'contactPoint' => [
             '@@type' => 'ContactPoint',
@@ -201,23 +187,17 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
     if ($email) {
         $lbSchema['email'] = $email;
     }
-    if (!empty($settings['contact.lat']) && !empty($settings['contact.lng'])) {
-        $lbSchema['geo'] = [
-            '@@type' => 'GeoCoordinates',
-            'latitude' => $settings['contact.lat'],
-            'longitude' => $settings['contact.lng']
-        ];
-    }
 
     $lbSchemaJson = str_replace('"@@', '"@', json_encode($lbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
-    // WebSite Schema with SearchAction (dual target: produk & tix)
+    // Single Canonical WebSite Schema with SearchAction (dual target: produk & tix)
     $websiteSchema = [
         '@@context' => 'https://schema.org',
         '@@type' => 'WebSite',
         '@@id' => $appUrl . '/#website',
         'url' => $appUrl,
         'name' => $siteName,
+        'alternateName' => ['Buyle.id', 'BuyleTIX', 'Buyle TIX'],
         'description' => $shortDesc,
         'inLanguage' => 'id-ID',
         'potentialAction' => [

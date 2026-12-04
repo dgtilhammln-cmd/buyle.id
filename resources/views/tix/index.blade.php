@@ -1552,8 +1552,8 @@
 
     <div class="buyle-tix-page">
 
-        {{-- ══ SKELETON SHIMMER — struktur 1:1 sama layout asli ══ --}}
-        <div id="tixInitialSkeleton">
+        {{-- ══ SKELETON SHIMMER (tersembunyi pada SSR agar H1, listing, paginasi & FAQ langsung terlihat crawler) ══ --}}
+        <div id="tixInitialSkeleton" style="display: none;">
 
             {{-- 1. Banner Carousel Skeleton —— full-width shimmer box, rasio 1920/600 --}}
             <div class="tix-orbit-skel-wrap">
@@ -1644,7 +1644,7 @@
         </div>
 
         {{-- ══ REAL CONTENT CONTAINER ══ --}}
-        <div id="tixRealContent" style="display: none; opacity: 0; transition: opacity 0.3s ease;">
+        <div id="tixRealContent" style="display: block; opacity: 1; transition: opacity 0.3s ease;">
 
             {{-- ══ 1. 3D ORBIT / STACKED BANNER SECTION (ARTATIX DECK STYLE) ══ --}}
             @php
@@ -1849,6 +1849,47 @@
                     </button>
                 </div>
 
+                {{-- ══ 3B. HERO HEADING H1 & CATEGORY HUB LINKS (SEO & CRAWLABILITY) ══ --}}
+                <section style="margin-bottom: 1.5rem;">
+                    @if(!empty($activeCategory))
+                        <nav aria-label="Breadcrumb" style="font-size: 0.78rem; font-weight: 600; color: #64748B; margin-bottom: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;">
+                            <a href="{{ route('home') }}" style="color:#64748B; text-decoration:none;">Beranda</a>
+                            <span>/</span>
+                            <a href="{{ route('tix.index') }}" style="color:#64748B; text-decoration:none;">BuyleTIX</a>
+                            <span>/</span>
+                            <span style="color:#15803d;">{{ $activeCategory['label'] }}</span>
+                        </nav>
+                    @endif
+
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.85rem 1.25rem; margin-bottom: 1rem;">
+                        <div style="max-width: 780px;">
+                            <h1 style="font-size: clamp(1.25rem, 2.3vw, 1.65rem); font-weight: 700; color: #0F172A; margin: 0 0 0.4rem; line-height: 1.28; letter-spacing: -0.02em;">
+                                {{ $pageH1 ?? 'BuyleTIX - Platform Ticketing & Tiket Event Konser, Pameran, Seminar' }}
+                            </h1>
+                            <p style="font-size: 0.86rem; color: #475569; margin: 0; line-height: 1.55;">
+                                {{ $pageSub ?? 'Temukan dan beli tiket event konser musik, pameran, workshop, maupun seminar gratis dengan E-Tiket QR instan. Punya acara sendiri? Kelola penjualan tiket EO 0% potongan di BuyleTIX.' }}
+                            </p>
+                        </div>
+                        <a href="{{ route('tix.info') }}" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 0.95rem; border-radius:999px; background:#F0FDF4; border:1px solid #BBF7D0; color:#15803D; font-size:0.78rem; font-weight:700; text-decoration:none; white-space:nowrap;">
+                            Untuk EO: Buat Event &amp; Simulasi Biaya &rarr;
+                        </a>
+                    </div>
+
+                    <nav aria-label="Kategori Event BuyleTIX" style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">
+                        <a href="{{ route('tix.index') }}"
+                           style="display:inline-flex; align-items:center; padding:0.42rem 0.85rem; border-radius:999px; font-size:0.78rem; font-weight:600; text-decoration:none; transition:all 0.2s; {{ empty($activeCategory) ? 'background:#1eb349; color:#ffffff; border:1px solid #1eb349;' : 'background:#ffffff; color:#334155; border:1px solid #E2E8F0;' }}">
+                            Semua Event
+                        </a>
+                        @foreach(($categories ?? []) as $catSlug => $catMeta)
+                            @php $isActiveCat = !empty($activeCategory) && $activeCategory['slug'] === $catSlug; @endphp
+                            <a href="{{ route('tix.category', ['category' => $catSlug]) }}"
+                               style="display:inline-flex; align-items:center; padding:0.42rem 0.85rem; border-radius:999px; font-size:0.78rem; font-weight:600; text-decoration:none; transition:all 0.2s; {{ $isActiveCat ? 'background:#1eb349; color:#ffffff; border:1px solid #1eb349;' : 'background:#ffffff; color:#334155; border:1px solid #E2E8F0;' }}">
+                                {{ $catMeta['label'] }}
+                            </a>
+                        @endforeach
+                    </nav>
+                </section>
+
                 {{-- ══ 4. SECTION: TIKET EVENT & KONSER (DYNAMIC REALTIME RESULTS) ══ --}}
                 <section style="margin-bottom: 2.75rem;" id="event-terdekat">
                     <div class="tix-section-header">
@@ -1916,6 +1957,31 @@
                         @endfor
                     </div>
 
+                    {{-- Crawlable HTML Pagination Links (SEO: Googlebot & user dapat menelusuri halaman 2, 3, dst.) --}}
+                    @if(isset($upcomingPaginator) && $upcomingPaginator->hasPages())
+                        <nav aria-label="Navigasi Halaman Event" style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:0.4rem; margin: 1.5rem 0 0.75rem;">
+                            @if($upcomingPaginator->onFirstPage())
+                                <span style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#94A3B8; font-size:0.8rem; font-weight:600; background:#F8FAFC;">&laquo; Sebelumnya</span>
+                            @else
+                                <a href="{{ $upcomingPaginator->previousPageUrl() }}" rel="prev" style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; background:#ffffff;">&laquo; Sebelumnya</a>
+                            @endif
+
+                            @for($pg = 1; $pg <= $upcomingPaginator->lastPage(); $pg++)
+                                @if($pg === $upcomingPaginator->currentPage())
+                                    <span aria-current="page" style="padding:0.45rem 0.8rem; border-radius:10px; background:#1eb349; color:#ffffff; font-size:0.8rem; font-weight:700; border:1px solid #1eb349;">{{ $pg }}</span>
+                                @else
+                                    <a href="{{ $upcomingPaginator->url($pg) }}" style="padding:0.45rem 0.8rem; border-radius:10px; background:#ffffff; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; border:1px solid #E2E8F0;">{{ $pg }}</a>
+                                @endif
+                            @endfor
+
+                            @if($upcomingPaginator->hasMorePages())
+                                <a href="{{ $upcomingPaginator->nextPageUrl() }}" rel="next" style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; background:#ffffff;">Selanjutnya &raquo;</a>
+                            @else
+                                <span style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#94A3B8; font-size:0.8rem; font-weight:600; background:#F8FAFC;">Selanjutnya &raquo;</span>
+                            @endif
+                        </nav>
+                    @endif
+
                     {{-- Infinite Scroll Sentinel and Status Feedback --}}
                     <div id="infiniteScrollSentinel" style="height: 20px;"></div>
                     <div id="infiniteScrollStatus"
@@ -1941,66 +2007,13 @@
                     </section>
                 @endif
 
-                {{-- ══ 5. FAQ SCHEMA JSON-LD (VISUAL DIHAPUS, SCHEMA TETAP AKTIF UNTUK SEO GOOGLE) ══ --}}
-                @php
-                    $tixFaqSchema = [
-                        '@context' => 'https://schema.org',
-                        '@type' => 'FAQPage',
-                        'mainEntity' => [
-                            [
-                                '@type' => 'Question',
-                                'name' => 'Bagaimana cara membeli tiket di Buyle TIX?',
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text' => 'Pilih event di buyle.id/tix, tentukan kategori dan jumlah tiket, klik Beli Sekarang lalu lengkapi data pemesan (KTP/identitas). Pilih metode pembayaran (QRIS instan, Virtual Account, Transfer Bank), e-tiket resmi ber-QR Code akan langsung dikirimkan ke email dan tersimpan di akun Buyle Anda.'
-                                ]
-                            ],
-                            [
-                                '@type' => 'Question',
-                                'name' => 'Bagaimana mekanisme masuk (check-in) di hari H acara?',
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text' => 'Cukup tunjukkan Barcode/QR Code E-Tiket dari layar smartphone Anda kepada panitia di gate masuk. Panitia akan scan menggunakan Buyle Gate Scanner dalam waktu kurang dari 1 detik.'
-                                ]
-                            ],
-                            [
-                                '@type' => 'Question',
-                                'name' => 'Bagaimana kebijakan pembatalan dan pengembalian dana (refund)?',
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text' => 'Seluruh tiket yang telah berhasil dibayar bersifat non-refundable (tidak dapat dibatalkan atau diuangkan kembali), kecuali acara dibatalkan resmi oleh Event Organizer.'
-                                ]
-                            ],
-                            [
-                                '@type' => 'Question',
-                                'name' => 'Apakah e-tiket perlu ditukarkan menjadi tiket fisik atau gelang (wristband)?',
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text' => 'Untuk sebagian besar event di Buyle TIX tidak perlu menukar tiket fisik karena sistem check-in sudah 100% digital. Jika EO mewajibkan penukaran fisik, informasi penukaran akan diumumkan di deskripsi event.'
-                                ]
-                            ],
-                            [
-                                '@type' => 'Question',
-                                'name' => 'Apa saja metode pembayaran yang didukung di Buyle TIX?',
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text' => 'Buyle TIX mendukung QRIS Realtime (semua bank & e-wallet), Virtual Account otomatis 24 jam, serta Transfer Bank terverifikasi aman.'
-                                ]
-                            ],
-                            [
-                                '@type' => 'Question',
-                                'name' => 'Bagaimana jika email e-tiket belum diterima setelah pembayaran?',
-                                'acceptedAnswer' => [
-                                    '@type' => 'Answer',
-                                    'text' => 'Periksa folder Spam/Promotions pada email Anda, atau langsung login ke akun Buyle.id dan buka menu Tiket Saya untuk mengunduh e-tiket PDF kapan saja.'
-                                ]
-                            ]
-                        ]
-                    ];
-                @endphp
-                <script type="application/ld+json">
-                        {!! json_encode($tixFaqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-                    </script>
+                {{-- ══ 5B. FAQ SECTION (TAMPIL DI HALAMAN & SINKRON 1:1 DENGAN JSON-LD FAQPage) ══ --}}
+                <section id="tix-faq" style="margin-bottom: 2.5rem;">
+                    <div class="tix-section-header" style="margin-bottom: 1rem;">
+                        <h2 class="tix-section-title" style="margin:0;">Pertanyaan Umum BuyleTIX (FAQ)</h2>
+                    </div>
+                    @include('tix.partials.faq_accordion', ['faqItems' => $faqItems ?? null, 'accordionPrefix' => 'tix_faq'])
+                </section>
 
                 {{-- ══ 6. PROMOTER & CREATOR CTA BANNER (LIGHT THEME) ══ --}}
                 <div class="tix-cta-box">
@@ -2439,7 +2452,8 @@
         }
 
         // Infinite Scroll & Realtime Search Setup
-        let tixCurrentPage = 1;
+        const tixBaseEndpoint = '{{ !empty($activeCategory) ? route("tix.category", ["category" => $activeCategory["slug"]]) : route("tix.index") }}';
+        let tixCurrentPage = {{ isset($upcomingPaginator) ? $upcomingPaginator->currentPage() : 1 }};
         let tixHasMore = {{ $hasMoreUpcoming ? 'true' : 'false' }};
         let tixIsLoading = false;
         let tixSearchQuery = '';
@@ -2492,7 +2506,7 @@
             }
 
             // Build request URL without affecting the browser URL
-            let url = new URL('{{ route("tix.index") }}', window.location.origin);
+            let url = new URL(tixBaseEndpoint, window.location.origin);
             url.searchParams.set('page', tixCurrentPage);
             if (tixSearchQuery) url.searchParams.set('q', tixSearchQuery);
             if (tixEventType) url.searchParams.set('type', tixEventType);
@@ -2611,7 +2625,7 @@
             }
 
             const nextPage = tixCurrentPage + 1;
-            let url = new URL('{{ route("tix.index") }}', window.location.origin);
+            let url = new URL(tixBaseEndpoint, window.location.origin);
             url.searchParams.set('page', nextPage);
             if (tixSearchQuery) url.searchParams.set('q', tixSearchQuery);
             if (tixEventType) url.searchParams.set('type', tixEventType);

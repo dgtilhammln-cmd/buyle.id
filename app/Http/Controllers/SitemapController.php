@@ -15,7 +15,7 @@ class SitemapController extends Controller
     public function index(Request $request)
     {
         // Fetch data for sitemap
-        $products     = Product::where('is_active', true)->get(['id','slug','name','image','updated_at']);
+        $products     = Product::where('is_active', true)->get(['id','slug','name','image','product_type','event_date','updated_at']);
         $creators     = CreatorProfile::whereHas('user.products', function($q) {
                             $q->where('is_active', true);
                         })->with('user')->get(['id','store_slug','store_name','updated_at', 'user_id']);
@@ -26,14 +26,27 @@ class SitemapController extends Controller
         $appUrl = rtrim(config('app.url'), '/');
 
         $staticPages = [
-            ['url' => route('home'),     'priority' => '1.0', 'changefreq' => 'weekly',  'lastmod' => now()->toDateString(), 'images' => []],
-            ['url' => route('about'),    'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => now()->toDateString(), 'images' => []],
-            ['url' => route('products'), 'priority' => '0.9', 'changefreq' => 'weekly',  'lastmod' => now()->toDateString(), 'images' => []],
-            ['url' => route('articles'), 'priority' => '0.8', 'changefreq' => 'daily',   'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('home'),      'priority' => '1.0', 'changefreq' => 'weekly',  'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('about'),     'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('products'),  'priority' => '0.9', 'changefreq' => 'weekly',  'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('tix.index'), 'priority' => '0.95', 'changefreq' => 'daily',  'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('tix.info'),  'priority' => '0.95', 'changefreq' => 'weekly', 'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('articles'),  'priority' => '0.8', 'changefreq' => 'daily',   'lastmod' => now()->toDateString(), 'images' => []],
             // /kontak sengaja tidak dimasukkan sitemap (halaman form, diblokir robots.txt)
         ];
 
-        $productUrls = $products->map(function($p) use ($appUrl) {
+        $tixCategorySlugs = ['musik', 'konser', 'pameran', 'seminar', 'workshop', 'olahraga', 'wisata', 'festival', 'komunitas', 'webinar', 'gratis'];
+        foreach ($tixCategorySlugs as $tixCat) {
+            $staticPages[] = [
+                'url'        => route('tix.category', ['category' => $tixCat]),
+                'priority'   => '0.85',
+                'changefreq' => 'daily',
+                'lastmod'    => now()->toDateString(),
+                'images'     => [],
+            ];
+        }
+
+        $productUrls = $products->filter(fn($p) => !empty($p->slug))->map(function($p) use ($appUrl) {
             $images = [];
             if (!empty($p->image)) {
                 $images[] = [
@@ -42,16 +55,19 @@ class SitemapController extends Controller
                     'caption' => $p->name,
                 ];
             }
+            $isTicket = (method_exists($p, 'isTicketProduct') && $p->isTicketProduct())
+                || ($p->product_type ?? '') === 'ticket'
+                || !empty($p->event_date);
             return [
-                'url'        => route('products.show', ['slug' => $p->slug]),
-                'priority'   => '0.85',
-                'changefreq' => 'monthly',
+                'url'        => $isTicket ? route('tix.show', ['slug' => $p->slug]) : route('products.show', ['slug' => $p->slug]),
+                'priority'   => $isTicket ? '0.9' : '0.85',
+                'changefreq' => $isTicket ? 'weekly' : 'monthly',
                 'lastmod'    => $p->updated_at ? $p->updated_at->toDateString() : now()->toDateString(),
                 'images'     => $images,
             ];
-        })->toArray();
+        })->values()->toArray();
 
-        $creatorUrls = $creators->map(function($c) use ($appUrl) {
+        $creatorUrls = $creators->filter(fn($c) => !empty($c->store_slug))->map(function($c) use ($appUrl) {
             $images = [];
             if ($c->user && !empty($c->user->avatar)) {
                 $images[] = [
@@ -67,9 +83,9 @@ class SitemapController extends Controller
                 'lastmod'    => $c->updated_at ? $c->updated_at->toDateString() : now()->toDateString(),
                 'images'     => $images,
             ];
-        })->toArray();
+        })->values()->toArray();
 
-        $articleUrls = $articles->map(function($a) use ($appUrl) {
+        $articleUrls = $articles->filter(fn($a) => !empty($a->slug))->map(function($a) use ($appUrl) {
             $images = [];
             if (!empty($a->image)) {
                 $images[] = [

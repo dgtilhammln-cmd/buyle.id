@@ -327,7 +327,8 @@ Modern Clean Style (Inspired by Celestix Style with Buyle.id Green Theme)
                     <div class="cv-footer-col-title">Produk & Solusi</div>
                     <ul class="cv-footer-links">
                         <li><a href="{{ route_locale('products') }}">Semua Produk & Jasa</a></li>
-                        <li><a href="{{ route_locale('ticketing') }}">Tiket Event & Wisata</a></li>
+                        <li><a href="{{ route('tix.index') }}">BuyleTIX (Beli Tiket)</a></li>
+                        <li><a href="{{ route('tix.info') }}">Platform Ticketing Event (EO)</a></li>
                         <li><a href="{{ route('wedding.landing') }}">Undangan Digital</a></li>
                         <li><a href="{{ route_locale('articles') }}">Artikel & Edukasi</a></li>
                     </ul>

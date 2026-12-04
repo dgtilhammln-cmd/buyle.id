@@ -1270,12 +1270,10 @@
             {{-- Header Intro (Badge Dihapus Sesuai Permintaan) --}}
             <div class="ticket-header" data-aos="fade-up">
                 <h1 class="ticket-title">
-                    Solusi Manajemen Event &amp; Konser Digital Terbaru<span class="accent-dot">.</span>
+                    Platform Tiket Event &amp; Konser Digital Terbaru<span class="accent-dot">.</span>
                 </h1>
                 <p class="ticket-desc">
-                    Platform ticket management system untuk kreator, promotor, dan event organizer. Dari tiket
-                    online, pembayaran Digital, E-Tiket,
-                    validasi check-in kru multi gate secara realtime, Hingga Dapatkan 0% Potongan Platform.
+                    Platform ticketing terpadu untuk kreator, promotor, dan event organizer (EO): buat event konser, pameran, maupun seminar gratis secara instan dengan E-Tiket QR, pembayaran QRIS/VA otomatis, gate scanner panitia gratis, hingga 0% potongan platform.
                 </p>
 
                 {{-- Action CTA --}}

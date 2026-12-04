@@ -559,7 +559,7 @@ class ServiceController extends Controller
             $seo = [
                 'title'       => $ticketMetaTitle,
                 'description' => $ticketMetaDesc,
-                'keywords'    => $service->meta_keywords ?: ($cleanEventTitle . ', tiket konser, tiket event, ' . $eoName . ', beli tiket, jadwal event, BuyleTIX'),
+                'keywords'    => $service->meta_keywords ?: ($cleanEventTitle . ', buyletix, buyle tix, platform ticketing, tiket konser, tiket event, ' . $eoName . ', beli tiket, jadwal event'),
                 'og_image'    => $ogImage,
                 'og_type'     => 'website',
                 'canonical'   => $productUrl,

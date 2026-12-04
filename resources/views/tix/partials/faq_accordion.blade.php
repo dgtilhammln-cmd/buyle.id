@@ -2,7 +2,7 @@
 BUYLE TIX — FAQ ACCORDION COMPONENT (LIGHT THEME & INTERACTIVE)
 ══════════════════════════════════════════════════════════════ --}}
 @php
-    $faqItems = [
+    $faqItems = $faqItems ?? [
         [
             'q' => 'Bagaimana cara membeli tiket di Buyle TIX?',
             'badge' => 'Pembelian',

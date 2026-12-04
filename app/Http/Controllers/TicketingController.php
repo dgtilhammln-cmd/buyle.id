@@ -18,9 +18,9 @@ class TicketingController extends Controller
         $siteName = $settings['site_name'] ?? 'buyle.id';
 
         $seo = [
-            'title'       => 'Ticketing Event, Konser & Webinar Online | ' . $siteName,
-            'description' => 'Platform e-ticketing terlengkap dari ' . $siteName . ' untuk kreator, promotor, dan event organizer. Buat tiket event gratis atau berbayar, pengiriman E-Tiket QR otomatis, dan gate scanner panitia cepat tanpa aplikasi tambahan.',
-            'keywords'    => 'ticketing event, jual tiket online, e-ticketing konser, tiket seminar webinar, qr code scanner tiket, buyle.id ticketing, gate scanner panitia, check-in tiket event, tiket online indonesia',
+            'title'       => 'Platform Tiket Event & Platform Ticketing Online (0% Fee) | BuyleTIX',
+            'description' => 'BuyleTIX adalah platform ticketing dan jual tiket event konser, pameran, webinar, hingga seminar gratis secara online. Dilengkapi E-Tiket QR otomatis, gate scanner gratis, dan 0% potongan platform untuk EO.',
+            'keywords'    => 'buyletix, buyle tix, platform tiket event, platform ticketing, jual tiket konser, tiket seminar gratis, sistem ticketing eo, gate scanner panitia, e-tiket qr',
             'og_image'    => !empty($settings['og_image_default']) ? asset('storage/' . $settings['og_image_default']) : (!empty($settings['logo']) ? asset('storage/' . $settings['logo']) : asset('images/og-default.jpg')),
             'canonical'   => route('tix.info'),
         ];

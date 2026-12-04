@@ -926,9 +926,9 @@ class CheckoutApiController extends Controller
         if (!$origin) {
             $origin = (int) Setting::get('rajaongkir_origin_city', 0);
         }
-        // Surabaya di Komerce = 577 (atau Kali Rungkut = 69288)
-        if (!$origin || $origin === 304) {
-            $origin = 577;
+        // Gunakan subdistrict default Surabaya (Rungkut 69288) bila tidak ada profil seller agar level origin == destination subdistrict
+        if (!$origin || $origin === 304 || $origin === 577) {
+            $origin = $this->resolveKomerceSubdistrictId('Kali Rungkut', 'Rungkut', 'Kota Surabaya', '60293', $apiKey, $isLive) ?: 69288;
         }
 
         // Resolusi destination ke subdistrict ID (domestic-destination) agar ongkir sesuai tarif riil kecamatan/kota

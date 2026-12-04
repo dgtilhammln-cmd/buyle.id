@@ -104,6 +104,9 @@ Route::middleware(['track.pageview'])->group(function () {
     Route::get('/tix',            [\App\Http\Controllers\TixController::class, 'index'])->name('tix.index');
     Route::get('/tix/info',       [\App\Http\Controllers\TicketingController::class, 'index'])->name('tix.info');
     Route::get('/tix/auth',       [\App\Http\Controllers\TicketingAuthController::class, 'show'])->middleware('throttle:30,1')->name('tix.auth');
+    Route::get('/tix/{category}', [\App\Http\Controllers\TixController::class, 'category'])
+        ->where('category', 'musik|konser|pameran|seminar|workshop|olahraga|wisata|festival|komunitas|webinar|gratis')
+        ->name('tix.category');
     Route::get('/tix/{slug}',     [ServiceController::class, 'show'])->name('tix.show');
     Route::get('/ticketing',      fn() => redirect()->route('tix.info', [], 301))->name('ticketing');
     Route::get('/ticketing/profile', fn() => redirect()->route('creator.ticket.profile'))->name('ticketing.profile');
