@@ -1,3 +1,4 @@
+@include('tools.partials._eo_desktop_sidebar', ['activeTool' => $activeTool ?? ''])
 @php
     $eoNavTools = [
         ['route' => 'tools.kalkulator_anggaran', 'label' => 'Kalkulator Anggaran'],

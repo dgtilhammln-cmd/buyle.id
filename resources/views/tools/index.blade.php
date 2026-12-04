@@ -4,6 +4,7 @@
 
 @section('content')
 @include('tools.partials._eo_tools_styles')
+@include('tools.partials._eo_desktop_sidebar', ['activeTool' => 'tools.index'])
 <style>
     .tools-hub-section {
         margin-bottom: 2.75rem;

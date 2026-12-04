@@ -3,6 +3,7 @@
 @section('title', $seo['title'] ?? 'Convert File & Foto Online Gratis - Buyle Tools')
 
 @section('content')
+@include('tools.partials._eo_desktop_sidebar', ['activeTool' => 'tools.convert_file'])
 <div class="convert-page-wrapper">
     {{-- Breadcrumb --}}
     <div class="convert-breadcrumb-container">

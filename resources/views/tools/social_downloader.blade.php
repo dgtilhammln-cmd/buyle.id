@@ -3,6 +3,7 @@
 @section('title', $seo['title'] ?? 'Download Video TikTok Tanpa Watermark & Reels IG HD Gratis - Buyle Tools')
 
 @section('content')
+@include('tools.partials._eo_desktop_sidebar', ['activeTool' => 'tools.social_downloader'])
 <div class="dl-page-wrapper">
     {{-- Breadcrumb --}}
     <div class="dl-breadcrumb-container">
@@ -18,7 +19,7 @@
                     </a>
                 </li>
                 <li><span class="breadcrumb-separator">/</span></li>
-                <li><span>Tools</span></li>
+                <li><a href="{{ route('tools.index') }}"><span>Tools</span></a></li>
                 <li><span class="breadcrumb-separator">/</span></li>
                 <li class="active" aria-current="page"><span>Social Downloader</span></li>
             </ol>
