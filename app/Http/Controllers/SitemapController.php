@@ -29,7 +29,7 @@ class SitemapController extends Controller
             ['url' => route('home'),      'priority' => '1.0', 'changefreq' => 'weekly',  'lastmod' => now()->toDateString(), 'images' => []],
             ['url' => route('about'),     'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => now()->toDateString(), 'images' => []],
             ['url' => route('products'),  'priority' => '0.9', 'changefreq' => 'weekly',  'lastmod' => now()->toDateString(), 'images' => []],
-            ['url' => route('tix.index'), 'priority' => '0.95', 'changefreq' => 'daily',  'lastmod' => now()->toDateString(), 'images' => []],
+            ['url' => route('tix.index'), 'priority' => '0.95', 'changefreq' => 'daily',  'lastmod' => now()->toDateString(), 'images' => [['url' => asset('images/tix-og.png'), 'title' => 'BuyleTIX - Beli Tiket Event, Konser & Seminar Online']]],
             ['url' => route('tix.info'),  'priority' => '0.95', 'changefreq' => 'weekly', 'lastmod' => now()->toDateString(), 'images' => []],
             ['url' => route('articles'),  'priority' => '0.8', 'changefreq' => 'daily',   'lastmod' => now()->toDateString(), 'images' => []],
             // /kontak sengaja tidak dimasukkan sitemap (halaman form, diblokir robots.txt)

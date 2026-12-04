@@ -89,11 +89,31 @@ if (is_dir($appImagesDir)) {
         @mkdir($publicHtmlImagesDir, 0755, true);
     }
     foreach (scandir($appImagesDir) as $imgFile) {
-        if ($imgFile !== '.' && $imgFile !== '..') {
+        if ($imgFile !== '.' && $imgFile !== '..' && is_file($appImagesDir . '/' . $imgFile)) {
             @copy($appImagesDir . '/' . $imgFile, $publicHtmlImagesDir . '/' . $imgFile);
         }
     }
     out("OK: Synced public/images to public_html/images");
+}
+
+// Sync public/vendor to public_html/vendor (recursive, e.g. vendor/aos/)
+$appVendorDir = $appRoot . '/public/vendor';
+$publicHtmlVendorDir = $publicHtmlDir . '/vendor';
+if (is_dir($appVendorDir)) {
+    $it = new \RecursiveIteratorIterator(
+        new \RecursiveDirectoryIterator($appVendorDir, \FilesystemIterator::SKIP_DOTS),
+        \RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($it as $item) {
+        $relPath = str_replace('\\', '/', $it->getSubPathName());
+        $destPath = $publicHtmlVendorDir . '/' . $relPath;
+        if ($item->isDir()) {
+            if (!is_dir($destPath)) @mkdir($destPath, 0755, true);
+        } else {
+            @copy($item->getPathname(), $destPath);
+        }
+    }
+    out("OK: Synced public/vendor to public_html/vendor");
 }
 
 // List files

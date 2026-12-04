@@ -702,7 +702,6 @@ Route::get('/robots.txt', function () {
         '# Parameter filter/sort menciptakan URL duplikat - biarkan canonical yang handle',
         'Disallow: /*?q=',
         'Disallow: /*?sort=',
-        'Disallow: /*?page=',
         '',
         '# Disallow common bot traps',
         'Disallow: /*.php$',
@@ -725,6 +724,9 @@ Route::get('/deploy-hostinger', function () {
         }
         if (file_exists(base_path('public/images/banks')) && is_dir(base_path('public_html/images'))) {
             @shell_exec('cp -r ' . escapeshellarg(base_path('public/images/banks')) . ' ' . escapeshellarg(base_path('public_html/images/')) . ' 2>&1');
+        }
+        if (is_dir(base_path('public/vendor')) && is_dir(base_path('public_html'))) {
+            @shell_exec('cp -r ' . escapeshellarg(base_path('public/vendor')) . ' ' . escapeshellarg(base_path('public_html/')) . ' 2>&1');
         }
         \Illuminate\Support\Facades\Artisan::call('storage:link');
         \Illuminate\Support\Facades\Artisan::call('optimize:clear');
