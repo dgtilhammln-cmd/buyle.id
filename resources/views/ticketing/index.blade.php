@@ -4,8 +4,8 @@
 
     <style>
         /* ══════════════════════════════════════════════
-                                                                   BUYLE TICKETING PLATFORM & VENUE SYSTEM
-                                                                   ══════════════════════════════════════════════ */
+                                                                       BUYLE TICKETING PLATFORM & VENUE SYSTEM
+                                                                       ══════════════════════════════════════════════ */
         :root {
             --tk-accent: #1eb349;
             --tk-accent-light: #a5cf37;
@@ -364,8 +364,8 @@
         }
 
         /* ══════════════════════════════════════════════
-                                                                   SIMULASI PERHITUNGAN BIAYA TIKET (CALCULATOR)
-                                                                   ══════════════════════════════════════════════ */
+                                                                       SIMULASI PERHITUNGAN BIAYA TIKET (CALCULATOR)
+                                                                       ══════════════════════════════════════════════ */
         .ticket-calc-wrap {
             margin-top: 5.5rem;
             background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
@@ -756,9 +756,9 @@
         }
 
         /* ══════════════════════════════════════════════
-                                                                   SECTION BARU: MULTI-GATE SCANNER & VENUE PLAN
-                                                                   (TEMA UNIFORM BUYLE — CLEAN LIGHT & GRADIENT)
-                                                                   ══════════════════════════════════════════════ */
+                                                                       SECTION BARU: MULTI-GATE SCANNER & VENUE PLAN
+                                                                       (TEMA UNIFORM BUYLE — CLEAN LIGHT & GRADIENT)
+                                                                       ══════════════════════════════════════════════ */
         .buyle-venue-section {
             padding: 3.5rem 1.5rem 7.5rem;
             background: #FFFFFF;
@@ -1212,47 +1212,47 @@
 
     {{-- SEO Schema JSON-LD --}}
     <script type="application/ld+json">
-                                                            {
-                                                              "@context": "https://schema.org",
-                                                              "@graph": [
                                                                 {
-                                                                  "@type": "BreadcrumbList",
-                                                                  "itemListElement": [
+                                                                  "@context": "https://schema.org",
+                                                                  "@graph": [
                                                                     {
-                                                                      "@type": "ListItem",
-                                                                      "position": 1,
-                                                                      "name": "Beranda",
-                                                                      "item": "{{ route_locale('home') }}"
+                                                                      "@type": "BreadcrumbList",
+                                                                      "itemListElement": [
+                                                                        {
+                                                                          "@type": "ListItem",
+                                                                          "position": 1,
+                                                                          "name": "Beranda",
+                                                                          "item": "{{ route_locale('home') }}"
+                                                                        },
+                                                                        {
+                                                                          "@type": "ListItem",
+                                                                          "position": 2,
+                                                                          "name": "Buyle TIX",
+                                                                          "item": "{{ route('tix.index') }}"
+                                                                        },
+                                                                        {
+                                                                          "@type": "ListItem",
+                                                                          "position": 3,
+                                                                          "name": "Info Ticketing",
+                                                                          "item": "{{ route('tix.info') }}"
+                                                                        }
+                                                                      ]
                                                                     },
                                                                     {
-                                                                      "@type": "ListItem",
-                                                                      "position": 2,
-                                                                      "name": "Buyle TIX",
-                                                                      "item": "{{ route('tix.index') }}"
-                                                                    },
-                                                                    {
-                                                                      "@type": "ListItem",
-                                                                      "position": 3,
-                                                                      "name": "Info Ticketing",
-                                                                      "item": "{{ route('tix.info') }}"
+                                                                      "@type": "SoftwareApplication",
+                                                                      "name": "Buyle.id E-Ticketing Platform",
+                                                                      "applicationCategory": "BusinessApplication",
+                                                                      "operatingSystem": "All Web Browsers",
+                                                                      "description": "Platform e-ticketing terlengkap di Indonesia untuk konser, webinar, seminar, dan event. Dilengkapi QR code E-Tiket PDF, sistem pembayaran aman escrow, dan scanner gate panitia.",
+                                                                      "offers": {
+                                                                        "@type": "Offer",
+                                                                        "price": "0",
+                                                                        "priceCurrency": "IDR"
+                                                                      }
                                                                     }
                                                                   ]
-                                                                },
-                                                                {
-                                                                  "@type": "SoftwareApplication",
-                                                                  "name": "Buyle.id E-Ticketing Platform",
-                                                                  "applicationCategory": "BusinessApplication",
-                                                                  "operatingSystem": "All Web Browsers",
-                                                                  "description": "Platform e-ticketing terlengkap di Indonesia untuk konser, webinar, seminar, dan event. Dilengkapi QR code E-Tiket PDF, sistem pembayaran aman escrow, dan scanner gate panitia.",
-                                                                  "offers": {
-                                                                    "@type": "Offer",
-                                                                    "price": "0",
-                                                                    "priceCurrency": "IDR"
-                                                                  }
                                                                 }
-                                                              ]
-                                                            }
-                                                            </script>
+                                                                </script>
 
     {{-- ════ 1. TICKETING MASTER OVERVIEW SECTION ════ --}}
     <section class="buyle-ticketing-section" id="ticketing-platform">
@@ -1711,7 +1711,7 @@
                     Multi-Gate Scanner &amp; Denah Venue Event<span class="accent-dot">.</span>
                 </h2>
                 <p class="venue-desc">
-                    Arsitektur gerbang terdistribusi dengan kapasitas <strong>Up to 10 Scanner Aktif</strong> bersamaan
+                    <strong>Up to 10 Scanner Aktif</strong> bersamaan
                     untuk konser dan festival berkapasitas ribuan penonton. Terhubung langsung dengan <strong>FOH (Front of
                         House)</strong> di pusat arena dan sinkronisasi cloud realtime &lt;0.2 detik tanpa tabrakan data.
                 </p>
