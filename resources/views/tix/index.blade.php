@@ -662,6 +662,12 @@
             }
         }
 
+        @media (max-width: 768px) {
+            .tix-partners-white-section {
+                display: none !important;
+            }
+        }
+
         .tix-partner-item {
             display: inline-flex;
             align-items: center;
@@ -1359,7 +1365,7 @@
         .tix-section-title {
             font-family: 'Montserrat', sans-serif;
             font-size: 1.35rem;
-            font-weight: 800;
+            font-weight: 500;
             color: #0F172A;
             margin: 0;
             display: flex;
@@ -2097,9 +2103,9 @@
 
                         <div class="tix-partners-divider" aria-hidden="true"></div>
 
-                        {{-- KANAN: Our Partner & Official EO --}}
+                        {{-- KANAN: Our Event Partner --}}
                         <div class="tix-partners-side">
-                            <span class="tix-partners-label">Our Partner &amp; Official EO</span>
+                            <span class="tix-partners-label">Our Event Partner</span>
                             <div class="tix-partners-logos" style="gap: 0.65rem;">
                                 @forelse(($eoPartners ?? []) as $eo)
                                     <a href="{{ $eo['url'] }}" class="tix-eo-pill" title="{{ $eo['name'] }}">
