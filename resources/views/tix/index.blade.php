@@ -4,10 +4,10 @@
 
     <style>
         /* ══════════════════════════════════════════════════════════════════════
-                               BUYLE TIX — DEDICATED TICKETING MARKETPLACE
-                               Theme: Plus Jakarta Sans & Montserrat, Clean Modern Aesthetic
-                               100% Exact Match to Creative Agency Reference (Image 2)
-                            ══════════════════════════════════════════════════════════════════════ */
+                                   BUYLE TIX — DEDICATED TICKETING MARKETPLACE
+                                   Theme: Plus Jakarta Sans & Montserrat, Clean Modern Aesthetic
+                                   100% Exact Match to Creative Agency Reference (Image 2)
+                                ══════════════════════════════════════════════════════════════════════ */
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
 
         .buyle-tix-page {
@@ -69,14 +69,14 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-                               1. HERO SPLIT SECTION (EXACT MATCH TO REFERENCE IMAGE 2)
-                               Top Half: Dark Forest Green Card
-                               Bottom Half: Pure White Background with Overlapping Banner & Logos
-                            ══════════════════════════════════════════════════════════════════════ */
+                                   1. HERO SPLIT SECTION (EXACT MATCH TO REFERENCE IMAGE 2)
+                                   Top Half: Dark Forest Green Card
+                                   Bottom Half: Pure White Background with Overlapping Banner & Logos
+                                ══════════════════════════════════════════════════════════════════════ */
         /* ══════════════════════════════════════════════════════════════════════
-                       1. 3D ORBIT / STACKED BANNER CAROUSEL (ARTATIX DECK - IMAGE 2)
-                       Stepped Card Deck: layers fan out prominently on both sides
-                    ══════════════════════════════════════════════════════════════════════ */
+                           1. 3D ORBIT / STACKED BANNER CAROUSEL (ARTATIX DECK - IMAGE 2)
+                           Stepped Card Deck: layers fan out prominently on both sides
+                        ══════════════════════════════════════════════════════════════════════ */
         .tix-hero-banner-section {
             width: 100%;
             max-width: 1440px;
@@ -545,9 +545,9 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-                               2. MEDIA PARTNERS BAR (ON CLEAN WHITE BACKGROUND — 100% IMAGE 2)
-                               White background, Centered, Gray Logos, Mobile Friendly
-                            ══════════════════════════════════════════════════════════════════════ */
+                                   2. MEDIA PARTNERS BAR (ON CLEAN WHITE BACKGROUND — 100% IMAGE 2)
+                                   White background, Centered, Gray Logos, Mobile Friendly
+                                ══════════════════════════════════════════════════════════════════════ */
         .tix-partners-white-section {
             background: transparent;
             border: none;
@@ -626,6 +626,7 @@
             0% {
                 transform: translate3d(0, 0, 0);
             }
+
             100% {
                 transform: translate3d(-50%, 0, 0);
             }
@@ -715,6 +716,7 @@
             text-decoration: none;
             color: #64748B;
             max-height: 32px;
+            flex-shrink: 0;
         }
 
         .tix-partner-item:hover {
@@ -748,8 +750,8 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-                               3. SEARCH & COMPACT SWIPEABLE CATEGORY CARD
-                            ══════════════════════════════════════════════════════════════════════ */
+                                   3. SEARCH & COMPACT SWIPEABLE CATEGORY CARD
+                                ══════════════════════════════════════════════════════════════════════ */
         .tix-search-bar-wrap {
             background: #ffffff;
             border: 1.5px solid #E2E8F0;
@@ -1004,8 +1006,8 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-               POP-UP MODAL KALENDER EVENT (BUYLE TIX THEME)
-            ══════════════════════════════════════════════════════════════════════ */
+                   POP-UP MODAL KALENDER EVENT (BUYLE TIX THEME)
+                ══════════════════════════════════════════════════════════════════════ */
         .tix-cal-modal-overlay {
             position: fixed;
             inset: 0;
@@ -1459,8 +1461,8 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-                               4. RESPONSIVE EVENT CARDS GRID (100% HOMEPAGE STYLE)
-                            ══════════════════════════════════════════════════════════════════════ */
+                                   4. RESPONSIVE EVENT CARDS GRID (100% HOMEPAGE STYLE)
+                                ══════════════════════════════════════════════════════════════════════ */
         .tix-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -1580,8 +1582,8 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-                               5. SKELETON SHIMMER & LAZY LOAD STYLES
-                            ══════════════════════════════════════════════════════════════════════ */
+                                   5. SKELETON SHIMMER & LAZY LOAD STYLES
+                                ══════════════════════════════════════════════════════════════════════ */
         @keyframes tixShimmer {
             0% {
                 background-position: -200% 0;
@@ -1880,20 +1882,20 @@
                 <div class="tix-orbit-skel-stage">
                     {{-- Card prev (kiri, mengintip) --}}
                     <div class="tix-skeleton tix-orbit-skel-card" style="
-                                    transform: translateX(calc(-50% - 72%)) scale(0.85);
-                                    opacity:0.35;
-                                "></div>
+                                        transform: translateX(calc(-50% - 72%)) scale(0.85);
+                                        opacity:0.35;
+                                    "></div>
                     {{-- Card aktif (tengah) --}}
                     <div class="tix-skeleton tix-orbit-skel-card active" style="
-                                    transform: translateX(-50%) scale(1);
-                                    z-index:2;
-                                    box-shadow: 0 16px 40px rgba(0,0,0,0.08);
-                                "></div>
+                                        transform: translateX(-50%) scale(1);
+                                        z-index:2;
+                                        box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+                                    "></div>
                     {{-- Card next (kanan, mengintip) --}}
                     <div class="tix-skeleton tix-orbit-skel-card" style="
-                                    transform: translateX(calc(-50% + 72%)) scale(0.85);
-                                    opacity:0.35;
-                                "></div>
+                                        transform: translateX(calc(-50% + 72%)) scale(0.85);
+                                        opacity:0.35;
+                                    "></div>
                 </div>
                 {{-- Dots --}}
                 <div style="display:flex; justify-content:center; align-items:center; gap:6px; margin-top:14px;">
@@ -2033,8 +2035,7 @@
 
                         @if($realBannerCount > 1)
                             {{-- Circular Navigation Buttons (Only shown if banners > 1) --}}
-                            <button type="button" class="tix-orbit-btn prev" id="tixOrbitPrevBtn"
-                                aria-label="Slide Sebelumnya">
+                            <button type="button" class="tix-orbit-btn prev" id="tixOrbitPrevBtn" aria-label="Slide Sebelumnya">
                                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
                                     viewBox="0 0 24 24">
                                     <polyline points="15 18 9 12 15 6"></polyline>
@@ -2054,8 +2055,8 @@
                         {{-- Orbit Dots Indicator (Only shown if banners > 1) --}}
                         <div class="tix-orbit-dots" id="tixOrbitDots">
                             @for($d = 0; $d < $realBannerCount; $d++)
-                                <button type="button" class="tix-orbit-dot {{ $d === 0 ? 'active' : '' }}"
-                                    data-slide-idx="{{ $d }}" aria-label="Slide {{ $d + 1 }}"></button>
+                                <button type="button" class="tix-orbit-dot {{ $d === 0 ? 'active' : '' }}" data-slide-idx="{{ $d }}"
+                                    aria-label="Slide {{ $d + 1 }}"></button>
                             @endfor
                         </div>
                     @endif
@@ -2072,7 +2073,7 @@
                             return [
                                 'name' => $p->title,
                                 'logo' => $p->image,
-                                'url'  => \App\Http\Controllers\TixController::normalizePartnerUrl($p->button_url) ?? '#',
+                                'url' => \App\Http\Controllers\TixController::normalizePartnerUrl($p->button_url) ?? '#',
                             ];
                         })->toArray();
                     } else {
@@ -2105,8 +2106,8 @@
                             <div class="tix-partners-logos">
                                 @foreach($partners as $p)
                                     <a href="{{ $p['url'] ?: '#' }}"
-                                        target="{{ $p['url'] && $p['url'] !== '#' ? '_blank' : '_self' }}" class="tix-partner-item"
-                                        title="{{ $p['name'] }}">
+                                        target="{{ $p['url'] && $p['url'] !== '#' ? '_blank' : '_self' }}"
+                                        class="tix-partner-item" title="{{ $p['name'] }}">
                                         @if(!empty($p['logo']))
                                             <img src="{{ asset('storage/' . $p['logo']) }}" alt="{{ $p['name'] }}"
                                                 class="tix-partner-logo-img">
@@ -2141,53 +2142,61 @@
 
                         <div class="tix-partners-divider" aria-hidden="true"></div>
 
-                        {{-- KANAN: Our Event Partner (Style seragam dengan Media Partner + Marquee gerak ke kiri smooth slow) --}}
+                        {{-- KANAN: Our Event Partner (Style & ukuran identik Media Partner; statis untuk <=5, marquee ke kiri jika >5) --}}
                         <div class="tix-partners-side">
                             <span class="tix-partners-label">Our Event Partner</span>
                             @php
                                 $eoList = collect($eoPartners ?? [])->take(10)->values();
-                                $eoBaseLoop = [];
-                                if ($eoList->isNotEmpty()) {
-                                    $targetMin = max(4, $eoList->count());
-                                    while (count($eoBaseLoop) < $targetMin) {
-                                        foreach ($eoList as $item) {
-                                            $eoBaseLoop[] = $item;
-                                            if (count($eoBaseLoop) >= 12 && count($eoBaseLoop) >= $eoList->count()) {
-                                                break;
-                                            }
-                                        }
-                                        if ($eoList->count() >= 4) break;
-                                    }
-                                }
+                                $shouldMarqueeEo = $eoList->count() > 5;
                             @endphp
                             @if($eoList->isNotEmpty())
-                                <div class="tix-eo-marquee-viewport">
-                                    <div class="tix-eo-marquee-track">
-                                        @for($loopCopy = 0; $loopCopy < 2; $loopCopy++)
-                                            @foreach($eoBaseLoop as $eo)
-                                                @php
-                                                    $eoHref = $eo['url'] ?: '#';
-                                                    $isExt = $eoHref !== '#' && !\Illuminate\Support\Str::startsWith($eoHref, '/');
-                                                @endphp
-                                                <a href="{{ $eoHref }}"
-                                                    @if($isExt) target="_blank" rel="noopener noreferrer" @endif
-                                                    class="tix-partner-item" title="{{ $eo['name'] }}"
-                                                    @if($loopCopy === 1) aria-hidden="true" tabindex="-1" @endif>
-                                                    @if(!empty($eo['logo']))
-                                                        <img src="{{ $eo['logo'] }}" alt="{{ $loopCopy === 0 ? $eo['name'] : '' }}"
-                                                            class="tix-partner-logo-img" loading="lazy">
-                                                    @else
-                                                        <span class="tix-partner-text-brand">{{ $eo['name'] }}</span>
-                                                    @endif
-                                                </a>
-                                            @endforeach
-                                        @endfor
+                                @if($shouldMarqueeEo)
+                                    <div class="tix-eo-marquee-viewport">
+                                        <div class="tix-eo-marquee-track">
+                                            @for($loopCopy = 0; $loopCopy < 2; $loopCopy++)
+                                                @foreach($eoList as $eo)
+                                                    @php
+                                                        $eoHref = $eo['url'] ?: '#';
+                                                        $isExt = $eoHref !== '#' && !\Illuminate\Support\Str::startsWith($eoHref, ['/', url('/')]);
+                                                    @endphp
+                                                    <a href="{{ $eoHref }}" @if($isExt) target="_blank" rel="noopener noreferrer" @endif
+                                                        class="tix-partner-item" title="{{ $eo['name'] }}"
+                                                        @if($loopCopy === 1) aria-hidden="true" tabindex="-1" @endif>
+                                                        @if(!empty($eo['logo']))
+                                                            <img src="{{ $eo['logo'] }}" alt="{{ $loopCopy === 0 ? $eo['name'] : '' }}"
+                                                                class="tix-partner-logo-img" loading="lazy">
+                                                        @else
+                                                            <span class="tix-partner-text-brand">{{ $eo['name'] }}</span>
+                                                        @endif
+                                                    </a>
+                                                @endforeach
+                                            @endfor
+                                        </div>
                                     </div>
-                                </div>
+                                @else
+                                    <div class="tix-partners-logos">
+                                        @foreach($eoList as $eo)
+                                            @php
+                                                $eoHref = $eo['url'] ?: '#';
+                                                $isExt = $eoHref !== '#' && !\Illuminate\Support\Str::startsWith($eoHref, ['/', url('/')]);
+                                            @endphp
+                                            <a href="{{ $eoHref }}" @if($isExt) target="_blank" rel="noopener noreferrer" @endif
+                                                class="tix-partner-item" title="{{ $eo['name'] }}">
+                                                @if(!empty($eo['logo']))
+                                                    <img src="{{ $eo['logo'] }}" alt="{{ $eo['name'] }}"
+                                                        class="tix-partner-logo-img" loading="lazy">
+                                                @else
+                                                    <span class="tix-partner-text-brand">{{ $eo['name'] }}</span>
+                                                @endif
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
                             @else
                                 <div class="tix-partners-logos">
                                     <a href="{{ route('tix.info') }}" class="tix-partner-item">
-                                        <span class="tix-partner-text-brand" style="font-size:0.85rem;">+ Jadi Event Partner &rarr;</span>
+                                        <span class="tix-partner-text-brand" style="font-size:0.85rem;">+ Jadi Event Partner
+                                            &rarr;</span>
                                     </a>
                                 </div>
                             @endif
@@ -2198,17 +2207,17 @@
                 {{-- ══ 3. SEARCH + COMPACT SWIPEABLE CATEGORY CARD ══ --}}
                 @php
                     $catIcons = [
-                        'musik'     => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-                        'konser'    => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
-                        'pameran'   => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
-                        'seminar'   => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-                        'workshop'  => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-                        'webinar'   => '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
-                        'festival'  => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-                        'olahraga'  => '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/>',
-                        'wisata'    => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+                        'musik' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+                        'konser' => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+                        'pameran' => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+                        'seminar' => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+                        'workshop' => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+                        'webinar' => '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+                        'festival' => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+                        'olahraga' => '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/>',
+                        'wisata' => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
                         'komunitas' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-                        'gratis'    => '<path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+                        'gratis' => '<path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
                     ];
                 @endphp
                 <div class="tix-search-bar-wrap" id="tix-search-section">
@@ -2219,8 +2228,9 @@
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" id="tixSearchInput" name="q" value="" placeholder="Cari event, konser, atau seminar..."
-                                class="tix-search-input" autocomplete="off">
+                            <input type="text" id="tixSearchInput" name="q" value=""
+                                placeholder="Cari event, konser, atau seminar..." class="tix-search-input"
+                                autocomplete="off">
                             <button type="button" id="tixSearchClearBtn"
                                 style="display: none; background: none; border: none; cursor: pointer; color: #94A3B8; padding: 4px; align-items: center;"
                                 title="Hapus pencarian" aria-label="Hapus pencarian">
@@ -2234,8 +2244,8 @@
 
                         <button type="button" id="tixCalendarTriggerBtn" class="tix-calendar-trigger-btn"
                             title="Buka Kalender Event" aria-label="Buka Kalender Event">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"
-                                style="flex-shrink: 0;">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
+                                viewBox="0 0 24 24" style="flex-shrink: 0;">
                                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                                 <line x1="16" y1="2" x2="16" y2="6"></line>
                                 <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -2248,16 +2258,22 @@
                     <div class="tix-cat-strip-wrap">
                         <button type="button" class="tix-cat-nav prev" id="tixCatPrevBtn"
                             aria-label="Geser kategori ke kiri" title="Geser kiri">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24">
                                 <polyline points="15 18 9 12 15 6"></polyline>
                             </svg>
                         </button>
 
                         <nav aria-label="Kategori Event BuyleTIX" class="tix-cat-scroll" id="tixCatTrack">
-                            <a href="{{ route('tix.index') }}" class="tix-cat-chip {{ empty($activeCategory) ? 'is-active' : '' }}" title="Semua Event">
+                            <a href="{{ route('tix.index') }}"
+                                class="tix-cat-chip {{ empty($activeCategory) ? 'is-active' : '' }}" title="Semua Event">
                                 <span class="tix-cat-chip-icon">
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
                                     </svg>
                                 </span>
                                 <span>Semua</span>
@@ -2269,9 +2285,10 @@
                                     $iconSvg = $catIcons[$catSlug] ?? '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>';
                                 @endphp
                                 <a href="{{ route('tix.category', ['category' => $catSlug]) }}"
-                                   class="tix-cat-chip {{ $isActiveCat ? 'is-active' : '' }}" title="{{ $catMeta['label'] }}">
+                                    class="tix-cat-chip {{ $isActiveCat ? 'is-active' : '' }}" title="{{ $catMeta['label'] }}">
                                     <span class="tix-cat-chip-icon">
-                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                                             {!! $iconSvg !!}
                                         </svg>
                                     </span>
@@ -2282,7 +2299,8 @@
 
                         <button type="button" class="tix-cat-nav next" id="tixCatNextBtn"
                             aria-label="Geser kategori ke kanan" title="Geser kanan">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
+                                viewBox="0 0 24 24">
                                 <polyline points="9 18 15 12 9 6"></polyline>
                             </svg>
                         </button>
@@ -2295,7 +2313,8 @@
                         <div id="tixSectionTitle" class="tix-section-title">
                             Tiket Event & Konser
                         </div>
-                        <button type="button" id="tixResetBtn" class="tix-reset-btn" style="background:none;border:none;cursor:pointer;">
+                        <button type="button" id="tixResetBtn" class="tix-reset-btn"
+                            style="background:none;border:none;cursor:pointer;">
                             <span id="tixResetBtnText">Lihat Semua Tiket</span>
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                                 viewBox="0 0 24 24">
@@ -2358,25 +2377,36 @@
 
                     {{-- Crawlable HTML Pagination Links (SEO: Googlebot & user dapat menelusuri halaman 2, 3, dst.) --}}
                     @if(isset($upcomingPaginator) && $upcomingPaginator->hasPages())
-                        <nav aria-label="Navigasi Halaman Event" style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:0.4rem; margin: 1.5rem 0 0.75rem;">
+                        <nav aria-label="Navigasi Halaman Event"
+                            style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:0.4rem; margin: 1.5rem 0 0.75rem;">
                             @if($upcomingPaginator->onFirstPage())
-                                <span style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#94A3B8; font-size:0.8rem; font-weight:600; background:#F8FAFC;">&laquo; Sebelumnya</span>
+                                <span
+                                    style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#94A3B8; font-size:0.8rem; font-weight:600; background:#F8FAFC;">&laquo;
+                                    Sebelumnya</span>
                             @else
-                                <a href="{{ $upcomingPaginator->previousPageUrl() }}" rel="prev" style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; background:#ffffff;">&laquo; Sebelumnya</a>
+                                <a href="{{ $upcomingPaginator->previousPageUrl() }}" rel="prev"
+                                    style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; background:#ffffff;">&laquo;
+                                    Sebelumnya</a>
                             @endif
 
                             @for($pg = 1; $pg <= $upcomingPaginator->lastPage(); $pg++)
                                 @if($pg === $upcomingPaginator->currentPage())
-                                    <span aria-current="page" style="padding:0.45rem 0.8rem; border-radius:10px; background:#1eb349; color:#ffffff; font-size:0.8rem; font-weight:700; border:1px solid #1eb349;">{{ $pg }}</span>
+                                    <span aria-current="page"
+                                        style="padding:0.45rem 0.8rem; border-radius:10px; background:#1eb349; color:#ffffff; font-size:0.8rem; font-weight:700; border:1px solid #1eb349;">{{ $pg }}</span>
                                 @else
-                                    <a href="{{ $upcomingPaginator->url($pg) }}" style="padding:0.45rem 0.8rem; border-radius:10px; background:#ffffff; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; border:1px solid #E2E8F0;">{{ $pg }}</a>
+                                    <a href="{{ $upcomingPaginator->url($pg) }}"
+                                        style="padding:0.45rem 0.8rem; border-radius:10px; background:#ffffff; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; border:1px solid #E2E8F0;">{{ $pg }}</a>
                                 @endif
                             @endfor
 
                             @if($upcomingPaginator->hasMorePages())
-                                <a href="{{ $upcomingPaginator->nextPageUrl() }}" rel="next" style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; background:#ffffff;">Selanjutnya &raquo;</a>
+                                <a href="{{ $upcomingPaginator->nextPageUrl() }}" rel="next"
+                                    style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#334155; font-size:0.8rem; font-weight:600; text-decoration:none; background:#ffffff;">Selanjutnya
+                                    &raquo;</a>
                             @else
-                                <span style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#94A3B8; font-size:0.8rem; font-weight:600; background:#F8FAFC;">Selanjutnya &raquo;</span>
+                                <span
+                                    style="padding:0.45rem 0.85rem; border-radius:10px; border:1px solid #E2E8F0; color:#94A3B8; font-size:0.8rem; font-weight:600; background:#F8FAFC;">Selanjutnya
+                                    &raquo;</span>
                             @endif
                         </nav>
                     @endif
@@ -2431,7 +2461,8 @@
                         <div class="tix-cta-actions">
                             <a href="{{ route('tix.info') }}" class="tix-btn-join">
                                 <span>Untuk EO: Buat Event</span>
-                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    viewBox="0 0 24 24">
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                     <polyline points="12 5 19 12 12 19"></polyline>
                                 </svg>
@@ -2475,19 +2506,22 @@
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 0.35rem;">
-                    <button type="button" id="tixCalPrevBtn" class="tix-cal-nav-btn" title="Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
+                    <button type="button" id="tixCalPrevBtn" class="tix-cal-nav-btn" title="Bulan Sebelumnya"
+                        aria-label="Bulan Sebelumnya">
                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
                     </button>
-                    <button type="button" id="tixCalNextBtn" class="tix-cal-nav-btn" title="Bulan Selanjutnya" aria-label="Bulan Selanjutnya">
+                    <button type="button" id="tixCalNextBtn" class="tix-cal-nav-btn" title="Bulan Selanjutnya"
+                        aria-label="Bulan Selanjutnya">
                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                     </button>
-                    <button type="button" id="tixCalCloseBtn" class="tix-cal-close-btn" title="Tutup (Esc)" aria-label="Tutup">
+                    <button type="button" id="tixCalCloseBtn" class="tix-cal-close-btn" title="Tutup (Esc)"
+                        aria-label="Tutup">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2648,15 +2682,15 @@
                     : `<span class="tix-cal-dot" style="opacity: 0; pointer-events:none;"></span>`;
 
                 html += `
-                        <div class="${classes}"
-                             data-date="${escapeHtml(dateStr)}"
-                             role="button"
-                             tabindex="0"
-                             title="${hasEvents ? escapeHtml(tixEventsByDate[dateStr].length + ' event terjadwal') : ''}">
-                            <span class="tix-cal-day-num" style="pointer-events:none;">${escapeHtml(dNumStr)}</span>
-                            ${dotHtml}
-                        </div>
-                    `;
+                            <div class="${classes}"
+                                 data-date="${escapeHtml(dateStr)}"
+                                 role="button"
+                                 tabindex="0"
+                                 title="${hasEvents ? escapeHtml(tixEventsByDate[dateStr].length + ' event terjadwal') : ''}">
+                                <span class="tix-cal-day-num" style="pointer-events:none;">${escapeHtml(dNumStr)}</span>
+                                ${dotHtml}
+                            </div>
+                        `;
             }
 
             grid.innerHTML = html;
@@ -2705,16 +2739,16 @@
 
             if (events.length === 0) {
                 listEl.innerHTML = `
-                        <div class="tix-cal-empty-box">
-                            <svg width="26" height="26" fill="none" stroke="#CBD5E1" stroke-width="1.8" viewBox="0 0 24 24" style="margin: 0 auto 0.4rem; display: block;">
-                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                <line x1="16" y1="2" x2="16" y2="6"></line>
-                                <line x1="8" y1="2" x2="8" y2="6"></line>
-                                <line x1="3" y1="10" x2="21" y2="10"></line>
-                            </svg>
-                            <span>Belum ada jadwal event pada tanggal ini.</span>
-                        </div>
-                    `;
+                            <div class="tix-cal-empty-box">
+                                <svg width="26" height="26" fill="none" stroke="#CBD5E1" stroke-width="1.8" viewBox="0 0 24 24" style="margin: 0 auto 0.4rem; display: block;">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                                <span>Belum ada jadwal event pada tanggal ini.</span>
+                            </div>
+                        `;
                 return;
             }
 
@@ -2724,42 +2758,42 @@
                 const targetUrl = safeUrl(ev.url);
                 const timePart = ev.time_formatted ? ' · ' + escapeHtml(ev.time_formatted) : '';
                 html += `
-                        <div class="tix-cal-event-card">
-                            <div class="tix-cal-event-thumb">
-                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ev.title)}" loading="lazy">
-                            </div>
-                            <div class="tix-cal-event-body">
-                                <h5 class="tix-cal-event-name" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</h5>
-                                <div class="tix-cal-event-meta">
-                                    <div class="tix-cal-meta-row" title="Waktu">
-                                        <svg width="12" height="12" fill="none" stroke="#16A34A" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                                            <line x1="16" y1="2" x2="16" y2="6" />
-                                            <line x1="8" y1="2" x2="8" y2="6" />
-                                            <line x1="3" y1="10" x2="21" y2="10" />
-                                        </svg>
-                                        <span>${escapeHtml(ev.date_formatted)}${timePart}</span>
+                            <div class="tix-cal-event-card">
+                                <div class="tix-cal-event-thumb">
+                                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ev.title)}" loading="lazy">
+                                </div>
+                                <div class="tix-cal-event-body">
+                                    <h5 class="tix-cal-event-name" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</h5>
+                                    <div class="tix-cal-event-meta">
+                                        <div class="tix-cal-meta-row" title="Waktu">
+                                            <svg width="12" height="12" fill="none" stroke="#16A34A" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                                <line x1="16" y1="2" x2="16" y2="6" />
+                                                <line x1="8" y1="2" x2="8" y2="6" />
+                                                <line x1="3" y1="10" x2="21" y2="10" />
+                                            </svg>
+                                            <span>${escapeHtml(ev.date_formatted)}${timePart}</span>
+                                        </div>
+                                        <div class="tix-cal-meta-row" title="Lokasi / Venue">
+                                            <svg width="12" height="12" fill="none" stroke="#EF4444" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
+                                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                                <circle cx="12" cy="10" r="3" />
+                                            </svg>
+                                            <span>${escapeHtml(ev.location)}</span>
+                                        </div>
                                     </div>
-                                    <div class="tix-cal-meta-row" title="Lokasi / Venue">
-                                        <svg width="12" height="12" fill="none" stroke="#EF4444" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
-                                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                                            <circle cx="12" cy="10" r="3" />
-                                        </svg>
-                                        <span>${escapeHtml(ev.location)}</span>
+                                    <div class="tix-cal-event-footer">
+                                        <span class="tix-cal-event-price">${escapeHtml(ev.price)}</span>
+                                        <a href="${escapeHtml(targetUrl)}" class="tix-cal-btn-curved">
+                                            <span>Beli Tiket</span>
+                                            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                                <path d="M5 12h14m-7-7l7 7-7 7" />
+                                            </svg>
+                                        </a>
                                     </div>
                                 </div>
-                                <div class="tix-cal-event-footer">
-                                    <span class="tix-cal-event-price">${escapeHtml(ev.price)}</span>
-                                    <a href="${escapeHtml(targetUrl)}" class="tix-cal-btn-curved">
-                                        <span>Beli Tiket</span>
-                                        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                            <path d="M5 12h14m-7-7l7 7-7 7" />
-                                        </svg>
-                                    </a>
-                                </div>
                             </div>
-                        </div>
-                    `;
+                        `;
             });
 
             listEl.innerHTML = html;
@@ -2964,14 +2998,14 @@
                         tixHasMore = false;
                         if (grid) {
                             grid.innerHTML = `
-                                                <div class="tix-empty-card">
-                                                    <div style="width: 52px; height: 52px; border-radius: 50%; background: #F1F5F9; display: inline-flex; align-items: center; justify-content: center; color: #94A3B8; margin-bottom: 0.75rem;">
-                                                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                                    <div class="tix-empty-card">
+                                                        <div style="width: 52px; height: 52px; border-radius: 50%; background: #F1F5F9; display: inline-flex; align-items: center; justify-content: center; color: #94A3B8; margin-bottom: 0.75rem;">
+                                                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                                        </div>
+                                                        <h4 style="margin: 0 0 0.35rem; font-size: 1rem; font-weight: 700; color: #0F172A;">Tidak Ada Tiket Ditemukan</h4>
+                                                        <p style="margin: 0; font-size: 0.8rem; color: #64748B;">Coba kata kunci lain atau klik kategori Semua Event.</p>
                                                     </div>
-                                                    <h4 style="margin: 0 0 0.35rem; font-size: 1rem; font-weight: 700; color: #0F172A;">Tidak Ada Tiket Ditemukan</h4>
-                                                    <p style="margin: 0; font-size: 0.8rem; color: #64748B;">Coba kata kunci lain atau klik kategori Semua Event.</p>
-                                                </div>
-                                            `;
+                                                `;
                         }
                     } else {
                         tixHasMore = false;

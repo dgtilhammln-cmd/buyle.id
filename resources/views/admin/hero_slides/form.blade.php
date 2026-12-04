@@ -284,7 +284,7 @@
             } else if (val === 'partner') {
                 hint.innerHTML = '🤝 <strong>Media Partner TIX:</strong> Logo sponsor/mitra akan tampil di baris bawah hero banner /tix. Upload logo transparan (SVG/PNG). Judul/title = Nama Brand.';
             } else if (val === 'eo_partner') {
-                hint.innerHTML = '🎪 <strong>Event Partner TIX (Maks 10):</strong> Logo Event Organizer/Instansi akan tampil di kolom Our Event Partner dengan animasi gerak ke kiri. Upload logo transparan (PNG/SVG). Judul = Nama EO/Instansi.';
+                hint.innerHTML = '🎪 <strong>Event Partner TIX (Maks 10):</strong> Logo Event Organizer/Instansi akan tampil di kolom Our Event Partner (/tix). Statis sejajar untuk 1–5 logo, otomatis animasi gerak ke kiri jika lebih dari 5 logo. Upload logo transparan (SVG/PNG). Judul/title = Nama Brand.';
             } else {
                 hint.innerHTML = '📌 <strong>Banner Samping:</strong> Banner tetap di samping kanan hero slider.';
             }

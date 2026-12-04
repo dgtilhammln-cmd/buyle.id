@@ -434,18 +434,12 @@
                 @endif
             </div>
             <p class="banner-card-desc">
-                Kelola logo Event Partner / instansi resmi yang tampil di kolom <strong>Our Event Partner</strong> di Buyle TIX (/tix) dengan animasi marquee gerak ke kiri. Wajib lebih dari 1 logo (maksimal 10 logo). Format PNG/SVG transparan direkomendasikan.
+                Kelola logo Event Partner / instansi resmi yang tampil di kolom <strong>Our Event Partner</strong> di Buyle TIX (/tix), sama seperti Media Partner. Jika 1–5 logo akan tampil statis sejajar; jika lebih dari 5 logo (maksimal 10) akan otomatis bergerak ke kiri (smooth slow marquee). Format transparan PNG atau SVG direkomendasikan.
             </p>
-
-            @if($eoCount < 2)
-                <div style="margin-bottom:0.85rem; padding:0.65rem 0.9rem; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:0.76rem; font-weight:600;">
-                    Minimal 2 logo Event Partner disarankan (maksimal 10) agar animasi marquee gerak ke kiri tampil bervariasi dan optimal.
-                </div>
-            @endif
 
             @if($eoPartnerSlides->isEmpty())
                 <div style="text-align:center; padding:1.5rem; background:#f8fafc; border-radius:12px; border:1.5px dashed #e2e8f0;">
-                    <p style="margin:0; font-size:0.82rem; color:#94a3b8; font-weight:600;">Belum ada logo Event Partner manual. Klik "+ Tambah Logo Event Partner" untuk menambahkan (2–10 logo).</p>
+                    <p style="margin:0; font-size:0.82rem; color:#94a3b8; font-weight:600;">Belum ada logo Event Partner manual. Klik "+ Tambah Logo Event Partner" untuk menambahkan (maks 10 logo).</p>
                 </div>
             @else
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
