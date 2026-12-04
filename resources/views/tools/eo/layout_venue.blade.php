@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $seo['title'] ?? 'Desainer Layout Venue Event 2D & 3D Gratis - Buyle Tools')
+@section('title', $seo['title'] ?? 'Desainer Layout Venue Event 2D, 3D & Street View Gratis - Buyle Tools')
 
 @section('content')
 @include('tools.partials._eo_tools_styles')
@@ -8,7 +8,7 @@
 <style>
     .lv-workspace {
         display: grid;
-        grid-template-columns: 290px 1fr;
+        grid-template-columns: 295px 1fr;
         gap: 1.25rem;
         align-items: start;
     }
@@ -51,6 +51,7 @@
     .lv-canvas {
         position: relative;
         width: 100%;
+        margin: 0 auto;
         background-color: #ffffff;
         background-image:
             linear-gradient(to right, #f1f5f9 1px, transparent 1px),
@@ -62,8 +63,17 @@
         touch-action: none;
         user-select: none;
     }
+    .lv-blueprint-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+    }
     .lv-item {
         position: absolute;
+        z-index: 5;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -75,8 +85,8 @@
         font-weight: 700;
         padding: 0.2rem;
         line-height: 1.15;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-        border: 1.5px solid rgba(15, 23, 42, 0.25);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+        border: 1.5px solid rgba(15, 23, 42, 0.28);
         touch-action: none;
     }
     .lv-item.selected {
@@ -86,7 +96,6 @@
     }
     .lv-item small { font-size: 0.6rem; opacity: 0.85; font-weight: 600; }
 
-    /* 2D Architectural Hints */
     .lv-item[data-type="tenda"]::after,
     .lv-item[data-type="backstage"]::after {
         content: '';
@@ -147,6 +156,60 @@
     .lv-ctx-btn:hover { background: #f1f5f9; color: #0f172a; }
     .lv-ctx-btn.danger { color: #dc2626; }
     .lv-ctx-btn.danger:hover { background: #fef2f2; }
+
+    /* 3D Camera POV & Walk D-Pad Controls */
+    .lv-3d-pov-bar {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+        padding: 0.5rem 0.65rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+    .lv-3d-pov-bar.show { display: flex; }
+    .lv-walk-pad {
+        position: absolute;
+        bottom: 0.85rem;
+        left: 0.85rem;
+        z-index: 8;
+        display: none;
+        grid-template-columns: repeat(3, 38px);
+        grid-template-rows: repeat(2, 38px);
+        gap: 4px;
+        pointer-events: auto;
+    }
+    .lv-walk-pad.show { display: grid; }
+    .lv-walk-btn {
+        background: rgba(24, 24, 27, 0.84);
+        color: #ffffff;
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 0.85rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        touch-action: none;
+    }
+    .lv-walk-btn:active { background: #1eb349; color: #ffffff; }
+
+    .lv-floor-tabs {
+        display: none;
+        align-items: center;
+        gap: 0.35rem;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        padding: 3px;
+        border-radius: 10px;
+    }
+    .lv-floor-tabs.show { display: inline-flex; }
+
     @media (max-width: 960px) {
         .lv-workspace { grid-template-columns: 1fr; }
     }
@@ -173,9 +236,9 @@
     @include('tools.partials._eo_tools_switcher', ['activeTool' => 'tools.layout_venue'])
 
     <section class="convert-hero">
-        <h1 class="convert-hero-title">Desainer Layout Venue Event 2D &amp; 3D Skala Meter</h1>
+        <h1 class="convert-hero-title">Desainer Layout Venue 2D, 3D &amp; Street View Gratis</h1>
         <p class="convert-hero-desc">
-            Susun tata letak panggung rigging, FOH, tenda sarnafil putih, backstage artis, mushola, pos PMI, unit damkar, gate QR, hingga jalur evakuasi langsung dalam satuan meter lalu lihat simulasi 3D interaktifnya.
+            Susun denah event dalam ukuran meter asli atau pilih blueprint resmi <strong>Jatim Expo Surabaya (Lantai 1 &amp; 2)</strong>, putar &amp; edit via klik kanan, lalu jelajahi venue bak Street View dengan kamera di belakang karakter atau POV mata manusia.
         </p>
     </section>
 
@@ -183,16 +246,21 @@
         <div class="convert-main-card">
             <div class="eo-toolbar">
                 <div class="eo-toolbar-group">
-                    <span class="eo-sub-label" style="margin:0;">Template Denah:</span>
-                    <button type="button" class="eo-btn-preset" onclick="loadLayoutPreset('konser')">Festival Lengkap (3D Ready)</button>
+                    <span class="eo-sub-label" style="margin:0;">Template &amp; Venue:</span>
+                    <button type="button" id="presetBtnJx" class="eo-btn-preset" onclick="loadLayoutPreset('jx_expo')">Jatim Expo Surabaya (L1 &amp; L2)</button>
+                    <button type="button" class="eo-btn-preset" onclick="loadLayoutPreset('konser')">Festival Lengkap</button>
                     <button type="button" class="eo-btn-preset" onclick="loadLayoutPreset('seminar')">Seminar Hall</button>
                     <button type="button" class="eo-btn-preset" onclick="loadLayoutPreset('expo')">Expo / Bazar</button>
                     <button type="button" class="eo-btn-preset" onclick="clearLayoutItems()">Kosongkan</button>
                 </div>
                 <div class="eo-toolbar-group no-print">
+                    <div id="lvFloorTabs" class="lv-floor-tabs">
+                        <button type="button" id="btnFloor1" class="eo-mode-btn active" style="padding:0.35rem 0.7rem;" onclick="switchJxFloor(1)">Lantai 1 (Hall A·B·C)</button>
+                        <button type="button" id="btnFloor2" class="eo-mode-btn" style="padding:0.35rem 0.7rem;" onclick="switchJxFloor(2)">Lantai 2 (Mezzanine)</button>
+                    </div>
                     <button type="button" class="eo-btn-primary" onclick="downloadLayoutPng()">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>Unduh Denah (PNG)</span>
+                        <span>Unduh PNG</span>
                     </button>
                 </div>
             </div>
@@ -201,7 +269,10 @@
                 {{-- Left Sidebar: Room Size, Elements Palette, Meter Inspector --}}
                 <div class="lv-sidebar">
                     <div class="eo-panel" style="margin:0;">
-                        <div class="eo-sub-label">Dimensi Venue Keseluruhan (Meter)</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+                            <div class="eo-sub-label" style="margin:0;">Dimensi Venue (Meter)</div>
+                            <span id="lvLockedBadge" class="eo-badge eo-badge-amber" style="display:none;">Skala Tetap JX</span>
+                        </div>
                         <div class="eo-grid-2">
                             <div>
                                 <input type="number" id="lvRoomW" class="eo-input" min="6" max="200" step="1" value="50" onchange="updateRoomSize()">
@@ -236,7 +307,7 @@
 
                     <div class="lv-inspector" id="lvInspector">
                         <div class="eo-sub-label" style="margin-bottom:0.5rem;">Ukuran &amp; Posisi Elemen (Meter)</div>
-                        <p id="lvEmptyInspect" style="font-size:0.76rem; color:#64748b; margin:0;">Ketuk/klik elemen di denah 2D untuk mengubah ukuran meter, memutar 90°, atau menghapus.</p>
+                        <p id="lvEmptyInspect" style="font-size:0.76rem; color:#64748b; margin:0;">Ketuk atau klik kanan elemen di 2D/3D untuk edit ukuran meter, rotasi, duplikat, atau hapus.</p>
                         <div id="lvInspectForm" style="display:none;">
                             <div style="margin-bottom:0.6rem;">
                                 <label class="eo-sub-label" for="insLabel">Nama / Label Elemen</label>
@@ -285,7 +356,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.7rem;">
                             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
                                 <span id="lvDimBadge" class="eo-badge eo-badge-slate">50m × 40m (2.000 m&sup2;)</span>
-                                <span id="lvCanvasHint" style="font-size:0.74rem; color:#64748b; font-weight:600;">Seret elemen di denah 2D atau ketik ukuran meter</span>
+                                <span id="lvCanvasHint" style="font-size:0.74rem; color:#64748b; font-weight:600;">Seret elemen atau klik kanan</span>
                             </div>
                             <div class="eo-mode-switch no-print" role="tablist" aria-label="Pilih mode tampilan denah">
                                 <button type="button" id="lvBtn2d" class="eo-mode-btn active" onclick="setLayoutMode('2d')">
@@ -298,11 +369,32 @@
                                 </button>
                             </div>
                         </div>
+
+                        {{-- 3D Street View / Camera Mode Sub-Bar --}}
+                        <div id="lv3dPovBar" class="lv-3d-pov-bar no-print">
+                            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                                <span class="eo-sub-label" style="margin:0;">Kamera 3D:</span>
+                                <button type="button" id="povBtnOrbit" class="eo-btn-preset active" onclick="set3dCamMode('orbit')">Orbit Bebas</button>
+                                <button type="button" id="povBtnThird" class="eo-btn-preset" onclick="set3dCamMode('third')">Jalan Karakter (3rd Person)</button>
+                                <button type="button" id="povBtnFirst" class="eo-btn-preset" onclick="set3dCamMode('first')">Mata Karakter (1st Person POV)</button>
+                            </div>
+                            <span id="lvPovKeyHint" style="font-size:0.7rem; color:#64748b; font-weight:600;">Seret objek untuk pindah posisi</span>
+                        </div>
+
                         <div id="lvCanvas" class="lv-canvas" style="aspect-ratio: 50 / 40;"></div>
-                        <div id="lv3dStage" class="eo-3d-stage" style="display:none;">
+                        <div id="lv3dStage" class="eo-3d-stage" style="display:none; height:490px;">
                             <div class="eo-3d-hud">
-                                <span class="eo-3d-tip">Seret elemen di lantai • Klik kanan menu cepat • Putar kamera di area kosong</span>
+                                <span id="lv3dHudTip" class="eo-3d-tip">Seret objek untuk pindah • Klik kanan menu cepat • Putar kamera di lantai</span>
                                 <button type="button" class="eo-3d-reset-btn" onclick="resetLayout3dCam()">Reset Kamera</button>
+                            </div>
+                            {{-- Mobile & Desktop Street-View Walk D-Pad --}}
+                            <div id="lvWalkPad" class="lv-walk-pad" aria-label="Kontrol Jalan Karakter">
+                                <span></span>
+                                <button type="button" class="lv-walk-btn" data-dir="fwd" title="Maju (W)">▲</button>
+                                <span></span>
+                                <button type="button" class="lv-walk-btn" data-dir="left" title="Kiri (A)">◀</button>
+                                <button type="button" class="lv-walk-btn" data-dir="back" title="Mundur (S)">▼</button>
+                                <button type="button" class="lv-walk-btn" data-dir="right" title="Kanan (D)">▶</button>
                             </div>
                             <div id="lv3dLoading" class="eo-3d-loading" style="display:none;">Memuat Simulasi Venue 3D...</div>
                         </div>
@@ -329,26 +421,26 @@
 
     <section class="convert-seo-content">
         <div class="convert-guide-section">
-            <h2 class="section-title">Cara Merancang Floor Plan Venue Event 2D &amp; 3D</h2>
-            <p class="section-subtitle">Gunakan satuan meter riil mulai dari panggung rigging, backstage, tenda sarnafil putih, mushola, PMI, hingga damkar</p>
+            <h2 class="section-title">Cara Pakai Mode Street View &amp; Blueprint Jatim Expo Surabaya</h2>
+            <p class="section-subtitle">Uji jarak pandang panggung langsung lewat mata karakter serta susun booth expo secara akurat</p>
             <div class="guide-steps-grid">
                 <div class="guide-step-card">
                     <div class="step-num-badge">1</div>
                     <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
-                    <h3 class="step-title">Atur Ukuran Meter Asli</h3>
-                    <p class="step-desc">Masukkan ukuran lahan atau hall (misal 50m × 40m), lalu ketik langsung lebar dan panjang tiap tenda, panggung, atau booth dalam satuan meter.</p>
+                    <h3 class="step-title">Pilih Venue Custom atau Jatim Expo</h3>
+                    <p class="step-desc">Gunakan ukuran lahan bebas, atau klik template <strong>Jatim Expo Surabaya</strong> untuk langsung mendapat dimensi resmi Hall A (1.440 m&sup2;), Hall B (1.600 m&sup2;), Hall C (1.440 m&sup2;), serta Lantai 2 Mezzanine.</p>
                 </div>
                 <div class="guide-step-card">
                     <div class="step-num-badge">2</div>
-                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3"/></svg></div>
-                    <h3 class="step-title">Lengkapi Zona Keamanan</h3>
-                    <p class="step-desc">Tambahkan area backstage artis, pos medis PMI, unit mobil damkar, mushola, toilet portabel, serta barikade FOH sesuai standar izin keramaian.</p>
+                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                    <h3 class="step-title">Susun &amp; Klik Kanan Elemen</h3>
+                    <p class="step-desc">Tambahkan tenda putih sarnafil, booth, kursi, damkar, PMI, dan mushola, lalu klik kanan atau seret langsung di tampilan 2D maupun 3D.</p>
                 </div>
                 <div class="guide-step-card">
                     <div class="step-num-badge">3</div>
-                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-                    <h3 class="step-title">Tinjau 3D &amp; Unduh PNG</h3>
-                    <p class="step-desc">Beralih ke Mode 3D untuk memverifikasi tinggi panggung rigging, menara FOH, dan tenda sarnafil putih secara nyata sebelum diunduh ke PNG.</p>
+                    <div class="step-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+                    <h3 class="step-title">Jalan di Street View (1st / 3rd POV)</h3>
+                    <p class="step-desc">Aktifkan mode <strong>Jalan Karakter</strong> atau <strong>Mata Karakter (POV)</strong> di Mode 3D memakai tombol WASD atau tombol arah layar HP untuk memeriksa jalur penonton.</p>
                 </div>
             </div>
         </div>
@@ -356,71 +448,98 @@
 </div>
 
 <script>
-const LV_STORAGE_KEY = 'buyle_eo_layout_v2';
+const LV_STORAGE_KEY = 'buyle_eo_layout_v3';
 
-// Real-meter defaults (wm, hm)
 const LV_TYPES = {
-    stage:     { label: 'Panggung Rigging',  wm: 14, hm: 8,  bg: '#18181b', color: '#ffffff', tag: 'STAGE' },
-    foh:       { label: 'FOH Audio/Light',   wm: 6,  hm: 4,  bg: '#475569', color: '#ffffff', tag: 'FOH' },
-    backstage: { label: 'Tenda Backstage',   wm: 12, hm: 5,  bg: '#f1f5f9', color: '#0f172a', tag: 'TENDA' },
-    tenda:     { label: 'Tenda Sarnafil',    wm: 5,  hm: 5,  bg: '#ffffff', color: '#0f172a', tag: 'SARNAFIL' },
-    standing:  { label: 'Area Festival',     wm: 26, hm: 15, bg: '#dcfce7', color: '#166534', tag: 'CROWD' },
-    seat:      { label: 'Blok Kursi VIP',    wm: 12, hm: 8,  bg: '#dbeafe', color: '#1e40af', tag: 'SEATS' },
-    booth:     { label: 'Booth Sponsor',     wm: 4,  hm: 3,  bg: '#fef3c7', color: '#92400e', tag: 'BOOTH' },
-    gate:      { label: 'Gate Check-In QR',  wm: 10, hm: 3,  bg: '#1eb349', color: '#ffffff', tag: 'GATE QR' },
-    mushola:   { label: 'Mushola',           wm: 6,  hm: 5,  bg: '#d1fae5', color: '#065f46', tag: 'MUSHOLA' },
-    pmi:       { label: 'Pos PMI / Medis',   wm: 5,  hm: 5,  bg: '#fee2e2', color: '#991b1b', tag: 'PMI +' },
-    damkar:    { label: 'Unit Damkar',       wm: 8,  hm: 3.5,bg: '#dc2626', color: '#ffffff', tag: 'DAMKAR' },
-    toilet:    { label: 'Toilet Portabel',   wm: 6,  hm: 2.5,bg: '#e0f2fe', color: '#0369a1', tag: 'WC' },
-    barikade:  { label: 'Barikade Besi',     wm: 14, hm: 1,  bg: '#94a3b8', color: '#ffffff', tag: 'MOJO' },
-    exit:      { label: 'Pintu Darurat',     wm: 5,  hm: 2,  bg: '#ffedd5', color: '#c2410c', tag: 'EXIT' }
+    stage:     { label: 'Panggung Rigging',  wm: 14, hm: 8,   bg: '#18181b', color: '#ffffff' },
+    foh:       { label: 'FOH Audio/Light',   wm: 6,  hm: 4,   bg: '#475569', color: '#ffffff' },
+    backstage: { label: 'Tenda Backstage',   wm: 12, hm: 5,   bg: '#f1f5f9', color: '#0f172a' },
+    tenda:     { label: 'Tenda Sarnafil',    wm: 5,  hm: 5,   bg: '#ffffff', color: '#0f172a' },
+    standing:  { label: 'Area Festival',     wm: 26, hm: 15,  bg: '#dcfce7', color: '#166534' },
+    seat:      { label: 'Blok Kursi VIP',    wm: 12, hm: 8,   bg: '#dbeafe', color: '#1e40af' },
+    booth:     { label: 'Booth Sponsor',     wm: 4,  hm: 3,   bg: '#fef3c7', color: '#92400e' },
+    gate:      { label: 'Gate Check-In QR',  wm: 10, hm: 3,   bg: '#1eb349', color: '#ffffff' },
+    mushola:   { label: 'Mushola',           wm: 6,  hm: 5,   bg: '#d1fae5', color: '#065f46' },
+    pmi:       { label: 'Pos PMI / Medis',   wm: 5,  hm: 5,   bg: '#fee2e2', color: '#991b1b' },
+    damkar:    { label: 'Unit Damkar',       wm: 8,  hm: 3.5, bg: '#dc2626', color: '#ffffff' },
+    toilet:    { label: 'Toilet Portabel',   wm: 6,  hm: 2.5, bg: '#e0f2fe', color: '#0369a1' },
+    barikade:  { label: 'Barikade Besi',     wm: 14, hm: 1,   bg: '#94a3b8', color: '#ffffff' },
+    exit:      { label: 'Pintu Darurat',     wm: 5,  hm: 2,   bg: '#ffedd5', color: '#c2410c' }
 };
 
-// Coordinates stored in real METERS (xm, ym, wm, hm)
+// Jatim Expo Surabaya Dimensions: Total Shell 56m (West-East) x 128m (South-North)
+// L1: Meeting Room Selatan (270m2) | Hall C (36x40=1440m2) + Coffee Toffee | Hall B (40x40=1600m2) + Perm Stage (320m2) + Lobby (168m2) | Hall A (36x40=1440m2) + Sopeso | Meeting Room Utara (270m2)
+const JX_DEFAULT_FLOORS = {
+    1: [
+        { id: 101, type: 'standing', label: 'Area Festival Hall B', xm: 12, ym: 48, wm: 28, hm: 32, rot: 0 },
+        { id: 102, type: 'barikade', label: 'Barikade Stage',       xm: 9,  ym: 46, wm: 1,  hm: 36, rot: 0 },
+        { id: 103, type: 'foh',      label: 'FOH Mixer Hall B',     xm: 36, ym: 60, wm: 5,  hm: 8,  rot: 90 },
+        { id: 104, type: 'seat',     label: 'Kursi VIP Hall A',     xm: 12, ym: 92, wm: 26, hm: 20, rot: 0 },
+        { id: 105, type: 'booth',    label: 'Booth Hall C 1',       xm: 12, ym: 16, wm: 6,  hm: 6,  rot: 0 },
+        { id: 106, type: 'booth',    label: 'Booth Hall C 2',       xm: 24, ym: 16, wm: 6,  hm: 6,  rot: 0 },
+        { id: 107, type: 'booth',    label: 'Booth Hall C 3',       xm: 12, ym: 28, wm: 6,  hm: 6,  rot: 0 },
+        { id: 108, type: 'gate',     label: 'Gate Lobby Utama',     xm: 46, ym: 54, wm: 3,  hm: 20, rot: 90 },
+        { id: 109, type: 'pmi',      label: 'Pos PMI Hall B',       xm: 40, ym: 86, wm: 4.5,hm: 4.5,rot: 0 }
+    ],
+    2: [
+        { id: 201, type: 'booth',    label: 'VIP Lounge Lantai 2',  xm: 14, ym: 4,   wm: 14, hm: 5, rot: 0 },
+        { id: 202, type: 'tenda',    label: 'Meja Press / Media',   xm: 46, ym: 56,  wm: 4,  hm: 6, rot: 0 },
+        { id: 203, type: 'mushola',  label: 'Mushola Lantai 2',     xm: 48, ym: 4,   wm: 5,  hm: 5, rot: 0 }
+    ]
+};
+
 const LV_PRESETS = {
+    jx_expo: {
+        venue: 'jx_expo',
+        floor: 1,
+        roomW: 56,
+        roomH: 128,
+        jxFloors: JSON.parse(JSON.stringify(JX_DEFAULT_FLOORS)),
+        items: JSON.parse(JSON.stringify(JX_DEFAULT_FLOORS[1]))
+    },
     konser: {
-        roomW: 50, roomH: 40,
+        venue: 'custom', floor: 1, roomW: 50, roomH: 40,
         items: [
-            { id: 1,  type: 'backstage', label: 'Tenda Backstage Artis', xm: 16, ym: 1.5, wm: 18, hm: 5 },
-            { id: 2,  type: 'stage',     label: 'Panggung Rigging 14x8m', xm: 18, ym: 7,   wm: 14, hm: 8 },
-            { id: 3,  type: 'barikade',  label: 'Barikade Depan',         xm: 16, ym: 15.5,wm: 18, hm: 1 },
-            { id: 4,  type: 'standing',  label: 'Area Festival Standing', xm: 11, ym: 17,  wm: 28, hm: 13 },
-            { id: 5,  type: 'foh',       label: 'FOH Mixer & Lighting',   xm: 22, ym: 30.5,wm: 6,  hm: 4 },
-            { id: 6,  type: 'tenda',     label: 'Tenda Sarnafil Ticketing',xm: 3, ym: 32,  wm: 5,  hm: 5 },
-            { id: 7,  type: 'tenda',     label: 'Tenda Sarnafil Sponsor',  xm: 42, ym: 32,  wm: 5,  hm: 5 },
-            { id: 8,  type: 'booth',     label: 'Booth UMKM 1',           xm: 2,  ym: 18,  wm: 4,  hm: 4 },
-            { id: 9,  type: 'booth',     label: 'Booth UMKM 2',           xm: 2,  ym: 23,  wm: 4,  hm: 4 },
-            { id: 10, type: 'mushola',   label: 'Mushola + Wudhu',        xm: 42, ym: 16,  wm: 6,  hm: 5 },
-            { id: 11, type: 'toilet',    label: 'Toilet Portabel',        xm: 42, ym: 22.5,wm: 6,  hm: 3 },
-            { id: 12, type: 'pmi',       label: 'Pos PMI / Ambulans',     xm: 2,  ym: 7,   wm: 5,  hm: 5 },
-            { id: 13, type: 'damkar',    label: 'Unit Damkar',            xm: 40, ym: 7,   wm: 8,  hm: 3.5 },
-            { id: 14, type: 'exit',      label: 'Pintu Darurat',          xm: 2,  ym: 2,   wm: 5,  hm: 2 },
-            { id: 15, type: 'gate',      label: 'Gate Check-In QR',       xm: 19, ym: 36,  wm: 12, hm: 3 }
+            { id: 1,  type: 'backstage', label: 'Tenda Backstage Artis', xm: 16, ym: 1.5, wm: 18, hm: 5,   rot: 0 },
+            { id: 2,  type: 'stage',     label: 'Panggung Rigging 14x8m', xm: 18, ym: 7,   wm: 14, hm: 8,   rot: 0 },
+            { id: 3,  type: 'barikade',  label: 'Barikade Depan',         xm: 16, ym: 15.5,wm: 18, hm: 1,   rot: 0 },
+            { id: 4,  type: 'standing',  label: 'Area Festival Standing', xm: 11, ym: 17,  wm: 28, hm: 13,  rot: 0 },
+            { id: 5,  type: 'foh',       label: 'FOH Mixer & Lighting',   xm: 22, ym: 30.5,wm: 6,  hm: 4,   rot: 0 },
+            { id: 6,  type: 'tenda',     label: 'Tenda Sarnafil Ticketing',xm: 3, ym: 32,  wm: 5,  hm: 5,   rot: 0 },
+            { id: 7,  type: 'tenda',     label: 'Tenda Sarnafil Sponsor',  xm: 42, ym: 32, wm: 5,  hm: 5,   rot: 0 },
+            { id: 8,  type: 'booth',     label: 'Booth UMKM 1',           xm: 2,  ym: 18,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 9,  type: 'booth',     label: 'Booth UMKM 2',           xm: 2,  ym: 23,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 10, type: 'mushola',   label: 'Mushola + Wudhu',        xm: 42, ym: 16,  wm: 6,  hm: 5,   rot: 0 },
+            { id: 11, type: 'toilet',    label: 'Toilet Portabel',        xm: 42, ym: 22.5,wm: 6,  hm: 3,   rot: 0 },
+            { id: 12, type: 'pmi',       label: 'Pos PMI / Ambulans',     xm: 2,  ym: 7,   wm: 5,  hm: 5,   rot: 0 },
+            { id: 13, type: 'damkar',    label: 'Unit Damkar',            xm: 40, ym: 7,   wm: 8,  hm: 3.5, rot: 0 },
+            { id: 14, type: 'exit',      label: 'Pintu Darurat',          xm: 2,  ym: 2,   wm: 5,  hm: 2,   rot: 0 },
+            { id: 15, type: 'gate',      label: 'Gate Check-In QR',       xm: 19, ym: 36,  wm: 12, hm: 3,   rot: 0 }
         ]
     },
     seminar: {
-        roomW: 26, roomH: 20,
+        venue: 'custom', floor: 1, roomW: 26, roomH: 20,
         items: [
-            { id: 1, type: 'stage', label: 'Panggung Seminar',  xm: 7,  ym: 1.5, wm: 12, hm: 4 },
-            { id: 2, type: 'seat',  label: 'Blok Kursi Kiri',   xm: 3,  ym: 7,   wm: 9,  hm: 8 },
-            { id: 3, type: 'seat',  label: 'Blok Kursi Kanan',  xm: 14, ym: 7,   wm: 9,  hm: 8 },
-            { id: 4, type: 'booth', label: 'Meja Registrasi',   xm: 3,  ym: 16,  wm: 6,  hm: 2.5 },
-            { id: 5, type: 'gate',  label: 'Gate Check-In QR',  xm: 13, ym: 16,  wm: 8,  hm: 2.5 }
+            { id: 1, type: 'stage', label: 'Panggung Seminar',  xm: 7,  ym: 1.5, wm: 12, hm: 4,   rot: 0 },
+            { id: 2, type: 'seat',  label: 'Blok Kursi Kiri',   xm: 3,  ym: 7,   wm: 9,  hm: 8,   rot: 0 },
+            { id: 3, type: 'seat',  label: 'Blok Kursi Kanan',  xm: 14, ym: 7,   wm: 9,  hm: 8,   rot: 0 },
+            { id: 4, type: 'booth', label: 'Meja Registrasi',   xm: 3,  ym: 16,  wm: 6,  hm: 2.5, rot: 0 },
+            { id: 5, type: 'gate',  label: 'Gate Check-In QR',  xm: 13, ym: 16,  wm: 8,  hm: 2.5, rot: 0 }
         ]
     },
     expo: {
-        roomW: 40, roomH: 28,
+        venue: 'custom', floor: 1, roomW: 40, roomH: 28,
         items: [
-            { id: 1, type: 'stage', label: 'Mini Stage Expo', xm: 14, ym: 1.5, wm: 12, hm: 4.5 },
-            { id: 2, type: 'tenda', label: 'Sarnafil Info',   xm: 3,  ym: 2,   wm: 5,  hm: 5 },
-            { id: 3, type: 'booth', label: 'Booth A1',        xm: 3,  ym: 10,  wm: 4,  hm: 4 },
-            { id: 4, type: 'booth', label: 'Booth A2',        xm: 3,  ym: 16,  wm: 4,  hm: 4 },
-            { id: 5, type: 'booth', label: 'Booth B1',        xm: 18, ym: 11,  wm: 4,  hm: 4 },
-            { id: 6, type: 'booth', label: 'Booth B2',        xm: 18, ym: 17,  wm: 4,  hm: 4 },
-            { id: 7, type: 'booth', label: 'Booth C1',        xm: 33, ym: 10,  wm: 4,  hm: 4 },
-            { id: 8, type: 'booth', label: 'Booth C2',        xm: 33, ym: 16,  wm: 4,  hm: 4 },
-            { id: 9, type: 'pmi',   label: 'Pos P3K',         xm: 32, ym: 2,   wm: 5,  hm: 5 },
-            { id: 10,type: 'gate',  label: 'Gerbang Masuk Expo', xm: 13, ym: 23.5, wm: 14, hm: 3 }
+            { id: 1, type: 'stage', label: 'Mini Stage Expo', xm: 14, ym: 1.5, wm: 12, hm: 4.5, rot: 0 },
+            { id: 2, type: 'tenda', label: 'Sarnafil Info',   xm: 3,  ym: 2,   wm: 5,  hm: 5,   rot: 0 },
+            { id: 3, type: 'booth', label: 'Booth A1',        xm: 3,  ym: 10,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 4, type: 'booth', label: 'Booth A2',        xm: 3,  ym: 16,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 5, type: 'booth', label: 'Booth B1',        xm: 18, ym: 11,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 6, type: 'booth', label: 'Booth B2',        xm: 18, ym: 17,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 7, type: 'booth', label: 'Booth C1',        xm: 33, ym: 10,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 8, type: 'booth', label: 'Booth C2',        xm: 33, ym: 16,  wm: 4,  hm: 4,   rot: 0 },
+            { id: 9, type: 'pmi',   label: 'Pos P3K',         xm: 32, ym: 2,   wm: 5,  hm: 5,   rot: 0 },
+            { id: 10,type: 'gate',  label: 'Gerbang Masuk Expo', xm: 13, ym: 23.5, wm: 14, hm: 3, rot: 0 }
         ]
     }
 };
@@ -431,6 +550,13 @@ let lvCurrentMode = '2d';
 let lv3dStage = null;
 let lv3dMeshes = [];
 let lv3dGroupMap = {};
+
+// Street-View / Avatar Walk State
+let lv3dCamMode = 'orbit'; // 'orbit' | 'third' | 'first'
+let lvAvatar = null;
+let lvWalk = { x: 0, z: 10, yaw: 0, pitch: -0.08, speed: 0, phase: 0 };
+const lvKeys = { fwd: false, back: false, left: false, right: false, shift: false };
+let lvWalkAnimId = null;
 
 function loadLvState() {
     try {
@@ -444,6 +570,10 @@ function loadLvState() {
 }
 
 function saveLvState() {
+    if (lvState.venue === 'jx_expo') {
+        lvState.jxFloors = lvState.jxFloors || JSON.parse(JSON.stringify(JX_DEFAULT_FLOORS));
+        lvState.jxFloors[lvState.floor || 1] = lvState.items;
+    }
     try { localStorage.setItem(LV_STORAGE_KEY, JSON.stringify(lvState)); } catch (e) {}
 }
 
@@ -452,7 +582,21 @@ function loadLayoutPreset(key) {
     selectedId = null;
     syncLvInputs();
     renderLayoutCanvas();
-    if (window.eoShowToast) window.eoShowToast('Template layout dimuat');
+    if (lvCurrentMode === '3d') resetLayout3dCam();
+    if (window.eoShowToast) window.eoShowToast(key === 'jx_expo' ? 'Blueprint Jatim Expo Surabaya dimuat' : 'Template layout dimuat');
+}
+
+function switchJxFloor(floorNum) {
+    if (lvState.venue !== 'jx_expo') return;
+    lvState.jxFloors = lvState.jxFloors || JSON.parse(JSON.stringify(JX_DEFAULT_FLOORS));
+    lvState.jxFloors[lvState.floor || 1] = lvState.items;
+    lvState.floor = floorNum;
+    lvState.items = lvState.jxFloors[floorNum] || [];
+    selectedId = null;
+    syncLvInputs();
+    renderLayoutCanvas();
+    if (lvCurrentMode === '3d' && lv3dCamMode === 'orbit') resetLayout3dCam();
+    if (window.eoShowToast) window.eoShowToast('Beralih ke Lantai ' + floorNum + ' Jatim Expo');
 }
 
 function clearLayoutItems() {
@@ -462,14 +606,32 @@ function clearLayoutItems() {
 }
 
 function syncLvInputs() {
-    document.getElementById('lvRoomW').value = lvState.roomW;
-    document.getElementById('lvRoomH').value = lvState.roomH;
+    const isJx = lvState.venue === 'jx_expo';
+    const rwInput = document.getElementById('lvRoomW');
+    const rhInput = document.getElementById('lvRoomH');
+    rwInput.value = lvState.roomW;
+    rhInput.value = lvState.roomH;
+    rwInput.disabled = isJx;
+    rhInput.disabled = isJx;
+
+    document.getElementById('lvLockedBadge').style.display = isJx ? 'inline-flex' : 'none';
+    document.getElementById('presetBtnJx').classList.toggle('active', isJx);
+    document.getElementById('lvFloorTabs').classList.toggle('show', isJx);
+    if (isJx) {
+        document.getElementById('btnFloor1').classList.toggle('active', (lvState.floor || 1) === 1);
+        document.getElementById('btnFloor2').classList.toggle('active', (lvState.floor || 1) === 2);
+    }
+
     const canvas = document.getElementById('lvCanvas');
     canvas.style.aspectRatio = lvState.roomW + ' / ' + lvState.roomH;
-    document.getElementById('lvDimBadge').textContent = lvState.roomW + 'm × ' + lvState.roomH + 'm (' + (lvState.roomW * lvState.roomH).toLocaleString('id-ID') + ' m²)';
+    canvas.style.maxWidth = isJx ? '560px' : '100%';
+
+    const floorSuffix = isJx ? ` • Lantai ${lvState.floor || 1}` : '';
+    document.getElementById('lvDimBadge').textContent = `${lvState.roomW}m × ${lvState.roomH}m (${(lvState.roomW * lvState.roomH).toLocaleString('id-ID')} m²)${floorSuffix}`;
 }
 
 function updateRoomSize() {
+    if (lvState.venue === 'jx_expo') return;
     lvState.roomW = Math.max(6, Math.min(200, Number(document.getElementById('lvRoomW').value) || 50));
     lvState.roomH = Math.max(6, Math.min(200, Number(document.getElementById('lvRoomH').value) || 40));
     lvState.items.forEach(item => {
@@ -489,13 +651,10 @@ function addLayoutEl(typeKey) {
     const hm = Math.min(t.hm, lvState.roomH);
     const id = Date.now() + Math.floor(Math.random() * 100);
     lvState.items.push({
-        id: id,
-        type: typeKey,
-        label: t.label,
+        id: id, type: typeKey, label: t.label,
         xm: Math.max(0, Number(((lvState.roomW - wm) / 2).toFixed(1))),
         ym: Math.max(0, Number(((lvState.roomH - hm) / 2).toFixed(1))),
-        wm: wm,
-        hm: hm
+        wm: wm, hm: hm, rot: 0
     });
     selectedId = id;
     renderLayoutCanvas();
@@ -575,9 +734,74 @@ function deleteSelectedEl() {
     renderLayoutCanvas();
 }
 
+// 2D Blueprint Underlay for JX Jatim Expo (Matches L1 & L2 Uploaded Drawings 100%)
+function getJxBlueprintSvg(floorNum) {
+    if (floorNum === 2) {
+        return `<svg class="lv-blueprint-svg" viewBox="0 0 56 128" preserveAspectRatio="none">
+            <rect x="0" y="0" width="56" height="128" fill="#f8fafc"/>
+            <!-- Open Void Looking Down to Lantai 1 Halls -->
+            <rect x="6" y="13" width="38" height="104" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="1.2 1.2" stroke-width="0.3"/>
+            <text x="24" y="64" text-anchor="middle" fill="#94a3b8" font-size="2.6" font-weight="700">OPEN ATRIUM (PANDANGAN KE HALL A·B·C LANTAI 1)</text>
+            <!-- South Orange Mezzanine (45m x 10m) -->
+            <path d="M 7,12 L 45,12 L 45,3 L 7,3 Z" fill="#f59e0b" fill-opacity="0.72" stroke="#18181b" stroke-width="0.35"/>
+            <path d="M 12,3 Q 27,-1 43,3" fill="none" stroke="#334155" stroke-width="0.45"/>
+            <text x="26" y="8" text-anchor="middle" fill="#18181b" font-size="1.9" font-weight="800">MEZZANINE SELATAN (45m × 10m)</text>
+            <!-- Top-Right Mushola (6m x 10m) -->
+            <rect x="45.5" y="3" width="7.5" height="9" fill="#dcfce7" stroke="#15803d" stroke-width="0.35"/>
+            <text x="49.2" y="8" text-anchor="middle" fill="#15803d" font-size="1.6" font-weight="800">MUSHOLLA</text>
+            <!-- East Mezzanine Corridor (40m - 24m - 40m) -->
+            <rect x="44" y="12" width="8.5" height="40" fill="#f59e0b" fill-opacity="0.72" stroke="#18181b" stroke-width="0.3"/>
+            <rect x="44" y="52" width="8.5" height="24" fill="#f59e0b" fill-opacity="0.82" stroke="#18181b" stroke-width="0.3"/>
+            <path d="M 44,54 Q 40,64 44,74" fill="#94a3b8" stroke="#18181b" stroke-width="0.3"/>
+            <rect x="44" y="76" width="8.5" height="41" fill="#f59e0b" fill-opacity="0.72" stroke="#18181b" stroke-width="0.3"/>
+            <text x="48.5" y="32" text-anchor="middle" fill="#18181b" font-size="1.7" font-weight="700" transform="rotate(-90 48.5 32)">BALKON TIMUR (40m)</text>
+            <text x="48.5" y="64" text-anchor="middle" fill="#18181b" font-size="1.7" font-weight="800" transform="rotate(-90 48.5 64)">ATRIUM BALCONY (24m)</text>
+            <text x="48.5" y="96" text-anchor="middle" fill="#18181b" font-size="1.7" font-weight="700" transform="rotate(-90 48.5 96)">BALKON TIMUR (40m)</text>
+            <!-- North Gray Mezzanine -->
+            <rect x="7" y="117" width="44" height="8" fill="#94a3b8" fill-opacity="0.7" stroke="#18181b" stroke-width="0.35"/>
+            <text x="29" y="121.5" text-anchor="middle" fill="#0f172a" font-size="1.9" font-weight="800">MEZZANINE UTARA</text>
+        </svg>`;
+    }
+    return `<svg class="lv-blueprint-svg" viewBox="0 0 56 128" preserveAspectRatio="none">
+        <rect x="0" y="0" width="56" height="128" fill="#ffffff"/>
+        <!-- Meeting Room Selatan (270m2) -->
+        <path d="M 8,10 L 45,10 L 45,3 Q 26,0 8,3 Z" fill="#fef08a" stroke="#18181b" stroke-width="0.35"/>
+        <text x="26.5" y="7.2" text-anchor="middle" fill="#0f172a" font-size="2" font-weight="800">MEETING ROOM SELATAN (270m²)</text>
+        <!-- Hall C (36m x 40m = 1440 m2) -->
+        <rect x="8" y="10" width="37" height="36" fill="#ffffff" stroke="#18181b" stroke-width="0.35"/>
+        <text x="26.5" y="28" text-anchor="middle" fill="#94a3b8" font-size="3.6" font-weight="800">HALL C (1.440 m²)</text>
+        <text x="2.2" y="28" text-anchor="middle" fill="#dc2626" font-size="1.9" font-weight="700" transform="rotate(-90 2.2 28)">36 m</text>
+        <!-- Hall B (39/40m x 40m = 1600 m2) -->
+        <rect x="8" y="46" width="37" height="38" fill="#ffffff" stroke="#18181b" stroke-width="0.35"/>
+        <text x="26.5" y="65" text-anchor="middle" fill="#94a3b8" font-size="3.8" font-weight="800">HALL B (1.600 m²)</text>
+        <!-- Permanent Stage (320m2) -->
+        <path d="M 8,47 L 3,51 L 3,79 L 8,83 Z" fill="#f8fafc" stroke="#1e3a8a" stroke-width="0.45"/>
+        <text x="5.5" y="65" text-anchor="middle" fill="#1e3a8a" font-size="1.6" font-weight="800" transform="rotate(-90 5.5 65)">PERMANENT STAGE (320 m²)</text>
+        <!-- Hall A (36m x 40m = 1440 m2) -->
+        <rect x="8" y="84" width="37" height="34" fill="#ffffff" stroke="#18181b" stroke-width="0.35"/>
+        <text x="26.5" y="101" text-anchor="middle" fill="#94a3b8" font-size="3.6" font-weight="800">HALL A (1.440 m²)</text>
+        <text x="2.2" y="101" text-anchor="middle" fill="#dc2626" font-size="1.9" font-weight="700" transform="rotate(-90 2.2 101)">36 m</text>
+        <!-- Coffee Toffee, Lobby (168m2), Sopeso East Strip -->
+        <rect x="45" y="12" width="7.5" height="33" fill="#fef08a" stroke="#18181b" stroke-width="0.3"/>
+        <text x="48.8" y="28" text-anchor="middle" fill="#0f172a" font-size="1.7" font-weight="800" transform="rotate(-90 48.8 28)">COFFEE TOFFEE</text>
+        <rect x="45" y="45" width="7.5" height="39" fill="#f1f5f9" stroke="#18181b" stroke-width="0.3"/>
+        <text x="48.8" y="65" text-anchor="middle" fill="#64748b" font-size="1.8" font-weight="800" transform="rotate(-90 48.8 65)">LOBBY (168 m²) · 38.8m</text>
+        <rect x="45" y="84" width="7.5" height="33" fill="#fef08a" stroke="#18181b" stroke-width="0.3"/>
+        <text x="48.8" y="101" text-anchor="middle" fill="#0f172a" font-size="1.7" font-weight="800" transform="rotate(-90 48.8 101)">SOPESO</text>
+        <!-- Toilets -->
+        <rect x="46" y="4" width="6.5" height="7" fill="#ffffff" stroke="#18181b" stroke-width="0.3"/>
+        <text x="49.2" y="8" text-anchor="middle" fill="#475569" font-size="1.3" font-weight="700">TOILET</text>
+        <rect x="46" y="118" width="6.5" height="7" fill="#ffffff" stroke="#18181b" stroke-width="0.3"/>
+        <text x="49.2" y="122" text-anchor="middle" fill="#475569" font-size="1.3" font-weight="700">TOILET</text>
+        <!-- Meeting Room Utara (270m2) -->
+        <path d="M 8,118 L 45,118 L 45,125 Q 26,128 8,125 Z" fill="#fef08a" stroke="#18181b" stroke-width="0.35"/>
+        <text x="26.5" y="122.2" text-anchor="middle" fill="#0f172a" font-size="2" font-weight="800">MEETING ROOM UTARA (270m²)</text>
+    </svg>`;
+}
+
 function renderLayoutCanvasDomOnly() {
     const canvas = document.getElementById('lvCanvas');
-    canvas.innerHTML = '';
+    canvas.innerHTML = lvState.venue === 'jx_expo' ? getJxBlueprintSvg(lvState.floor || 1) : '';
     lvState.items.forEach(item => {
         const meta = LV_TYPES[item.type] || LV_TYPES.booth;
         const div = document.createElement('div');
@@ -664,10 +888,8 @@ function showLvContextMenu(clientX, clientY, item) {
     menu.classList.add('show');
     const mw = menu.offsetWidth || 215;
     const mh = menu.offsetHeight || 220;
-    const left = Math.min(window.innerWidth - mw - 12, Math.max(10, clientX));
-    const top = Math.min(window.innerHeight - mh - 12, Math.max(10, clientY));
-    menu.style.left = left + 'px';
-    menu.style.top = top + 'px';
+    menu.style.left = Math.min(window.innerWidth - mw - 12, Math.max(10, clientX)) + 'px';
+    menu.style.top = Math.min(window.innerHeight - mh - 12, Math.max(10, clientY)) + 'px';
 }
 
 function hideLvContextMenu() {
@@ -703,8 +925,9 @@ function setLayoutMode(mode) {
     document.getElementById('lvBtn3d').classList.toggle('active', mode === '3d');
     document.getElementById('lvCanvas').style.display = mode === '2d' ? 'block' : 'none';
     document.getElementById('lv3dStage').style.display = mode === '3d' ? 'block' : 'none';
+    document.getElementById('lv3dPovBar').classList.toggle('show', mode === '3d');
     document.getElementById('lvCanvasHint').textContent = mode === '3d'
-        ? 'Seret objek 3D langsung, atau klik kanan untuk edit/rotasi/duplikat'
+        ? 'Seret objek 3D, klik kanan aksi, atau jelajahi mode Street View'
         : 'Seret elemen di denah 2D atau klik kanan untuk aksi cepat';
 
     if (mode === '3d') {
@@ -715,17 +938,207 @@ function setLayoutMode(mode) {
             if (!lv3dStage) {
                 const container = document.getElementById('lv3dStage');
                 const d = Math.max(lvState.roomW, lvState.roomH);
-                lv3dStage = buyleCreateThreeStage(container, [d * 0.52, d * 0.65, d * 0.88]);
+                lv3dStage = buyleCreateThreeStage(container, [d * 0.52, d * 0.55, d * 0.8]);
                 attach3dInteractions(container);
+                initWalkControls(container);
             }
             renderLayout3d();
+            if (lv3dCamMode === 'orbit') resetLayout3dCam();
         });
+    } else {
+        set3dCamMode('orbit');
     }
+}
+
+function set3dCamMode(mode) {
+    lv3dCamMode = mode;
+    document.getElementById('povBtnOrbit').classList.toggle('active', mode === 'orbit');
+    document.getElementById('povBtnThird').classList.toggle('active', mode === 'third');
+    document.getElementById('povBtnFirst').classList.toggle('active', mode === 'first');
+
+    const isWalk = (mode === 'third' || mode === 'first');
+    document.getElementById('lvWalkPad').classList.toggle('show', isWalk);
+    document.getElementById('lv3dHudTip').textContent = isWalk
+        ? 'Tombol WASD / Panah untuk jalan • Seret layar untuk tengok 360°'
+        : 'Seret objek untuk pindah • Klik kanan menu cepat • Putar kamera di lantai';
+    document.getElementById('lvPovKeyHint').textContent = isWalk
+        ? (mode === 'first' ? 'Kamera di mata karakter (1.68m)' : 'Kamera di belakang karakter')
+        : 'Seret objek untuk pindah posisi';
+
+    if (!lv3dStage) return;
+    lv3dStage.controls.enabled = !isWalk;
+
+    if (isWalk) {
+        if (!lvAvatar) lvAvatar = build3dCharacter();
+        if (!lv3dStage.scene.children.includes(lvAvatar.group)) lv3dStage.scene.add(lvAvatar.group);
+        lvAvatar.group.visible = (mode === 'third');
+        const floorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
+        if (lvState.venue === 'jx_expo' && lvState.floor === 2) {
+            lvWalk.x = 20; lvWalk.z = 0; // Start on L2 East Balcony looking down into Hall B
+            lvWalk.yaw = Math.PI / 2;
+        } else {
+            lvWalk.x = 0; lvWalk.z = Math.min(18, lvState.roomH * 0.25);
+            lvWalk.yaw = 0;
+        }
+        lvWalk.pitch = -0.06;
+        lvAvatar.group.position.set(lvWalk.x, floorY, lvWalk.z);
+        startWalkLoop();
+    } else {
+        if (lvAvatar) lvAvatar.group.visible = false;
+        stopWalkLoop();
+        resetLayout3dCam();
+    }
+}
+
+function build3dCharacter() {
+    const THREE = window.THREE;
+    const grp = new THREE.Group();
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.6 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0xb4e33d, emissive: 0x1eb349, emissiveIntensity: 0.2 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.7 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), skinMat);
+    head.position.y = 1.58; head.castShadow = true; grp.add(head);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.08), accentMat);
+    visor.position.set(0, 1.6, -0.2); grp.add(visor);
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.64, 0.32), bodyMat);
+    torso.position.y = 1.04; torso.castShadow = true; grp.add(torso);
+
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.04), accentMat);
+    badge.position.set(0, 1.12, 0.17); grp.add(badge);
+
+    const legGeo = new THREE.BoxGeometry(0.2, 0.68, 0.22);
+    const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.14, 0.36, 0); legL.castShadow = true;
+    const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.14, 0.36, 0); legR.castShadow = true;
+
+    const armGeo = new THREE.BoxGeometry(0.16, 0.58, 0.18);
+    const armL = new THREE.Mesh(armGeo, bodyMat); armL.position.set(-0.38, 1.04, 0);
+    const armR = new THREE.Mesh(armGeo, bodyMat); armR.position.set(0.38, 1.04, 0);
+    grp.add(legL, legR, armL, armR);
+
+    return { group: grp, legL, legR, armL, armR };
+}
+
+function initWalkControls(container) {
+    // Keyboard movement when in 3rd / 1st Person
+    document.addEventListener('keydown', function (e) {
+        if (lvCurrentMode !== '3d' || lv3dCamMode === 'orbit') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.code === 'KeyW' || e.code === 'ArrowUp')    { lvKeys.fwd = true; e.preventDefault(); }
+        if (e.code === 'KeyS' || e.code === 'ArrowDown')  { lvKeys.back = true; e.preventDefault(); }
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft')  { lvKeys.left = true; e.preventDefault(); }
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') { lvKeys.right = true; e.preventDefault(); }
+        if (e.key === 'Shift') lvKeys.shift = true;
+    });
+    document.addEventListener('keyup', function (e) {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp')    lvKeys.fwd = false;
+        if (e.code === 'KeyS' || e.code === 'ArrowDown')  lvKeys.back = false;
+        if (e.code === 'KeyA' || e.code === 'ArrowLeft')  lvKeys.left = false;
+        if (e.code === 'KeyD' || e.code === 'ArrowRight') lvKeys.right = false;
+        if (e.key === 'Shift') lvKeys.shift = false;
+    });
+
+    // Touch / Mouse D-Pad
+    document.querySelectorAll('.lv-walk-btn').forEach(btn => {
+        const dir = btn.dataset.dir;
+        const on = (e) => { e.preventDefault(); e.stopPropagation(); lvKeys[dir] = true; };
+        const off = (e) => { e.preventDefault(); lvKeys[dir] = false; };
+        btn.addEventListener('pointerdown', on);
+        btn.addEventListener('pointerup', off);
+        btn.addEventListener('pointercancel', off);
+        btn.addEventListener('pointerleave', off);
+    });
+
+    // Look around with pointer drag inside walk mode
+    let looking = false, lastX = 0, lastY = 0;
+    container.addEventListener('pointerdown', function (e) {
+        if (lvCurrentMode !== '3d' || lv3dCamMode === 'orbit' || e.button !== 0) return;
+        if (e.target.closest('.lv-walk-pad') || e.target.closest('.eo-3d-reset-btn')) return;
+        looking = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', function (e) {
+        if (!looking || lv3dCamMode === 'orbit') return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        lvWalk.yaw -= dx * 0.0055;
+        lvWalk.pitch = Math.max(-0.85, Math.min(0.65, lvWalk.pitch - dy * 0.004));
+    });
+    window.addEventListener('pointerup', function () { looking = false; });
+}
+
+function startWalkLoop() {
+    if (lvWalkAnimId) return;
+    let prev = performance.now();
+    function step(now) {
+        if (lv3dCamMode === 'orbit' || !lv3dStage) { lvWalkAnimId = null; return; }
+        const dt = Math.min(0.05, (now - prev) / 1000);
+        prev = now;
+
+        const moveSpd = (lvKeys.shift ? 11 : 6.2) * dt;
+        const fwdX = -Math.sin(lvWalk.yaw), fwdZ = -Math.cos(lvWalk.yaw);
+        const rgtX = Math.cos(lvWalk.yaw),  rgtZ = -Math.sin(lvWalk.yaw);
+
+        let moved = false;
+        if (lvKeys.fwd)   { lvWalk.x += fwdX * moveSpd; lvWalk.z += fwdZ * moveSpd; moved = true; }
+        if (lvKeys.back)  { lvWalk.x -= fwdX * moveSpd; lvWalk.z -= fwdZ * moveSpd; moved = true; }
+        if (lvKeys.left)  { lvWalk.x -= rgtX * moveSpd; lvWalk.z -= rgtZ * moveSpd; moved = true; }
+        if (lvKeys.right) { lvWalk.x += rgtX * moveSpd; lvWalk.z += rgtZ * moveSpd; moved = true; }
+
+        const halfW = lvState.roomW / 2 - 0.8;
+        const halfH = lvState.roomH / 2 - 0.8;
+        lvWalk.x = Math.max(-halfW, Math.min(halfW, lvWalk.x));
+        lvWalk.z = Math.max(-halfH, Math.min(halfH, lvWalk.z));
+
+        const floorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
+
+        if (lvAvatar) {
+            lvAvatar.group.position.set(lvWalk.x, floorY, lvWalk.z);
+            lvAvatar.group.rotation.y = lvWalk.yaw;
+            if (moved) {
+                lvWalk.phase += dt * 11;
+                const s = Math.sin(lvWalk.phase) * 0.48;
+                lvAvatar.legL.rotation.x = s; lvAvatar.legR.rotation.x = -s;
+                lvAvatar.armL.rotation.x = -s * 0.8; lvAvatar.armR.rotation.x = s * 0.8;
+            } else {
+                lvAvatar.legL.rotation.x = 0; lvAvatar.legR.rotation.x = 0;
+                lvAvatar.armL.rotation.x = 0; lvAvatar.armR.rotation.x = 0;
+            }
+        }
+
+        const cam = lv3dStage.camera;
+        if (lv3dCamMode === 'first') {
+            cam.position.set(lvWalk.x, floorY + 1.68, lvWalk.z);
+            cam.lookAt(
+                lvWalk.x + Math.cos(lvWalk.pitch) * fwdX * 12,
+                floorY + 1.68 + Math.sin(lvWalk.pitch) * 12,
+                lvWalk.z + Math.cos(lvWalk.pitch) * fwdZ * 12
+            );
+        } else {
+            const distBack = 5.4;
+            cam.position.set(
+                lvWalk.x - fwdX * distBack,
+                floorY + 3.0 - Math.sin(lvWalk.pitch) * 1.8,
+                lvWalk.z - fwdZ * distBack
+            );
+            cam.lookAt(lvWalk.x + fwdX * 4, floorY + 1.45, lvWalk.z + fwdZ * 4);
+        }
+
+        lv3dStage.renderer.render(lv3dStage.scene, cam);
+        lvWalkAnimId = requestAnimationFrame(step);
+    }
+    lvWalkAnimId = requestAnimationFrame(step);
+}
+function stopWalkLoop() {
+    if (lvWalkAnimId) { cancelAnimationFrame(lvWalkAnimId); lvWalkAnimId = null; }
 }
 
 function attach3dInteractions(container) {
     const THREE = window.THREE;
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     let draggingItem = null;
     let dragOffset = { x: 0, z: 0 };
 
@@ -740,32 +1153,24 @@ function attach3dInteractions(container) {
         ray.setFromCamera(mouse, lv3dStage.camera);
         const hits = ray.intersectObjects(lv3dMeshes, false);
         if (!hits.length) return null;
-        // Prefer raised objects over large flat festival floor if overlapped
         const raised = hits.find(h => h.object.userData.lvType !== 'standing');
         const hitObj = (raised || hits[0]).object;
-        const id = hitObj.userData.lvItemId;
-        const item = lvState.items.find(it => it.id === id);
+        const item = lvState.items.find(it => it.id === hitObj.userData.lvItemId);
         return item ? { item, ray } : null;
     }
 
     container.addEventListener('contextmenu', function (e) {
         e.preventDefault();
         const hit = raycastItems(e.clientX, e.clientY);
-        if (hit) {
-            showLvContextMenu(e.clientX, e.clientY, hit.item);
-        } else {
-            hideLvContextMenu();
-        }
+        if (hit) showLvContextMenu(e.clientX, e.clientY, hit.item);
+        else hideLvContextMenu();
     });
 
     container.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0 || lvCurrentMode !== '3d') return;
+        if (e.button !== 0 || lvCurrentMode !== '3d' || lv3dCamMode !== 'orbit') return;
         hideLvContextMenu();
         const hit = raycastItems(e.clientX, e.clientY);
-        if (!hit) {
-            lv3dStage.controls.enabled = true;
-            return;
-        }
+        if (!hit) { lv3dStage.controls.enabled = true; return; }
         selectedId = hit.item.id;
         draggingItem = hit.item;
         lv3dStage.controls.enabled = false;
@@ -773,8 +1178,10 @@ function attach3dInteractions(container) {
         renderInspector();
         renderLayoutCanvasDomOnly();
 
+        const floorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
+        const activePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
         const pt = new THREE.Vector3();
-        hit.ray.ray.intersectPlane(groundPlane, pt);
+        hit.ray.ray.intersectPlane(activePlane, pt);
         const grp = lv3dGroupMap[hit.item.id];
         if (grp && pt) {
             dragOffset.x = grp.position.x - pt.x;
@@ -785,6 +1192,8 @@ function attach3dInteractions(container) {
 
     container.addEventListener('pointermove', function (e) {
         if (!draggingItem || lvCurrentMode !== '3d' || !lv3dStage) return;
+        const floorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
+        const activePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
         const rect = lv3dStage.renderer.domElement.getBoundingClientRect();
         const mouse = new THREE.Vector2(
             ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -793,7 +1202,7 @@ function attach3dInteractions(container) {
         const ray = new THREE.Raycaster();
         ray.setFromCamera(mouse, lv3dStage.camera);
         const pt = new THREE.Vector3();
-        if (!ray.ray.intersectPlane(groundPlane, pt)) return;
+        if (!ray.ray.intersectPlane(activePlane, pt)) return;
 
         const rw = lvState.roomW, rh = lvState.roomH;
         const rawXm = (pt.x + dragOffset.x + rw / 2) - draggingItem.wm / 2;
@@ -803,11 +1212,7 @@ function attach3dInteractions(container) {
 
         const grp = lv3dGroupMap[draggingItem.id];
         if (grp) {
-            grp.position.set(
-                (draggingItem.xm + draggingItem.wm / 2) - rw / 2,
-                0,
-                (draggingItem.ym + draggingItem.hm / 2) - rh / 2
-            );
+            grp.position.set((draggingItem.xm + draggingItem.wm / 2) - rw / 2, floorY, (draggingItem.ym + draggingItem.hm / 2) - rh / 2);
         }
         document.getElementById('insXm').value = draggingItem.xm;
         document.getElementById('insYm').value = draggingItem.ym;
@@ -816,7 +1221,7 @@ function attach3dInteractions(container) {
     function stopDrag(e) {
         if (!draggingItem) return;
         draggingItem = null;
-        if (lv3dStage) lv3dStage.controls.enabled = true;
+        if (lv3dStage && lv3dCamMode === 'orbit') lv3dStage.controls.enabled = true;
         try { container.releasePointerCapture(e.pointerId); } catch (err) {}
         renderLayoutCanvasDomOnly();
         saveLvState();
@@ -828,49 +1233,40 @@ function attach3dInteractions(container) {
 function highlight3dSelection() {
     Object.keys(lv3dGroupMap).forEach(idStr => {
         const grp = lv3dGroupMap[idStr];
-        if (grp && grp.userData.selRing) {
-            grp.userData.selRing.visible = (Number(idStr) === Number(selectedId));
-        }
+        if (grp && grp.userData.selRing) grp.userData.selRing.visible = (Number(idStr) === Number(selectedId));
     });
 }
 
 function resetLayout3dCam() {
     if (!lv3dStage) return;
+    if (lv3dCamMode !== 'orbit') { set3dCamMode(lv3dCamMode); return; }
     const d = Math.max(lvState.roomW, lvState.roomH);
-    lv3dStage.resetCamera([d * 0.52, d * 0.65, d * 0.88], [0, 1, 0]);
+    if (lvState.venue === 'jx_expo') {
+        lv3dStage.resetCamera([65, 52, 72], [0, (lvState.floor === 2 ? 4 : 0), 0]);
+    } else {
+        lv3dStage.resetCamera([d * 0.52, d * 0.6, d * 0.85], [0, 1, 0]);
+    }
 }
 
-// Helper: Build Realistic 3D Architectural Groups
 function build3dSarnafilTent(THREE, w, d, wallH, roofH, roofColor, hasWalls, wallColor) {
     const grp = new THREE.Group();
     const whiteMat = new THREE.MeshStandardMaterial({ color: roofColor || 0xffffff, roughness: 0.55 });
     const poleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.35, roughness: 0.45 });
 
-    // 4 Corner Steel Poles
     const poleGeo = new THREE.CylinderGeometry(0.06, 0.06, wallH, 8);
     [[-w/2+0.12, -d/2+0.12],[w/2-0.12,-d/2+0.12],[-w/2+0.12,d/2-0.12],[w/2-0.12,d/2-0.12]].forEach(p => {
         const pole = new THREE.Mesh(poleGeo, poleMat);
-        pole.position.set(p[0], wallH / 2, p[1]);
-        pole.castShadow = true;
-        grp.add(pole);
+        pole.position.set(p[0], wallH / 2, p[1]); pole.castShadow = true; grp.add(pole);
     });
 
-    // Optional White Fabric Walls (Backstage / Mushola / PMI)
     if (hasWalls) {
-        const wMat = new THREE.MeshStandardMaterial({ color: wallColor || 0xf8fafc, roughness: 0.8 });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w - 0.16, wallH - 0.08, d - 0.16), wMat);
-        body.position.set(0, (wallH - 0.08) / 2, 0);
-        body.castShadow = true;
-        body.receiveShadow = true;
-        grp.add(body);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w - 0.16, wallH - 0.08, d - 0.16), new THREE.MeshStandardMaterial({ color: wallColor || 0xf8fafc, roughness: 0.8 }));
+        body.position.set(0, (wallH - 0.08) / 2, 0); body.castShadow = true; body.receiveShadow = true; grp.add(body);
     } else {
-        // White Valance Rim under roof
         const rim = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), whiteMat);
-        rim.position.set(0, wallH - 0.18, 0);
-        grp.add(rim);
+        rim.position.set(0, wallH - 0.18, 0); grp.add(rim);
     }
 
-    // Iconic 4-sided Sarnafil Pyramid Cone Roof (rotated 45deg to align square)
     const radius = Math.hypot(w, d) / 2;
     const roof = new THREE.Mesh(new THREE.ConeGeometry(radius, roofH, 4), whiteMat);
     roof.rotation.y = Math.PI / 4;
@@ -878,6 +1274,244 @@ function build3dSarnafilTent(THREE, w, d, wallH, roofH, roofColor, hasWalls, wal
     roof.castShadow = true;
     grp.add(roof);
     return grp;
+}
+
+// 3D Architectural Shell for Jatim Expo Surabaya (Lantai 1 + Lantai 2 Mezzanine + Iconic EXPO Vaulted Roof)
+function buildJxJatimExpo3d(THREE, rw, rh) {
+    const jxGrp = new THREE.Group();
+    const ox = -rw / 2, oz = -rh / 2; // Map 0..56 and 0..128 into centered coords
+
+    // Hall A/B/C concrete hall floor + Pillars
+    const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(37, 0.24, 108), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }));
+    hallFloor.position.set(ox + 8 + 18.5, -0.02, oz + 10 + 54);
+    hallFloor.receiveShadow = true;
+    jxGrp.add(hallFloor);
+
+    // Permanent Stage (320 m2) on West Hall B (x=3..8, z=47..83)
+    const permStage = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.35, 36), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    permStage.position.set(ox + 5.75, 0.675, oz + 65);
+    permStage.castShadow = true;
+    jxGrp.add(permStage);
+    const psSprite = buyleMakeTextSprite('PERMANENT STAGE', '320 m² (Hall B)', '#1e3a8a', '#ffffff', 7.5, 2.2);
+    psSprite.position.set(ox + 5.75, 3.2, oz + 65);
+    jxGrp.add(psSprite);
+
+    // Meeting Room Selatan & Utara (Yellow 270 m2)
+    [[6.5, '#fef08a', 'MEETING ROOM SELATAN (270m²)'], [121.5, '#fef08a', 'MEETING ROOM UTARA (270m²)']].forEach(mr => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(37, 4.2, 7), new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.7 }));
+        box.position.set(ox + 26.5, 2.1, oz + mr[0]);
+        jxGrp.add(box);
+        const sp = buyleMakeTextSprite(mr[2], '', '#fef08a', '#0f172a', 9.5, 2.1);
+        sp.position.set(ox + 26.5, 5.4, oz + mr[0]);
+        jxGrp.add(sp);
+    });
+
+    // Sopeso & Coffee Toffee Wings (Yellow L1 East Strip) & Lobby (168m2)
+    [28.5, 100.5].forEach(cz => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(7.5, 3.8, 33), new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.7 }));
+        wing.position.set(ox + 48.75, 1.9, oz + cz);
+        jxGrp.add(wing);
+    });
+    const lobby = new THREE.Mesh(new THREE.BoxGeometry(8, 0.26, 39), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    lobby.position.set(ox + 49, 0.05, oz + 64.5);
+    jxGrp.add(lobby);
+
+    // Hall C, B, A Label Sprites on L1
+    [
+        ['HALL C', '1.440 m² (36×40m)', 28],
+        ['HALL B', '1.600 m² (40×40m)', 65],
+        ['HALL A', '1.440 m² (36×40m)', 101]
+    ].forEach(h => {
+        const hSp = buyleMakeTextSprite(h[0], h[1], '#f1f5f9', '#475569', 9, 2.4);
+        hSp.position.set(ox + 26.5, 0.9, oz + h[2]);
+        jxGrp.add(hSp);
+    });
+
+    // LANTAI 2 MEZZANINE DECKS (Floating at y = 5.2m with Glass Balustrades)
+    const mezMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6, transparent: true, opacity: 0.92 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 });
+
+    // South Mezzanine (45m x 10m) + East Corridor (40m + 24m + 40m = 104m) + North Gray Deck
+    const mSouth = new THREE.Mesh(new THREE.BoxGeometry(44, 0.35, 10), mezMat);
+    mSouth.position.set(ox + 29, 5.02, oz + 7.5);
+    jxGrp.add(mSouth);
+
+    const mEast = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 105), mezMat);
+    mEast.position.set(ox + 48.25, 5.02, oz + 64.5);
+    jxGrp.add(mEast);
+
+    const mNorth = new THREE.Mesh(new THREE.BoxGeometry(44, 0.35, 8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 }));
+    mNorth.position.set(ox + 29, 5.02, oz + 121);
+    jxGrp.add(mNorth);
+
+    // L2 Glass Guardrail overlooking Hall A/B/C
+    const eastRail = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.1, 105), railMat);
+    eastRail.position.set(ox + 44.1, 5.75, oz + 64.5);
+    jxGrp.add(eastRail);
+
+    // Arched Steel Trusses matching iconic JX EXPO Curved Roof silhouette (overhead)
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.32 });
+    for (let z = 14; z <= 114; z += 20) {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(27, 0.45, 8, 28, Math.PI), archMat);
+        arch.position.set(0, 0, oz + z);
+        jxGrp.add(arch);
+    }
+
+    lv3dStage.group.add(jxGrp);
+}
+
+function buildElement3dMesh(THREE, item, rw, rh, floorY) {
+    const iw = item.wm, id = item.hm;
+    const cx = (item.xm + iw / 2) - rw / 2;
+    const cz = (item.ym + id / 2) - rh / 2;
+    const meta = LV_TYPES[item.type] || LV_TYPES.booth;
+    let topY = 2.0;
+    const objGroup = new THREE.Group();
+
+    if (item.type === 'stage') {
+        const deckH = 1.4, rigH = 6.2;
+        const trussMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5, roughness: 0.35 });
+        const blackMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, deckH, id), blackMat);
+        deck.position.set(0, deckH / 2, 0); deck.castShadow = true; deck.receiveShadow = true; objGroup.add(deck);
+
+        for (let s = 0; s < 3; s++) {
+            const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, (s+1)*0.42, 0.45), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+            st.position.set(iw / 2 + 0.55, ((s+1)*0.42)/2, id * 0.25 - s * 0.55); objGroup.add(st);
+        }
+        [[-iw/2+0.3,-id/2+0.3],[iw/2-0.3,-id/2+0.3],[-iw/2+0.3,id/2-0.3],[iw/2-0.3,id/2-0.3]].forEach(p => {
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, rigH, 0.42), trussMat);
+            col.position.set(p[0], deckH + rigH / 2, p[1]); col.castShadow = true; objGroup.add(col);
+        });
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.4, 0.45, id + 0.4), blackMat);
+        roof.position.set(0, deckH + rigH + 0.2, 0); roof.castShadow = true; objGroup.add(roof);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.56, rigH * 0.58, 0.22), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x16a34a, emissiveIntensity: 0.35 }));
+        led.position.set(0, deckH + rigH * 0.45, -id * 0.36); objGroup.add(led);
+        [-iw * 0.36, iw * 0.36].forEach(lx => {
+            const spk = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.2, 0.75), new THREE.MeshStandardMaterial({ color: 0x27272a }));
+            spk.position.set(lx, deckH + rigH - 1.5, id * 0.38); objGroup.add(spk);
+        });
+        topY = deckH + rigH + 1.2;
+
+    } else if (item.type === 'foh') {
+        const platH = 0.65;
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, platH, id), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        deck.position.set(0, platH / 2, 0); deck.castShadow = true; objGroup.add(deck);
+        const fohTent = build3dSarnafilTent(THREE, iw, id, 2.6, 1.3, 0xffffff, false);
+        fohTent.position.y = platH; objGroup.add(fohTent);
+        const table = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.68, 0.9, id * 0.32), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        table.position.set(0, platH + 0.45, -id * 0.15); objGroup.add(table);
+        const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.55, 0.25, id * 0.22), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
+        consoleBox.position.set(0, platH + 0.98, -id * 0.15); objGroup.add(consoleBox);
+        topY = platH + 4.2;
+
+    } else if (item.type === 'tenda') {
+        objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.6, 0xffffff, false));
+        topY = 4.5;
+
+    } else if (item.type === 'backstage') {
+        objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.7, 1.4, 0xffffff, true, 0xe2e8f0));
+        topY = 4.5;
+
+    } else if (item.type === 'mushola') {
+        objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.5, 0xffffff, true, 0xf8fafc));
+        const carpet = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.2, 0.1, id + 0.2), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+        carpet.position.set(0, 0.05, 0); objGroup.add(carpet);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+        dome.position.set(0, 4.1, 0); objGroup.add(dome);
+        topY = 4.8;
+
+    } else if (item.type === 'pmi') {
+        objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.4, 0xffffff, true, 0xffffff));
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+        const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 0.15), redMat);
+        const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.1, 0.15), redMat);
+        c1.position.set(0, 1.45, id / 2 + 0.02); c2.position.set(0, 1.45, id / 2 + 0.02);
+        objGroup.add(c1, c2);
+        topY = 4.4;
+
+    } else if (item.type === 'damkar') {
+        const truckL = Math.max(iw, id), truckW = Math.min(iw, id);
+        const sub = new THREE.Group();
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+        const cabMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(truckL * 0.65, 2.1, truckW * 0.85), redMat);
+        body.position.set(-truckL * 0.14, 1.35, 0); body.castShadow = true; sub.add(body);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(truckL * 0.28, 1.9, truckW * 0.85), redMat);
+        cab.position.set(truckL * 0.34, 1.25, 0); cab.castShadow = true; sub.add(cab);
+        const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.85, truckW * 0.72), cabMat);
+        windshield.position.set(truckL * 0.48, 1.55, 0); sub.add(windshield);
+        const ladder = new THREE.Mesh(new THREE.BoxGeometry(truckL * 0.52, 0.18, truckW * 0.35), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5 }));
+        ladder.position.set(-truckL * 0.12, 2.5, 0); sub.add(ladder);
+        const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 0.7), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2563eb }));
+        beacon.position.set(truckL * 0.34, 2.32, 0); sub.add(beacon);
+        const wMat = new THREE.MeshStandardMaterial({ color: 0x18181b });
+        const wGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14);
+        [[-truckL*0.3,-truckW*0.42],[-truckL*0.3,truckW*0.42],[truckL*0.3,-truckW*0.42],[truckL*0.3,truckW*0.42]].forEach(wp => {
+            const wh = new THREE.Mesh(wGeo, wMat); wh.rotation.x = Math.PI / 2; wh.position.set(wp[0], 0.45, wp[1]); sub.add(wh);
+        });
+        if (id > iw) sub.rotation.y = Math.PI / 2;
+        objGroup.add(sub);
+        topY = 3.1;
+
+    } else if (item.type === 'booth') {
+        objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.3, 1.0, 0xffffff, false));
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.85, 0.95, 0.65), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+        counter.position.set(0, 0.48, id * 0.32); objGroup.add(counter);
+        topY = 3.7;
+
+    } else if (item.type === 'gate') {
+        const gMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
+        const pilGeo = new THREE.BoxGeometry(0.75, 2.9, Math.min(1.2, id));
+        const p1 = new THREE.Mesh(pilGeo, gMat); p1.position.set(-iw/2 + 0.45, 1.45, 0);
+        const p2 = new THREE.Mesh(pilGeo, gMat); p2.position.set(iw/2 - 0.45, 1.45, 0);
+        const header = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.75, Math.min(1.2, id)), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+        header.position.set(0, 3.1, 0); objGroup.add(p1, p2, header);
+        topY = 3.9;
+
+    } else if (item.type === 'seat') {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.1, id), new THREE.MeshStandardMaterial({ color: 0xdbeafe }));
+        base.position.y = 0.05; objGroup.add(base);
+        const cols = Math.max(2, Math.floor(iw / 1.5)), rows = Math.max(2, Math.floor(id / 1.5));
+        const chairMat = new THREE.MeshStandardMaterial({ color: 0x2563eb });
+        const cGeo = new THREE.BoxGeometry(0.55, 0.65, 0.55);
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (cols >= 4 && c === Math.floor(cols / 2)) continue;
+                const ch = new THREE.Mesh(cGeo, chairMat);
+                ch.position.set(-iw/2 + (c + 0.5) * (iw / cols), 0.42, -id/2 + (r + 0.5) * (id / rows));
+                objGroup.add(ch);
+            }
+        }
+        topY = 1.3;
+
+    } else if (item.type === 'toilet') {
+        const units = Math.max(1, Math.floor(iw / 1.3)), uw = (iw - 0.2) / units;
+        for (let u = 0; u < units; u++) {
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(uw * 0.9, 2.2, id * 0.9), new THREE.MeshStandardMaterial({ color: u % 2 === 0 ? 0x0284c7 : 0x38bdf8 }));
+            cabin.position.set(-iw/2 + (u + 0.5) * uw, 1.1, 0); cabin.castShadow = true; objGroup.add(cabin);
+        }
+        topY = 2.6;
+
+    } else if (item.type === 'barikade') {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(iw, 1.1, Math.max(0.25, id * 0.5)), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 }));
+        bar.position.set(0, 0.55, 0); objGroup.add(bar);
+        topY = 1.6;
+
+    } else {
+        const colHex = item.type === 'standing' ? 0x22c55e : 0xf97316;
+        const h = item.type === 'standing' ? 0.14 : 2.2;
+        const m = new THREE.Mesh(
+            new THREE.BoxGeometry(iw, h, id),
+            new THREE.MeshStandardMaterial({ color: colHex, transparent: item.type === 'standing', opacity: item.type === 'standing' ? 0.45 : 0.95 })
+        );
+        m.position.set(0, h / 2, 0); m.receiveShadow = true; objGroup.add(m);
+        topY = h + 0.6;
+    }
+
+    objGroup.position.set(cx, floorY, cz);
+    objGroup.rotation.y = -((Number(item.rot || 0) * Math.PI) / 180);
+    return { objGroup, topY, meta };
 }
 
 function renderLayout3d() {
@@ -899,222 +1533,38 @@ function renderLayout3d() {
     floor.receiveShadow = true;
     lv3dStage.group.add(floor);
 
-    const grid = new THREE.GridHelper(Math.max(rw, rh), Math.max(10, Math.round(Math.max(rw, rh) / 2.5)), 0xcbd5e1, 0xe2e8f0);
+    const grid = new THREE.GridHelper(Math.max(rw, rh), Math.max(10, Math.round(Math.max(rw, rh) / 3)), 0xcbd5e1, 0xe2e8f0);
     grid.position.y = 0.01;
     lv3dStage.group.add(grid);
 
-    // Venue Perimeter Fence/Line
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
-    const rimH = 0.35, rimT = 0.2;
-    [[rw, rimH, rimT, 0, rimH/2, -rh/2], [rw, rimH, rimT, 0, rimH/2, rh/2], [rimT, rimH, rh, -rw/2, rimH/2, 0], [rimT, rimH, rh, rw/2, rimH/2, 0]].forEach(w => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w[0], w[1], w[2]), rimMat);
-        m.position.set(w[3], w[4], w[5]);
-        lv3dStage.group.add(m);
-    });
+    if (lvState.venue === 'jx_expo') {
+        buildJxJatimExpo3d(THREE, rw, rh);
+        // Also render the inactive floor's items gently beneath/above so looking across mezzanine looks full!
+        const otherFloor = (lvState.floor || 1) === 1 ? 2 : 1;
+        const otherY = otherFloor === 2 ? 5.2 : 0;
+        const otherItems = (lvState.jxFloors && lvState.jxFloors[otherFloor]) ? lvState.jxFloors[otherFloor] : [];
+        otherItems.forEach(item => {
+            const built = buildElement3dMesh(THREE, item, rw, rh, otherY);
+            lv3dStage.group.add(built.objGroup);
+        });
+    } else {
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+        const rimH = 0.35, rimT = 0.2;
+        [[rw, rimH, rimT, 0, rimH/2, -rh/2], [rw, rimH, rimT, 0, rimH/2, rh/2], [rimT, rimH, rh, -rw/2, rimH/2, 0], [rimT, rimH, rh, rw/2, rimH/2, 0]].forEach(w => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w[0], w[1], w[2]), rimMat);
+            m.position.set(w[3], w[4], w[5]);
+            lv3dStage.group.add(m);
+        });
+    }
+
+    const activeFloorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
 
     lvState.items.forEach(item => {
-        const iw = item.wm;
-        const id = item.hm;
-        const cx = (item.xm + iw / 2) - rw / 2;
-        const cz = (item.ym + id / 2) - rh / 2;
-        const meta = LV_TYPES[item.type] || LV_TYPES.booth;
-        let topY = 2.0;
-        let objGroup = new THREE.Group();
+        const built = buildElement3dMesh(THREE, item, rw, rh, activeFloorY);
+        const objGroup = built.objGroup;
 
-        if (item.type === 'stage') {
-            const deckH = 1.4, rigH = 6.2;
-            const trussMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5, roughness: 0.35 });
-            const blackMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
-
-            const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, deckH, id), blackMat);
-            deck.position.set(0, deckH / 2, 0);
-            deck.castShadow = true; deck.receiveShadow = true;
-            objGroup.add(deck);
-
-            for (let s = 0; s < 3; s++) {
-                const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, (s+1)*0.42, 0.45), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-                st.position.set(iw / 2 + 0.55, ((s+1)*0.42)/2, id * 0.25 - s * 0.55);
-                objGroup.add(st);
-            }
-
-            [[-iw/2+0.3, -id/2+0.3],[iw/2-0.3,-id/2+0.3],[-iw/2+0.3,id/2-0.3],[iw/2-0.3,id/2-0.3]].forEach(p => {
-                const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, rigH, 0.42), trussMat);
-                col.position.set(p[0], deckH + rigH / 2, p[1]);
-                col.castShadow = true;
-                objGroup.add(col);
-            });
-
-            const roof = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.4, 0.45, id + 0.4), blackMat);
-            roof.position.set(0, deckH + rigH + 0.2, 0);
-            roof.castShadow = true;
-            objGroup.add(roof);
-
-            const led = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.56, rigH * 0.58, 0.22), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x16a34a, emissiveIntensity: 0.35 }));
-            led.position.set(0, deckH + rigH * 0.45, -id * 0.36);
-            objGroup.add(led);
-
-            [-iw * 0.36, iw * 0.36].forEach(lx => {
-                const spk = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.2, 0.75), new THREE.MeshStandardMaterial({ color: 0x27272a }));
-                spk.position.set(lx, deckH + rigH - 1.5, id * 0.38);
-                objGroup.add(spk);
-            });
-            topY = deckH + rigH + 1.2;
-
-        } else if (item.type === 'foh') {
-            const platH = 0.65;
-            const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, platH, id), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-            deck.position.set(0, platH / 2, 0);
-            deck.castShadow = true;
-            objGroup.add(deck);
-
-            const fohTent = build3dSarnafilTent(THREE, iw, id, 2.6, 1.3, 0xffffff, false);
-            fohTent.position.y = platH;
-            objGroup.add(fohTent);
-
-            const table = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.68, 0.9, id * 0.32), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-            table.position.set(0, platH + 0.45, -id * 0.15);
-            objGroup.add(table);
-            const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.55, 0.25, id * 0.22), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
-            consoleBox.position.set(0, platH + 0.98, -id * 0.15);
-            objGroup.add(consoleBox);
-            topY = platH + 4.2;
-
-        } else if (item.type === 'tenda') {
-            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.6, 0xffffff, false));
-            topY = 4.5;
-
-        } else if (item.type === 'backstage') {
-            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.7, 1.4, 0xffffff, true, 0xe2e8f0));
-            topY = 4.5;
-
-        } else if (item.type === 'mushola') {
-            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.5, 0xffffff, true, 0xf8fafc));
-            const carpet = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.2, 0.1, id + 0.2), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-            carpet.position.set(0, 0.05, 0);
-            objGroup.add(carpet);
-            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-            dome.position.set(0, 4.1, 0);
-            objGroup.add(dome);
-            topY = 4.8;
-
-        } else if (item.type === 'pmi') {
-            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.4, 0xffffff, true, 0xffffff));
-            const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
-            const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 0.15), redMat);
-            const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.1, 0.15), redMat);
-            c1.position.set(0, 1.45, id / 2 + 0.02);
-            c2.position.set(0, 1.45, id / 2 + 0.02);
-            objGroup.add(c1, c2);
-            topY = 4.4;
-
-        } else if (item.type === 'damkar') {
-            const truckL = Math.max(iw, id);
-            const truckW = Math.min(iw, id);
-            const sub = new THREE.Group();
-            const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
-            const cabMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-
-            const body = new THREE.Mesh(new THREE.BoxGeometry(truckL * 0.65, 2.1, truckW * 0.85), redMat);
-            body.position.set(-truckL * 0.14, 1.35, 0);
-            body.castShadow = true;
-            sub.add(body);
-
-            const cab = new THREE.Mesh(new THREE.BoxGeometry(truckL * 0.28, 1.9, truckW * 0.85), redMat);
-            cab.position.set(truckL * 0.34, 1.25, 0);
-            cab.castShadow = true;
-            sub.add(cab);
-
-            const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.85, truckW * 0.72), cabMat);
-            windshield.position.set(truckL * 0.48, 1.55, 0);
-            sub.add(windshield);
-
-            const ladder = new THREE.Mesh(new THREE.BoxGeometry(truckL * 0.52, 0.18, truckW * 0.35), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5 }));
-            ladder.position.set(-truckL * 0.12, 2.5, 0);
-            sub.add(ladder);
-            const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 0.7), new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x2563eb }));
-            beacon.position.set(truckL * 0.34, 2.32, 0);
-            sub.add(beacon);
-
-            const wMat = new THREE.MeshStandardMaterial({ color: 0x18181b });
-            const wGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14);
-            [[-truckL*0.3,-truckW*0.42],[-truckL*0.3,truckW*0.42],[truckL*0.3,-truckW*0.42],[truckL*0.3,truckW*0.42]].forEach(wp => {
-                const wh = new THREE.Mesh(wGeo, wMat);
-                wh.rotation.x = Math.PI / 2;
-                wh.position.set(wp[0], 0.45, wp[1]);
-                sub.add(wh);
-            });
-            if (id > iw) sub.rotation.y = Math.PI / 2;
-            objGroup.add(sub);
-            topY = 3.1;
-
-        } else if (item.type === 'booth') {
-            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.3, 1.0, 0xffffff, false));
-            const counter = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.85, 0.95, 0.65), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-            counter.position.set(0, 0.48, id * 0.32);
-            objGroup.add(counter);
-            topY = 3.7;
-
-        } else if (item.type === 'gate') {
-            const gMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
-            const pilGeo = new THREE.BoxGeometry(0.75, 2.9, Math.min(1.2, id));
-            const p1 = new THREE.Mesh(pilGeo, gMat); p1.position.set(-iw/2 + 0.45, 1.45, 0);
-            const p2 = new THREE.Mesh(pilGeo, gMat); p2.position.set(iw/2 - 0.45, 1.45, 0);
-            const header = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.75, Math.min(1.2, id)), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-            header.position.set(0, 3.1, 0);
-            objGroup.add(p1, p2, header);
-            topY = 3.9;
-
-        } else if (item.type === 'seat') {
-            const base = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.1, id), new THREE.MeshStandardMaterial({ color: 0xdbeafe }));
-            base.position.y = 0.05;
-            objGroup.add(base);
-            const cols = Math.max(2, Math.floor(iw / 1.2));
-            const rows = Math.max(2, Math.floor(id / 1.2));
-            const chairMat = new THREE.MeshStandardMaterial({ color: 0x2563eb });
-            const cGeo = new THREE.BoxGeometry(0.55, 0.65, 0.55);
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    if (cols >= 4 && c === Math.floor(cols / 2)) continue;
-                    const ch = new THREE.Mesh(cGeo, chairMat);
-                    ch.position.set(-iw/2 + (c + 0.5) * (iw / cols), 0.42, -id/2 + (r + 0.5) * (id / rows));
-                    objGroup.add(ch);
-                }
-            }
-            topY = 1.3;
-
-        } else if (item.type === 'toilet') {
-            const units = Math.max(1, Math.floor(iw / 1.3));
-            const uw = (iw - 0.2) / units;
-            for (let u = 0; u < units; u++) {
-                const cabin = new THREE.Mesh(new THREE.BoxGeometry(uw * 0.9, 2.2, id * 0.9), new THREE.MeshStandardMaterial({ color: u % 2 === 0 ? 0x0284c7 : 0x38bdf8 }));
-                cabin.position.set(-iw/2 + (u + 0.5) * uw, 1.1, 0);
-                cabin.castShadow = true;
-                objGroup.add(cabin);
-            }
-            topY = 2.6;
-
-        } else if (item.type === 'barikade') {
-            const bar = new THREE.Mesh(new THREE.BoxGeometry(iw, 1.1, Math.max(0.25, id * 0.5)), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 }));
-            bar.position.set(0, 0.55, 0);
-            objGroup.add(bar);
-            topY = 1.6;
-
-        } else {
-            const colHex = item.type === 'standing' ? 0x22c55e : 0xf97316;
-            const h = item.type === 'standing' ? 0.14 : 2.2;
-            const m = new THREE.Mesh(
-                new THREE.BoxGeometry(iw, h, id),
-                new THREE.MeshStandardMaterial({ color: colHex, transparent: item.type === 'standing', opacity: item.type === 'standing' ? 0.55 : 0.95 })
-            );
-            m.position.set(0, h / 2, 0);
-            m.receiveShadow = true;
-            objGroup.add(m);
-            topY = h + 0.6;
-        }
-
-        // Selection Highlight Ring on floor under object
         const selRing = new THREE.Mesh(
-            new THREE.BoxGeometry(iw + 0.6, 0.08, id + 0.6),
+            new THREE.BoxGeometry(item.wm + 0.6, 0.08, item.hm + 0.6),
             new THREE.MeshBasicMaterial({ color: 0x1eb349, transparent: true, opacity: 0.42 })
         );
         selRing.position.set(0, 0.06, 0);
@@ -1122,7 +1572,6 @@ function renderLayout3d() {
         objGroup.add(selRing);
         objGroup.userData.selRing = selRing;
 
-        // Register all child meshes for Raycasting Pick & Drag
         objGroup.traverse(child => {
             if (child.isMesh && child !== selRing) {
                 child.userData.lvItemId = item.id;
@@ -1131,14 +1580,12 @@ function renderLayout3d() {
             }
         });
 
-        const wTxt = Number(iw).toFixed(1).replace(/\.0$/, '');
-        const hTxt = Number(id).toFixed(1).replace(/\.0$/, '');
-        const sprite = buyleMakeTextSprite(item.label, wTxt + '×' + hTxt + 'm', meta.bg, meta.color, Math.max(4.8, Math.min(8.5, iw * 0.7)), 1.9);
-        sprite.position.set(0, topY + 0.9, 0);
+        const wTxt = Number(item.wm).toFixed(1).replace(/\.0$/, '');
+        const hTxt = Number(item.hm).toFixed(1).replace(/\.0$/, '');
+        const sprite = buyleMakeTextSprite(item.label, wTxt + '×' + hTxt + 'm', built.meta.bg, built.meta.color, Math.max(4.8, Math.min(8.5, item.wm * 0.7)), 1.9);
+        sprite.position.set(0, built.topY + 0.9, 0);
         objGroup.add(sprite);
 
-        objGroup.position.set(cx, 0, cz);
-        objGroup.rotation.y = -((Number(item.rot || 0) * Math.PI) / 180);
         lv3dStage.group.add(objGroup);
         lv3dGroupMap[item.id] = objGroup;
     });
@@ -1149,13 +1596,13 @@ function downloadLayoutPng() {
         lv3dStage.renderOnce();
         const a3 = document.createElement('a');
         a3.href = lv3dStage.renderer.domElement.toDataURL('image/png');
-        a3.download = 'layout-venue-3d-buyletix.png';
+        a3.download = (lvState.venue === 'jx_expo' ? `jatim-expo-L${lvState.floor}-3d` : 'layout-venue-3d') + '.png';
         a3.click();
         if (window.eoShowToast) window.eoShowToast('Gambar render 3D PNG diunduh');
         return;
     }
 
-    const outW = 1280;
+    const outW = lvState.venue === 'jx_expo' ? 880 : 1280;
     const outH = Math.round(outW * (lvState.roomH / lvState.roomW));
     const c = document.createElement('canvas');
     c.width = outW;
@@ -1164,22 +1611,16 @@ function downloadLayoutPng() {
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, c.width, c.height);
-
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 20px Montserrat, sans-serif';
-    ctx.fillText(`Denah Venue Event (${lvState.roomW}m × ${lvState.roomH}m = ${(lvState.roomW * lvState.roomH).toLocaleString('id-ID')} m²) - Buyle Tools`, 24, 38);
+    ctx.font = 'bold 18px Montserrat, sans-serif';
+    const titlePrefix = lvState.venue === 'jx_expo' ? `Jatim Expo Surabaya (Lantai ${lvState.floor || 1})` : 'Denah Venue Event';
+    ctx.fillText(`${titlePrefix} · ${lvState.roomW}m × ${lvState.roomH}m (${(lvState.roomW * lvState.roomH).toLocaleString('id-ID')} m²)`, 24, 36);
 
     const ox = 24, oy = 56, rw = outW - 48, rh = outH - 20;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(ox, oy, rw, rh);
-
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 1;
-    for (let x = ox; x < ox + rw; x += 40) { ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + rh); ctx.stroke(); }
-    for (let y = oy; y < oy + rh; y += 40) { ctx.beginPath(); ctx.moveTo(ox, y); ctx.lineTo(ox + rw, y); ctx.stroke(); }
-
     ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.strokeRect(ox, oy, rw, rh);
 
     lvState.items.forEach(item => {
@@ -1188,34 +1629,29 @@ function downloadLayoutPng() {
         const iy = oy + (item.ym / lvState.roomH) * rh;
         const iw = (item.wm / lvState.roomW) * rw;
         const ih = (item.hm / lvState.roomH) * rh;
-        const cx = ix + iw / 2;
-        const cy = iy + ih / 2;
-
         ctx.save();
-        ctx.translate(cx, cy);
+        ctx.translate(ix + iw / 2, iy + ih / 2);
         if (item.rot) ctx.rotate((Number(item.rot) * Math.PI) / 180);
-
         ctx.fillStyle = meta.bg;
         ctx.fillRect(-iw / 2, -ih / 2, iw, ih);
         ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.strokeRect(-iw / 2, -ih / 2, iw, ih);
-
         ctx.fillStyle = meta.color;
-        ctx.font = 'bold 14px Montserrat, sans-serif';
+        ctx.font = 'bold 12px Montserrat, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.label, 0, -8, Math.max(30, iw - 10));
+        ctx.fillText(item.label, 0, -7, Math.max(30, iw - 8));
         const wm = Number(item.wm).toFixed(1).replace(/\.0$/, '');
         const hm = Number(item.hm).toFixed(1).replace(/\.0$/, '');
-        ctx.font = '600 11px Montserrat, sans-serif';
-        ctx.fillText(wm + '×' + hm + 'm', 0, 10, Math.max(30, iw - 10));
+        ctx.font = '600 10px Montserrat, sans-serif';
+        ctx.fillText(wm + '×' + hm + 'm', 0, 9, Math.max(30, iw - 8));
         ctx.restore();
     });
 
     const a = document.createElement('a');
     a.href = c.toDataURL('image/png');
-    a.download = 'layout-venue-buyletix.png';
+    a.download = (lvState.venue === 'jx_expo' ? `jatim-expo-L${lvState.floor}` : 'layout-venue') + '-buyletix.png';
     a.click();
     if (window.eoShowToast) window.eoShowToast('Gambar denah PNG diunduh');
 }
