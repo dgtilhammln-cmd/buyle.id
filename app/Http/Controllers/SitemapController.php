@@ -46,6 +46,25 @@ class SitemapController extends Controller
             ];
         }
 
+        $eoToolRoutes = [
+            'tools.convert_file',
+            'tools.kalkulator_anggaran',
+            'tools.kapasitas_venue',
+            'tools.layout_venue',
+            'tools.rundown',
+            'tools.bagan_organisasi',
+            'tools.jadwal_volunteer',
+        ];
+        foreach ($eoToolRoutes as $toolRoute) {
+            $staticPages[] = [
+                'url'        => route($toolRoute),
+                'priority'   => '0.85',
+                'changefreq' => 'monthly',
+                'lastmod'    => now()->toDateString(),
+                'images'     => [],
+            ];
+        }
+
         $productUrls = $products->filter(fn($p) => !empty($p->slug))->map(function($p) use ($appUrl) {
             $images = [];
             if (!empty($p->image)) {

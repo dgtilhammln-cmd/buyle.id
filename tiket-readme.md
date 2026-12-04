@@ -1590,3 +1590,25 @@ Pengaturan AI (API key, model, provider, timeout, retry) disimpan di panel admin
 
 *Dokumentasi ini mencakup seluruh implementasi fitur e-KYC creator, manajemen verifikasi admin, dan semua pembaruan sistem Gatekeeper Studio per 16 Oktober 2026.*
 
+
+
+---
+
+## 🎫 15. Upcoming Feature Roadmap: Transfer Tiket Resmi & Official Resale (Fan-to-Fan)
+
+> **Status**: *Planned / Upcoming (Discussed 5 Desember 2026)*  
+> **Tujuan**: Menghilangkan praktik calo dan penipuan screenshot PDF/QR di pasar sekunder sekaligus memastikan Event Organizer (EO) selalu memegang data pemegang tiket aktif terbaru di Gate Scanner.
+
+### A. Fondasi Data yang Sudah Tersedia (`TicketPass` & `Wallet`)
+Sistem ticketing BuyleTIX sudah memisahkan kepemilikan tiket per individu pada model [`app/Models/TicketPass.php`](app/Models/TicketPass.php) (`qr_token` UUID unik, `ticket_code`, `holder_name`, `holder_email`, `holder_phone`, `holder_nik` terenkripsi AES-256, `user_id`, `status`, `checked_in_at`) serta infrastruktur saldo & penarikan di `Wallet`, `WalletMutation`, dan `PayoutRequest`.
+
+### B. Dua Jalur Mekanisme Terpisah
+1. **Transfer Tiket Resmi (Hibah / Ganti Nama ke Rekan)** *(Target Tahap 1)*
+   - Pengaturan di level EO/Produk: toggle `allow_ticket_transfer`, batas maksimal transfer per tiket (mis. `1x`), serta cutoff otomatis sebelum `event_date` (mis. `H-24 jam` atau `H-6 jam`).
+   - Pemegang lama mengisi identitas penerima baru (`holder_name`, `holder_email`, `holder_phone`, dan `holder_nik` bila event mewajibkan e-ID) + konfirmasi keamanan akun. Penerima tidak wajib memiliki akun terlebih dahulu agar minim friksi.
+   - Sistem mencatat audit trail ke tabel `ticket_transfer_logs`, memindahkan `user_id` (jika email penerima terdaftar), serta **me-regenerate `qr_token` dan `ticket_code` baru** sehingga E-Tiket QR/PDF milik pengirim lama otomatis hangus di Gate Scanner.
+2. **Official Resale (Jual Ulang Resmi di Platform)** *(Target Tahap 2)*
+   - Toggle opsional EO `allow_official_resale`, hanya dapat diaktifkan ketika kuota tiket primer di EO sudah habis (*Sold Out*) agar tidak memotong penjualan utama penyelenggara.
+   - Pembatasan harga anti-calo (*Face Value Cap* maksimal 100% harga beli asli, atau opsi rentang terbatas 80%–110% sesuai kebijakan EO).
+   - Selama status tiket `listed_for_resale`, QR pemilik lama dibekukan sementara. Setelah Pembeli Kedua checkout via QRIS/VA (membayar harga resale + biaya admin payment gateway 3%), sistem menerbitkan `qr_token` baru atas nama & NIK Pembeli Kedua dan mencatat riwayat resale ke EO.
+   - Dana penjual lama ditampung sebagai saldo *pending/escrow* di `Wallet` dan baru dapat dicairkan via `PayoutRequest` setelah event selesai (H+1) untuk memitigasi risiko pembatalan/`force majeure`.

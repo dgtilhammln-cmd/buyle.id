@@ -93,6 +93,12 @@ Route::middleware(['track.pageview'])->group(function () {
     Route::post('/s/{slug}/order/{id}/switch-payment', [\App\Http\Controllers\StorefrontController::class, 'switchPaymentMethod'])->name('storefront.switch-payment');
     Route::get('/tentang-kami',   [AboutController::class,  'index'])->name('about');
     Route::get('/tools/convert-file', [\App\Http\Controllers\ToolController::class, 'convertFile'])->name('tools.convert_file');
+    Route::get('/tools/kalkulator-anggaran', [\App\Http\Controllers\ToolController::class, 'kalkulatorAnggaran'])->name('tools.kalkulator_anggaran');
+    Route::get('/tools/kapasitas-venue', [\App\Http\Controllers\ToolController::class, 'kapasitasVenue'])->name('tools.kapasitas_venue');
+    Route::get('/tools/layout-venue', [\App\Http\Controllers\ToolController::class, 'layoutVenue'])->name('tools.layout_venue');
+    Route::get('/tools/rundown', [\App\Http\Controllers\ToolController::class, 'rundown'])->name('tools.rundown');
+    Route::get('/tools/bagan-organisasi', [\App\Http\Controllers\ToolController::class, 'baganOrganisasi'])->name('tools.bagan_organisasi');
+    Route::get('/tools/jadwal-volunteer', [\App\Http\Controllers\ToolController::class, 'jadwalVolunteer'])->name('tools.jadwal_volunteer');
     Route::get('/tools/social-downloader', [\App\Http\Controllers\SocialDownloaderController::class, 'index'])->name('tools.social_downloader');
     Route::post('/tools/social-downloader/fetch', [\App\Http\Controllers\SocialDownloaderController::class, 'fetchMedia'])
         ->middleware('throttle:30,1')

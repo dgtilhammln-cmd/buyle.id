@@ -29,6 +29,97 @@ class ToolController extends Controller
         return view('tools.convert_file', compact('settings', 'seo', 'breadcrumbs'));
     }
 
+    public function kalkulatorAnggaran()
+    {
+        return $this->renderEoTool('tools.eo.kalkulator_anggaran', [
+            'route'       => 'tools.kalkulator_anggaran',
+            'label'       => 'Kalkulator Anggaran',
+            'title'       => 'Kalkulator Anggaran (RAB) & BEP Event Gratis',
+            'description' => 'Hitung estimasi anggaran RAB event, pisahkan biaya tetap dan variabel, tentukan titik impas (BEP) tiket, serta ekspor CSV gratis.',
+            'keywords'    => 'kalkulator anggaran event, kalkulator rab event, hitung bep tiket, anggaran konser, buyle tools',
+        ]);
+    }
+
+    public function kapasitasVenue()
+    {
+        return $this->renderEoTool('tools.eo.kapasitas_venue', [
+            'route'       => 'tools.kapasitas_venue',
+            'label'       => 'Kapasitas Venue',
+            'title'       => 'Kalkulator Kapasitas Venue Event Gratis',
+            'description' => 'Hitung kapasitas maksimal penonton standing konser, kursi theater, classroom, banquet, hingga expo lengkap dengan rekomendasi gate check-in.',
+            'keywords'    => 'kalkulator kapasitas venue, hitung daya tampung gedung, kapasitas konser standing, luas pameran, buyle tools',
+        ]);
+    }
+
+    public function layoutVenue()
+    {
+        return $this->renderEoTool('tools.eo.layout_venue', [
+            'route'       => 'tools.layout_venue',
+            'label'       => 'Layout Venue',
+            'title'       => 'Desainer Layout Venue & Panggung Event 2D Gratis',
+            'description' => 'Rancang denah tata letak panggung, FOH, area festival, kursi, booth sponsor, dan gerbang check-in QR lalu unduh PNG resolusi tinggi.',
+            'keywords'    => 'layout venue event, denah panggung konser, floor plan event generator, tata letak booth expo, buyle tools',
+        ]);
+    }
+
+    public function rundown()
+    {
+        return $this->renderEoTool('tools.eo.rundown', [
+            'route'       => 'tools.rundown',
+            'label'       => 'Rundown',
+            'title'       => 'Pembuat Rundown Acara Event Otomatis Gratis',
+            'description' => 'Susun jadwal rundown konser, seminar, dan festival otomatis berbasis durasi menit lengkap dengan Mode Publik vs Teknis serta salin ke WhatsApp.',
+            'keywords'    => 'pembuat rundown acara, contoh rundown event, jadwal acara otomatis, show caller event, buyle tools',
+        ]);
+    }
+
+    public function baganOrganisasi()
+    {
+        return $this->renderEoTool('tools.eo.bagan_organisasi', [
+            'route'       => 'tools.bagan_organisasi',
+            'label'       => 'Bagan Organisasi',
+            'title'       => 'Pembuat Bagan Organisasi Panitia Event Gratis',
+            'description' => 'Buat struktur kepanitiaan EO, konser, atau panitia kampus BEM secara visual lengkap dengan nama PIC dan kebutuhan personel per divisi.',
+            'keywords'    => 'bagan organisasi event, struktur panitia acara, struktur eo festival, susunan panitia kampus, buyle tools',
+        ]);
+    }
+
+    public function jadwalVolunteer()
+    {
+        return $this->renderEoTool('tools.eo.jadwal_volunteer', [
+            'route'       => 'tools.jadwal_volunteer',
+            'label'       => 'Jadwal Volunteer',
+            'title'       => 'Jadwal Shift & Pembagian Tugas Volunteer Event Gratis',
+            'description' => 'Atur pembagian shift relawan, LO, dan tim scan QR di pos venue dengan deteksi bentrok otomatis dan salin jadwal ke WhatsApp.',
+            'keywords'    => 'jadwal volunteer event, shift kru acara, pembagian tugas panitia, relawan konser, buyle tools',
+        ]);
+    }
+
+    /**
+     * Render helper bersama untuk halaman Event Organizer Tools agar konsisten dengan gaya /tools/convert-file.
+     */
+    private function renderEoTool(string $view, array $meta)
+    {
+        $settings = Setting::getAllAsArray();
+        $siteName = $settings['site_name'] ?? 'buyle.id';
+
+        $seo = [
+            'title'       => $meta['title'] . ' - ' . $siteName,
+            'description' => $meta['description'],
+            'keywords'    => $meta['keywords'],
+            'og_image'    => asset('images/tix-og.png'),
+            'canonical'   => route($meta['route']),
+        ];
+
+        $breadcrumbs = [
+            ['name' => 'Beranda', 'url' => route('home')],
+            ['name' => 'Tools', 'url' => 'javascript:void(0)'],
+            ['name' => $meta['label'], 'url' => route($meta['route'])],
+        ];
+
+        return view($view, compact('settings', 'seo', 'breadcrumbs'));
+    }
+
     /**
      * Endpoint Cron Web untuk trigger pembersihan file gambar sementara via URL (misal dari Hostinger / cPanel Cron Job).
      */
