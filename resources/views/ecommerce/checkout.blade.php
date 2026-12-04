@@ -2471,21 +2471,26 @@
 
             const addrSelect = document.getElementById('address_id_select');
             const isSaved = addrSelect && addrSelect.value && addrSelect.value !== 'new';
+            let destProvince = '';
             let destName = '';
             let destDistrict = '';
             let destVillage = '';
             let destPostal = '';
             if (isSaved) {
+                const sProvEl = document.getElementById('saved_province_select');
                 const sCityEl = document.getElementById('saved_city_select');
                 const opt = addrSelect.options[addrSelect.selectedIndex];
+                destProvince = (sProvEl && sProvEl.selectedIndex > 0 ? sProvEl.options[sProvEl.selectedIndex].text : '') || (opt?.getAttribute('data-province') || '');
                 destName = (sCityEl && sCityEl.selectedIndex > 0 ? sCityEl.options[sCityEl.selectedIndex].text : '') || (opt?.getAttribute('data-city') || '');
                 destDistrict = opt?.getAttribute('data-district') || '';
                 destVillage = opt?.getAttribute('data-village') || '';
                 destPostal = opt?.getAttribute('data-postal') || '';
             } else {
+                const pSel = document.getElementById('province_select');
                 const cSel = document.getElementById('city_select');
                 const dSel = document.getElementById('district_select');
                 const vSel = document.getElementById('subdistrict_select');
+                destProvince = (pSel && pSel.selectedIndex > 0 ? pSel.options[pSel.selectedIndex].text : '') || document.getElementById('province_name')?.value || '';
                 destName = (cSel && cSel.selectedIndex > 0 ? cSel.options[cSel.selectedIndex].text : '') || document.getElementById('city_name')?.value || '';
                 destDistrict = (dSel && dSel.selectedIndex > 0 ? dSel.options[dSel.selectedIndex].text : '') || document.getElementById('district_name')?.value || '';
                 destVillage = (vSel && vSel.selectedIndex > 0 ? vSel.options[vSel.selectedIndex].text : '') || '';
@@ -2500,6 +2505,7 @@
                 },
                 body: JSON.stringify({
                     destination: parseInt(cityId),
+                    destination_province: destProvince,
                     destination_name: destName,
                     destination_district: destDistrict,
                     destination_village: destVillage,

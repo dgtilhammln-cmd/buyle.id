@@ -1414,7 +1414,8 @@
             const checkedAddr = document.querySelector('input[name="address_id"]:checked');
             if (checkedAddr && checkedAddr.value !== 'new') {
                 return {
-                    id: t5MatchedCityIdForSavedAddr,
+                    id: t5MatchedCityIdForSavedAddr || (checkedAddr.dataset.cityName ? 9999 : null),
+                    province: checkedAddr.dataset.provinceName || '',
                     name: t5MatchedCityNameForSavedAddr || checkedAddr.dataset.cityName || '',
                     district: checkedAddr.dataset.districtName || '',
                     village: checkedAddr.dataset.villageName || '',
@@ -1423,6 +1424,7 @@
             }
             return {
                 id: citySel?.value || null,
+                province: (provSel?.selectedIndex > 0 ? provSel.options[provSel.selectedIndex]?.text : '') || document.getElementById('new_address_province')?.value || '',
                 name: (citySel?.selectedIndex > 0 ? citySel.options[citySel.selectedIndex]?.text : '') || document.getElementById('new_address_city')?.value || '',
                 district: (distSel?.selectedIndex > 0 ? distSel.options[distSel.selectedIndex]?.text : '') || document.getElementById('new_address_district')?.value || '',
                 village: (villSel?.selectedIndex > 0 ? villSel.options[villSel.selectedIndex]?.text : '') || document.getElementById('new_address_village')?.value || '',
@@ -1459,6 +1461,7 @@
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
                     body: JSON.stringify({
                         destination: parseInt(destInfo.id),
+                        destination_province: destInfo.province || '',
                         destination_name: destInfo.name,
                         destination_district: destInfo.district || '',
                         destination_village: destInfo.village || '',

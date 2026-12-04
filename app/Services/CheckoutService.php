@@ -323,10 +323,11 @@ class CheckoutService
             $shippingAddressArray['table_number'] = $tableNumberInput;
         }
 
-        // Tentukan prefix standar: TIX untuk tiket event, MKT untuk marketplace produk fisik & digital
+        // Tentukan prefix standar: TIX untuk tiket event, FSK untuk produk fisik, MKT untuk produk digital/lainnya
         $isTicketOrder = collect($items)->contains(fn($ci) => ($ci['product']->product_type ?? '') === 'ticket')
             || !empty($ticketHoldersInput);
-        $orderPrefix = $isTicketOrder ? 'TIX' : 'MKT';
+        $isPhysicalOrder = !empty($summary['has_physical_product']);
+        $orderPrefix = $isTicketOrder ? 'TIX' : ($isPhysicalOrder ? 'FSK' : 'MKT');
 
         // Simpan file bukti screenshot jika ada (klaim produk / tiket gratis dengan validasi ketat per-sosmed)
         $claimProofPath = null;

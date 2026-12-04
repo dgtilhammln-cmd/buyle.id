@@ -155,20 +155,21 @@ class Order extends Model
     // =========================================================================
 
     /**
-     * Generate nomor order unik berstandar 4 pilar bisnis:
-     * - MKT : Marketplace & Produk Fisik/Digital
+     * Generate nomor order unik berstandar pilar bisnis:
+     * - FSK : Produk Fisik
+     * - MKT : Marketplace & Produk Digital
      * - TIX : Ticketing & Event
      * - POS : Kasir POS & Dine-in
      * - WED : Paket Sewa Undangan Digital
      * - AMP : Amplop Digital Kado Pernikahan
      * - DOM : Domain Creator
      *
-     * Format: TYPE-YYYYMMDD-XXXX (contoh: MKT-20261117-0001, TIX-20261117-0001)
+     * Format: TYPE-YYYYMMDD-XXXX (contoh: FSK-20261204-0001, TIX-20261117-0001)
      */
     public static function generateOrderNumber(string $type = 'MKT'): string
     {
         $type = strtoupper(trim($type));
-        if (!in_array($type, ['MKT', 'TIX', 'POS', 'WED', 'AMP', 'DOM'])) {
+        if (!in_array($type, ['FSK', 'MKT', 'TIX', 'POS', 'WED', 'AMP', 'DOM'])) {
             $type = 'MKT';
         }
 
