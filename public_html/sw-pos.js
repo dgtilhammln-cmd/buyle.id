@@ -1,6 +1,6 @@
 // Buyle POS Service Worker - Offline Mode Support
-// Versi: 2.0.0 - Runtime cache strategy (tidak pre-cache halaman PHP)
-const SW_VERSION = 'buyle-pos-v2.0.0';
+// Versi: 2.1.0 - Runtime cache strategy + safe CSRF/API bypass
+const SW_VERSION = 'buyle-pos-v2.1.0';
 
 // Asset statis yang aman untuk di-precache (bukan halaman PHP)
 const STATIC_ASSETS = [
@@ -10,8 +10,8 @@ const STATIC_ASSETS = [
 ];
 
 // Cache name untuk halaman POS (pisah agar mudah di-invalidate)
-const PAGE_CACHE = 'buyle-pos-pages-v2';
-const STATIC_CACHE = 'buyle-pos-static-v2';
+const PAGE_CACHE = 'buyle-pos-pages-v3';
+const STATIC_CACHE = 'buyle-pos-static-v3';
 
 // ── INSTALL: hanya cache asset statis ───────────────────────────────
 self.addEventListener('install', (event) => {
@@ -86,7 +86,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     // ── 2. API/AJAX requests POS: Network only, fail silently offline ──
-    if (url.pathname.startsWith('/creator/pos/') && !event.request.mode === 'navigate') {
+    if (url.pathname.startsWith('/creator/pos/') && event.request.mode !== 'navigate') {
         event.respondWith(
             fetch(event.request).catch(() => {
                 return new Response(JSON.stringify({ success: false, offline: true, message: 'Sedang offline' }), {

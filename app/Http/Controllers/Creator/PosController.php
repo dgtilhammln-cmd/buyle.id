@@ -2534,7 +2534,19 @@ class PosController extends Controller
         return response()->json([
             'success' => true,
             'online'  => true,
+            'csrf_token' => csrf_token(),
             'pos_last_online_at' => now()->toIso8601String()
+        ]);
+    }
+
+    /**
+     * Kembalikan token CSRF terbaru untuk mencegah error 419 pada perangkat kasir PWA / standby.
+     */
+    public function csrfToken()
+    {
+        return response()->json([
+            'success'    => true,
+            'csrf_token' => csrf_token(),
         ]);
     }
 

@@ -6980,6 +6980,195 @@
 
         <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
         <script>
+            // ── Live CSRF Token Management & Auto-Retry (Fix 419 CSRF Mismatch on Idle/PWA/Mobile) ──
+            (function () {
+                const csrfEndpoint = '{{ route("creator.pos.csrf-token") }}';
+                let liveCsrfToken = (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}').trim();
+                let csrfRefreshPromise = null;
+                let sessionExpiredNotified = false;
+
+                window.getPosCsrfToken = function () {
+                    const metaVal = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    if (metaVal && metaVal.trim()) {
+                        liveCsrfToken = metaVal.trim();
+                    }
+                    return liveCsrfToken;
+                };
+
+                window.updatePosCsrfToken = function (newToken) {
+                    if (!newToken || typeof newToken !== 'string') return liveCsrfToken;
+                    const cleaned = newToken.trim();
+                    if (!cleaned) return liveCsrfToken;
+                    liveCsrfToken = cleaned;
+
+                    let meta = document.querySelector('meta[name="csrf-token"]');
+                    if (!meta) {
+                        meta = document.createElement('meta');
+                        meta.setAttribute('name', 'csrf-token');
+                        document.head.appendChild(meta);
+                    }
+                    meta.setAttribute('content', cleaned);
+
+                    document.querySelectorAll('input[name="_token"]').forEach(function (el) {
+                        el.value = cleaned;
+                    });
+                    return liveCsrfToken;
+                };
+
+                const origFetch = window.fetch.bind(window);
+
+                function handleSessionExpired() {
+                    if (sessionExpiredNotified) return;
+                    sessionExpiredNotified = true;
+                    const msg = 'Sesi kasir telah berakhir karena terlalu lama tidak aktif. Halaman akan dimuat ulang agar Anda bisa login kembali.';
+                    if (typeof window.showPosAlert === 'function') {
+                        window.showPosAlert(msg, 'Sesi Berakhir', 'warning');
+                        setTimeout(function () { window.location.reload(); }, 1800);
+                    } else {
+                        alert(msg);
+                        window.location.reload();
+                    }
+                }
+
+                window.refreshPosCsrfToken = async function () {
+                    if (csrfRefreshPromise) return csrfRefreshPromise;
+                    csrfRefreshPromise = (async function () {
+                        try {
+                            const res = await origFetch(csrfEndpoint + '?_t=' + Date.now(), {
+                                method: 'GET',
+                                credentials: 'same-origin',
+                                cache: 'no-store',
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            });
+                            if (res.status === 401 || (res.redirected && /\/login/i.test(res.url))) {
+                                handleSessionExpired();
+                                return null;
+                            }
+                            const ct = res.headers.get('content-type') || '';
+                            if (!ct.includes('application/json')) {
+                                if (/\/login/i.test(res.url)) {
+                                    handleSessionExpired();
+                                }
+                                return null;
+                            }
+                            const data = await res.json();
+                            if (data && data.csrf_token) {
+                                return window.updatePosCsrfToken(data.csrf_token);
+                            }
+                            return null;
+                        } catch (e) {
+                            return null;
+                        } finally {
+                            csrfRefreshPromise = null;
+                        }
+                    })();
+                    return csrfRefreshPromise;
+                };
+
+                function isSameOriginUrl(input) {
+                    try {
+                        const raw = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                        if (!raw) return false;
+                        if (raw.startsWith('/') && !raw.startsWith('//')) return true;
+                        return new URL(raw, window.location.origin).origin === window.location.origin;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+
+                function cloneInitWithFreshToken(init, freshToken) {
+                    const nextInit = Object.assign({}, init || {});
+                    const nextHeaders = new Headers(nextInit.headers || {});
+                    if (freshToken && (nextHeaders.has('X-CSRF-TOKEN') || nextHeaders.has('x-csrf-token'))) {
+                        nextHeaders.set('X-CSRF-TOKEN', freshToken);
+                    }
+                    nextInit.headers = nextHeaders;
+
+                    if (freshToken && nextInit.body) {
+                        if (typeof nextInit.body === 'string') {
+                            try {
+                                const parsed = JSON.parse(nextInit.body);
+                                if (parsed && typeof parsed === 'object' && '_token' in parsed) {
+                                    parsed._token = freshToken;
+                                    nextInit.body = JSON.stringify(parsed);
+                                }
+                            } catch (e) {
+                                // Not JSON string; ignore
+                            }
+                        } else if (typeof FormData !== 'undefined' && nextInit.body instanceof FormData && nextInit.body.has('_token')) {
+                            nextInit.body.set('_token', freshToken);
+                        } else if (typeof URLSearchParams !== 'undefined' && nextInit.body instanceof URLSearchParams && nextInit.body.has('_token')) {
+                            nextInit.body.set('_token', freshToken);
+                        }
+                    }
+                    return nextInit;
+                }
+
+                if (!window.__posFetchWrapped) {
+                    window.__posFetchWrapped = true;
+                    window.fetch = async function (input, init) {
+                        if (!isSameOriginUrl(input)) {
+                            return origFetch(input, init);
+                        }
+
+                        const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                        const isCsrfRefreshCall = urlStr.indexOf('/pos/csrf-token') !== -1;
+
+                        const baseInit = Object.assign({}, init || {});
+                        if (!baseInit.credentials) {
+                            baseInit.credentials = 'same-origin';
+                        }
+
+                        const currentToken = window.getPosCsrfToken();
+                        const preparedInit = isCsrfRefreshCall ? baseInit : cloneInitWithFreshToken(baseInit, currentToken);
+
+                        const response = await origFetch(input, preparedInit);
+
+                        if (!isCsrfRefreshCall && response.status === 419 && !(input instanceof Request)) {
+                            const freshToken = await window.refreshPosCsrfToken();
+                            if (freshToken) {
+                                const retryInit = cloneInitWithFreshToken(baseInit, freshToken);
+                                return origFetch(input, retryInit);
+                            }
+                        }
+
+                        if (!isCsrfRefreshCall && response.status === 401) {
+                            handleSessionExpired();
+                        }
+
+                        return response;
+                    };
+                }
+
+                // Sinkronkan CSRF token saat boot (penting jika halaman dimuat dari cache PWA/SW), kembali dari standby, bfcache, atau saat kembali online
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function () {
+                        if (navigator.onLine) window.refreshPosCsrfToken();
+                    });
+                } else if (navigator.onLine) {
+                    window.refreshPosCsrfToken();
+                }
+
+                window.addEventListener('pageshow', function (event) {
+                    if (event.persisted && navigator.onLine) {
+                        window.refreshPosCsrfToken();
+                    }
+                });
+
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'visible' && navigator.onLine) {
+                        window.refreshPosCsrfToken();
+                    }
+                });
+
+                window.addEventListener('online', function () {
+                    window.refreshPosCsrfToken();
+                });
+            })();
+
             // State POS
             let cart = [];
             let discountType = 'nominal';
@@ -8021,7 +8210,7 @@
                 }
 
                 const payload = {
-                    _token: '{{ csrf_token() }}',
+                    _token: getPosCsrfToken(),
                     customer_name: custName,
                     table_number: tableNum,
                     customer_phone: custPhone,
@@ -8116,7 +8305,7 @@
                                                         method: 'POST',
                                                         headers: {
                                                             'Content-Type': 'application/json',
-                                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                            'X-CSRF-TOKEN': getPosCsrfToken()
                                                         },
                                                         body: JSON.stringify({ order_id: data.order.id })
                                                     }).catch(() => { });
@@ -8131,7 +8320,7 @@
                                                         method: 'POST',
                                                         headers: {
                                                             'Content-Type': 'application/json',
-                                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                            'X-CSRF-TOKEN': getPosCsrfToken()
                                                         },
                                                         body: JSON.stringify({ order_id: data.order.id })
                                                     }).catch(() => { });
@@ -8521,7 +8710,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({
                         order_id: currentCompletedOrder.id,
@@ -8827,7 +9016,7 @@
 
                 const formData = new FormData();
                 formData.append('qris_image', file);
-                formData.append('_token', '{{ csrf_token() }}');
+                formData.append('_token', getPosCsrfToken());
 
                 showPosToast('Mengunggah & mengonversi QRIS ke WebP...', 'info');
 
@@ -8862,7 +9051,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     }
                 })
                     .then(res => res.json())
@@ -8910,7 +9099,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify(payload)
                 })
@@ -9136,7 +9325,7 @@
                 }
                 fetch('{{ route("creator.pos.update-settings") }}', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getPosCsrfToken() },
                     body: JSON.stringify({ pos_fees: posFeesData })
                 })
                     .then(r => r.json())
@@ -9346,7 +9535,7 @@
                 // Save to server
                 fetch('{{ route("creator.pos.update-settings") }}', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': getPosCsrfToken() },
                     body: JSON.stringify({ pos_discounts: posDiscountsData })
                 })
                     .then(r => r.json())
@@ -9480,7 +9669,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({
                         store_name: name,
@@ -9565,7 +9754,7 @@
 
                 const formData = new FormData();
                 formData.append('logo', fileInput.files[0]);
-                formData.append('_token', '{{ csrf_token() }}');
+                formData.append('_token', getPosCsrfToken());
 
                 fetch('{{ route("creator.pos.upload-logo") }}', {
                     method: 'POST',
@@ -9605,7 +9794,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     }
                 })
                     .then(res => res.json())
@@ -9761,7 +9950,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({
                         id: id || null,
@@ -9803,7 +9992,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     }
                 })
                     .then(res => res.json())
@@ -9827,7 +10016,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     }
                 })
                     .then(res => res.json())
@@ -10214,7 +10403,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({
                         pos_tables: posTablesData
@@ -10350,7 +10539,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({ amount: amount })
                 })
@@ -10428,7 +10617,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({ amount: amount })
                 })
@@ -10492,7 +10681,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        'X-CSRF-TOKEN': getPosCsrfToken()
                     },
                     body: JSON.stringify({ deposit_number: depositNumber })
                 })
@@ -10846,7 +11035,7 @@
                 }
 
                 const formData = new FormData();
-                formData.append('_token', '{{ csrf_token() }}');
+                formData.append('_token', getPosCsrfToken());
                 formData.append('name', document.getElementById('qpName').value.trim());
                 formData.append('price', document.getElementById('qpPrice').value.trim());
                 const stockVal = document.getElementById('qpStock').value.trim();
@@ -10958,7 +11147,7 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-CSRF-TOKEN': getPosCsrfToken(),
                         'X-Requested-With': 'XMLHttpRequest'
                     },
                     body: JSON.stringify({ name: catName })
@@ -12374,9 +12563,16 @@
                     if (!navigator.onLine) return;
                     fetch('{{ route("creator.pos.heartbeat") }}', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '' },
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getPosCsrfToken() },
                         body: '{}'
-                    }).catch(function () { });
+                    })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) {
+                        if (data && data.csrf_token && typeof window.updatePosCsrfToken === 'function') {
+                            window.updatePosCsrfToken(data.csrf_token);
+                        }
+                    })
+                    .catch(function () { });
                 }, 25000);
 
                 // ── CATALOG CACHE ke localStorage untuk akses offline ───────
