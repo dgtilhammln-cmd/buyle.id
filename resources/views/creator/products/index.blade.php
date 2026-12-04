@@ -214,31 +214,170 @@
     }
 
     #view-grid {
-      grid-template-columns: repeat(7, 1fr) !important;
+      grid-template-columns: repeat(5, 1fr) !important;
+      gap: 0.9rem !important;
     }
 
-    @media (max-width: 1400px) {
-      #view-grid {
-        grid-template-columns: repeat(5, 1fr) !important;
-      }
-    }
-
-    @media (max-width: 1024px) {
+    @media (max-width: 1280px) {
       #view-grid {
         grid-template-columns: repeat(4, 1fr) !important;
       }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
       #view-grid {
         grid-template-columns: repeat(3, 1fr) !important;
       }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 640px) {
       #view-grid {
         grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.65rem !important;
       }
+    }
+
+    /* Minimalist Neutral UI: Card Footer, Stock Input (No Clipping), Action Icons */
+    .prod-stock-pill {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 0 0.48rem;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .prod-stock-pill:focus-within {
+      border-color: #1eb349;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(30, 179, 73, 0.12);
+    }
+
+    .prod-stock-label {
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: #64748B;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .prod-stock-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: right;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #0F172A;
+      padding: 0;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .prod-stock-input::-webkit-inner-spin-button,
+    .prod-stock-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .prod-stock-input.is-empty {
+      color: #DC2626;
+    }
+
+    .prod-stock-input.is-unlimited {
+      color: #475569;
+    }
+
+    .prod-list-stock-input {
+      width: 78px;
+      height: 32px;
+      padding: 0 0.5rem;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #0F172A;
+      outline: none;
+      background: #F8FAFC;
+      -moz-appearance: textfield;
+      appearance: textfield;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .prod-list-stock-input:focus {
+      border-color: #1eb349;
+      background: #ffffff;
+    }
+
+    .prod-list-stock-input::-webkit-inner-spin-button,
+    .prod-list-stock-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .prod-list-stock-input.is-empty {
+      color: #DC2626;
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    .prod-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .prod-card-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .prod-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .prod-action-btn:hover {
+      background: #F0FDF4;
+      border-color: #86EFAC;
+      color: #15803D;
+    }
+
+    .prod-action-btn.is-danger:hover {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #DC2626;
     }
 
     #view-list {
@@ -582,13 +721,13 @@
     }
 
     .status-toggle-pill.archived {
-      background: rgba(245, 158, 11, 0.12);
-      color: #d97706;
-      border-color: rgba(245, 158, 11, 0.25);
+      background: #F1F5F9;
+      color: #475569;
+      border-color: #CBD5E1;
     }
 
     .status-toggle-pill.archived:hover {
-      background: rgba(245, 158, 11, 0.22);
+      background: #E2E8F0;
       transform: scale(1.03);
     }
 
@@ -606,8 +745,8 @@
     }
 
     .status-toggle-pill.archived .status-indicator-dot {
-      background: #f59e0b;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+      background: #94A3B8;
+      box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2);
     }
 
     .grid-status-btn {
@@ -628,13 +767,13 @@
     }
 
     .grid-status-btn.active {
-      background: rgba(16, 185, 129, 0.95);
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+      background: rgba(21, 128, 61, 0.92);
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
     }
 
     .grid-status-btn.archived {
-      background: rgba(245, 158, 11, 0.95);
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
+      background: rgba(71, 85, 105, 0.9);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
     }
 
     /* Smart Import Button (Clean Light White Neutral Theme) */
@@ -1876,7 +2015,7 @@
                   @method('PATCH')
                   <input type="number" name="stock" value="{{ $s->stock }}" min="0" placeholder="∞"
                     onchange="this.form.submit()" title="Kosongkan untuk Unlimited (Stok tidak terbatas)"
-                    style="width:70px;padding:.375rem;border:1px solid #E2E8F0;border-radius:6px;text-align:center;font-family:'Montserrat',sans-serif;font-size:.875rem;font-weight:600;color:{{ is_null($s->stock) ? '#3B82F6' : ($s->stock > 0 ? '#10B981' : '#EF4444') }};outline:none;background:transparent;">
+                    class="prod-list-stock-input {{ !is_null($s->stock) && $s->stock <= 0 ? 'is-empty' : '' }}">
                 </form>
               </td>
               <td style="padding:1.25rem 1.5rem;text-align:center;">
@@ -1884,7 +2023,7 @@
                   @csrf
                   @method('PATCH')
                   <input type="number" name="order" value="{{ $s->order }}" min="0" onchange="this.form.submit()"
-                    style="width:60px;padding:.375rem;border:1px solid #E2E8F0;border-radius:6px;text-align:center;font-family:'Montserrat',sans-serif;font-size:.875rem;font-weight: 500;color:#334155;outline:none;background:transparent;">
+                    style="width:60px;padding:.375rem;border:1px solid #E2E8F0;border-radius:8px;text-align:center;font-family:'Montserrat',sans-serif;font-size:.875rem;font-weight: 500;color:#334155;outline:none;background:#F8FAFC;">
                 </form>
               </td>
               <td style="padding:1.25rem 1.5rem;text-align:center;">
@@ -1900,34 +2039,27 @@
                 </form>
               </td>
               <td style="padding:1.25rem 1.5rem;text-align:center;">
-                <div style="display:inline-flex;gap:.5rem;align-items:center;">
+                <div style="display:inline-flex;gap:.35rem;align-items:center;">
                   <a href="{{ route('creator.products.edit', array_merge(['product' => $s->id], request('from') ? ['from' => request('from')] : [])) }}"
-                    title="Edit"
-                    style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:rgba(59,130,246,0.08);border-radius:8px;color:#3B82F6;text-decoration:none;transition:all .2s;"
-                    onmouseover="this.style.background='rgba(59,130,246,0.16)'"
-                    onmouseout="this.style.background='rgba(59,130,246,0.08)'">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    title="Edit" class="prod-action-btn" style="width:32px;height:32px;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
                       <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                     </svg>
                   </a>
                   <a href="{{ route('products.show', $s->slug) }}" target="_blank" title="Lihat"
-                    style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:rgba(139,92,246,0.08);border-radius:8px;color:#8B5CF6;text-decoration:none;transition:all .2s;"
-                    onmouseover="this.style.background='rgba(139,92,246,0.16)'"
-                    onmouseout="this.style.background='rgba(139,92,246,0.08)'">
-                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    class="prod-action-btn" style="width:32px;height:32px;">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
                       <polyline points="15 3 21 3 21 9" />
                       <line x1="10" y1="14" x2="21" y2="3" />
                     </svg>
                   </a>
-                  <form method="POST" action="{{ route('creator.products.destroy', $s) }}">
+                  <form method="POST" action="{{ route('creator.products.destroy', $s) }}" style="margin:0;">
                     @csrf @method('DELETE')
                     <button type="button" title="Hapus" onclick="openDeleteProductModal(this, '{{ addslashes($s->name) }}')"
-                      style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:rgba(239,68,68,0.08);border-radius:8px;color:#EF4444;border:none;cursor:pointer;transition:all .2s;"
-                      onmouseover="this.style.background='rgba(239,68,68,0.16)'"
-                      onmouseout="this.style.background='rgba(239,68,68,0.08)'">
-                      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      class="prod-action-btn is-danger" style="width:32px;height:32px;">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <polyline points="3 6 5 6 21 6" />
                         <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
                       </svg>
@@ -1957,8 +2089,8 @@
       </table>
     </div>
 
-    {{-- GRID VIEW: 7 per row --}}
-    <div id="view-grid" class="view-container" style="display:none; grid-template-columns: repeat(7, 1fr); gap: 0.75rem;">
+    {{-- GRID VIEW: Proporsional 5 per row desktop --}}
+    <div id="view-grid" class="view-container" style="display:none; grid-template-columns: repeat(5, 1fr); gap: 0.9rem;">
       @foreach($products as $s)
         <div id="prod-card-{{ $s->id }}" class="grid-card-item"
           style="background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,0.06);overflow:hidden;border:1px solid #F1F5F9;display:flex;flex-direction:column;position:relative;transition:transform 0.2s,box-shadow 0.2s,border-color 0.2s;"
@@ -1992,35 +2124,28 @@
               {{ $s->name }}
             </div>
 
-            <div
-              style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:0.5rem;border-top:1px solid #F1F5F9;">
-              <div style="display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;">
-                <span style="font-size:.62rem;color:#94A3B8;font-weight:500;">STOK:</span>
-                <form action="{{ route('creator.products.stock', $s->id) }}" method="POST" style="margin:0;">
-                  @csrf @method('PATCH')
+            <div class="prod-card-footer">
+              <form action="{{ route('creator.products.stock', $s->id) }}" method="POST" style="margin:0;flex:1;min-width:0;">
+                @csrf @method('PATCH')
+                <label class="prod-stock-pill" title="Ubah stok cepat (kosongkan untuk Unlimited)">
+                  <span class="prod-stock-label">Stok</span>
                   <input type="number" name="stock" value="{{ $s->stock }}" min="0" placeholder="∞"
-                    onchange="this.form.submit()" title="Kosongkan untuk Unlimited (Stok tidak terbatas)"
-                    style="width:38px;padding:.15rem;border:1px solid #E2E8F0;border-radius:4px;text-align:center;font-family:'Montserrat',sans-serif;font-size:.72rem;font-weight:500;color:{{ is_null($s->stock) ? '#3B82F6' : ($s->stock > 0 ? '#10B981' : '#EF4444') }};outline:none;background:#F8FAFC;">
-                </form>
-
-              </div>
-              <div style="display:flex;gap:.25rem;">
+                    onchange="this.form.submit()"
+                    class="prod-stock-input {{ is_null($s->stock) ? 'is-unlimited' : ($s->stock <= 0 ? 'is-empty' : '') }}">
+                </label>
+              </form>
+              <div class="prod-card-actions">
                 <a href="{{ route('creator.products.edit', array_merge(['product' => $s->id], request('from') ? ['from' => request('from')] : [])) }}"
-                  title="Edit"
-                  style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(59,130,246,0.1);border-radius:8px;color:#3B82F6;transition:all .2s;"
-                  onmouseover="this.style.background='rgba(59,130,246,0.2)'"
-                  onmouseout="this.style.background='rgba(59,130,246,0.1)'">
+                  title="Edit" class="prod-action-btn" aria-label="Edit produk">
                   <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
                     <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                   </svg>
                 </a>
-                <form method="POST" action="{{ route('creator.products.destroy', $s) }}">
+                <form method="POST" action="{{ route('creator.products.destroy', $s) }}" style="margin:0;">
                   @csrf @method('DELETE')
                   <button type="button" title="Hapus" onclick="openDeleteProductModal(this, '{{ addslashes($s->name) }}')"
-                    style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;background:rgba(239,68,68,0.1);border-radius:8px;color:#EF4444;border:none;cursor:pointer;transition:all .2s;"
-                    onmouseover="this.style.background='rgba(239,68,68,0.2)'"
-                    onmouseout="this.style.background='rgba(239,68,68,0.1)'">
+                    class="prod-action-btn is-danger" aria-label="Hapus produk">
                     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <polyline points="3 6 5 6 21 6" />
                       <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
