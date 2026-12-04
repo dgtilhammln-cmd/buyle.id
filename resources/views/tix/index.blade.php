@@ -551,64 +551,112 @@
         .tix-partners-white-section {
             background: transparent;
             border: none;
-            padding-top: 1.75rem;
-            padding-bottom: 2.25rem;
+            padding-top: 1.5rem;
+            padding-bottom: 1.75rem;
+        }
+
+        .tix-partners-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            gap: 1.25rem 2rem;
+            align-items: center;
+            background: #ffffff;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 20px;
+            padding: 1.1rem 1.5rem;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+        }
+
+        .tix-partners-side {
             display: flex;
-            justify-content: center;
-            align-items: center;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.6rem;
+            min-width: 0;
         }
 
-        @media (max-width: 900px) {
-            .tix-partners-white-section {
-                padding-top: 1.5rem;
-                padding-bottom: 1.25rem;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .tix-partners-white-section {
-                padding-top: 1rem;
-                padding-bottom: 1.15rem;
-            }
-        }
-
-        .tix-partners-row {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 2.25rem;
-            flex-wrap: wrap;
-            max-width: 100%;
+        .tix-partners-divider {
+            width: 1px;
+            height: 44px;
+            background: #E2E8F0;
         }
 
         .tix-partners-label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            color: #94A3B8;
+            color: #64748B;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
             white-space: nowrap;
         }
 
         .tix-partners-logos {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 3.5rem;
+            gap: 1.35rem;
             flex-wrap: wrap;
         }
 
-        @media (max-width: 768px) {
-            .tix-partners-row {
-                gap: 1.25rem;
+        .tix-eo-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.72rem 0.35rem 0.4rem;
+            border-radius: 999px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #1E293B;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            max-width: 100%;
+        }
+
+        .tix-eo-pill:hover {
+            border-color: #1eb349;
+            background: #F0FDF4;
+            color: #15803D;
+        }
+
+        .tix-eo-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid #E2E8F0;
+        }
+
+        .tix-eo-initial {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #DCFCE7;
+            color: #15803D;
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 860px) {
+            .tix-partners-split {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem 1.15rem;
+                border-radius: 16px;
+            }
+
+            .tix-partners-divider {
+                width: 100%;
+                height: 1px;
             }
 
             .tix-partners-logos {
-                gap: 2rem;
-            }
-
-            .tix-partners-label {
-                font-size: 0.7rem;
+                gap: 0.85rem 1.15rem;
             }
         }
 
@@ -1525,7 +1573,118 @@
             transform: translateY(-1px);
         }
 
+        /* Intro H1 & Category Card (100% matching .tix-cta-box Image 2 style, Mobile Friendly) */
+        .tix-intro-card {
+            background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 45%, #F8FAFC 100%);
+            border: 1.5px solid #E2E8F0;
+            border-radius: 24px;
+            padding: 1.85rem 2.25rem;
+            color: #0F172A;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(30, 179, 73, 0.04);
+            margin-bottom: 2rem;
+            font-family: 'Montserrat', sans-serif !important;
+        }
+
+        .tix-intro-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem 2rem;
+        }
+
+        .tix-intro-breadcrumb {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #64748B;
+            margin-bottom: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .tix-intro-breadcrumb a {
+            color: #64748B;
+            text-decoration: none;
+        }
+
+        .tix-intro-breadcrumb a:hover {
+            color: #15803D;
+        }
+
+        .tix-intro-h1 {
+            font-family: 'Montserrat', sans-serif !important;
+            font-size: clamp(1.18rem, 2.2vw, 1.5rem);
+            font-weight: 600 !important;
+            letter-spacing: -0.015em;
+            color: #0F172A;
+            margin: 0 0 0.45rem;
+            line-height: 1.32;
+        }
+
+        .tix-intro-cats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            align-items: center;
+            margin-top: 1.25rem;
+            padding-top: 1.1rem;
+            border-top: 1px dashed #CBD5E1;
+        }
+
+        .tix-cat-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.42rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            color: #334155 !important;
+            border: 1.5px solid #E2E8F0;
+        }
+
+        .tix-cat-pill:hover {
+            border-color: #1eb349;
+            color: #15803D !important;
+            background: #F0FDF4;
+        }
+
+        .tix-cat-pill.is-active {
+            background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%);
+            color: #ffffff !important;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(30, 179, 73, 0.25);
+        }
+
         @media (max-width: 768px) {
+            .tix-intro-card {
+                padding: 1.35rem 1.15rem;
+                border-radius: 18px;
+                margin-bottom: 1.5rem;
+            }
+
+            .tix-intro-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .tix-intro-cats {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 0.2rem;
+            }
+
+            .tix-intro-cats::-webkit-scrollbar {
+                display: none;
+            }
+
             .tix-cta-box {
                 flex-direction: column;
                 align-items: flex-start;
@@ -1774,42 +1933,75 @@
                 @endphp
 
                 <div class="tix-partners-white-section">
-                    <div class="tix-partners-row">
-                        <span class="tix-partners-label">Official Media Partner:</span>
-                        <div class="tix-partners-logos">
-                            @foreach($partners as $p)
-                                <a href="{{ $p['url'] ?: '#' }}"
-                                    target="{{ $p['url'] && $p['url'] !== '#' ? '_blank' : '_self' }}" class="tix-partner-item"
-                                    title="{{ $p['name'] }}">
-                                    @if(!empty($p['logo']))
-                                        <img src="{{ asset('storage/' . $p['logo']) }}" alt="{{ $p['name'] }}"
-                                            class="tix-partner-logo-img">
-                                    @else
-                                        @if(stripos($p['name'], 'spotify') !== false)
-                                            <svg class="tix-partner-svg" height="26" viewBox="0 0 120 36" fill="currentColor">
-                                                <path
-                                                    d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm8.26 25.96c-.33.53-.99.7-1.52.37-4.17-2.54-9.42-3.12-15.6-1.71-.6.14-1.2-.24-1.34-.84-.14-.6.24-1.2.84-1.34 6.77-1.54 12.59-.88 17.25 1.99.53.33.7.99.37 1.53zm2.2-4.88c-.41.67-1.29.89-1.96.47-5.26-3.23-13.28-4.17-19.5-2.28-.75.23-1.55-.19-1.78-.94-.23-.75.19-1.55.94-1.78 7.1-2.15 15.93-1.1 21.83 2.57.67.41.89 1.29.47 1.96zm.19-5.12C22.42 12.23 12.16 11.89 6.27 13.68c-.96.29-1.99-.25-2.28-1.21-.29-.96.25-1.99 1.21-2.28 6.79-2.06 18.12-1.66 25.29 2.59.86.51 1.14 1.63.63 2.49-.51.86-1.63 1.14-2.47.69z" />
-                                                <text x="44" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700"
-                                                    font-size="20" fill="currentColor">Spotify</text>
-                                            </svg>
-                                        @elseif(stripos($p['name'], 'google') !== false)
-                                            <svg class="tix-partner-svg" height="24" viewBox="0 0 110 32" fill="currentColor">
-                                                <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700"
-                                                    font-size="24" letter-spacing="-0.03em" fill="currentColor">Google</text>
-                                            </svg>
-                                        @elseif(stripos($p['name'], 'youtube') !== false)
-                                            <svg class="tix-partner-svg" height="24" viewBox="0 0 130 32" fill="currentColor">
-                                                <path
-                                                    d="M31.2 3.5C30.8 2 29.6.8 28.1.4 25.6 0 16 0 16 0S6.4 0 3.9.4C2.4.8 1.2 2 .8 3.5 0 6 0 12.5 0 12.5s0 6.5.8 9c.4 1.5 1.6 2.7 3.1 3.1 2.5.4 12.1.4 12.1.4s9.6 0 12.1-.4c1.5-.4 2.7-1.6 3.1-3.1.8-2.5.8-9 .8-9s0-6.5-.8-9zM12.8 17.8V7.2l9.3 5.3-9.3 5.3z" />
-                                                <text x="38" y="22" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700"
-                                                    font-size="20" letter-spacing="-0.02em" fill="currentColor">YouTube</text>
-                                            </svg>
+                    <div class="tix-partners-split">
+                        {{-- KIRI: Official Media Partner --}}
+                        <div class="tix-partners-side">
+                            <span class="tix-partners-label">Official Media Partner</span>
+                            <div class="tix-partners-logos">
+                                @foreach($partners as $p)
+                                    <a href="{{ $p['url'] ?: '#' }}"
+                                        target="{{ $p['url'] && $p['url'] !== '#' ? '_blank' : '_self' }}" class="tix-partner-item"
+                                        title="{{ $p['name'] }}">
+                                        @if(!empty($p['logo']))
+                                            <img src="{{ asset('storage/' . $p['logo']) }}" alt="{{ $p['name'] }}"
+                                                class="tix-partner-logo-img">
                                         @else
-                                            <span class="tix-partner-text-brand">{{ $p['name'] }}</span>
+                                            @if(stripos($p['name'], 'spotify') !== false)
+                                                <svg class="tix-partner-svg" height="24" viewBox="0 0 120 36" fill="currentColor">
+                                                    <path
+                                                        d="M18 0C8.06 0 0 8.06 0 18s8.06 18 18 18 18-8.06 18-18S27.94 0 18 0zm8.26 25.96c-.33.53-.99.7-1.52.37-4.17-2.54-9.42-3.12-15.6-1.71-.6.14-1.2-.24-1.34-.84-.14-.6.24-1.2.84-1.34 6.77-1.54 12.59-.88 17.25 1.99.53.33.7.99.37 1.53zm2.2-4.88c-.41.67-1.29.89-1.96.47-5.26-3.23-13.28-4.17-19.5-2.28-.75.23-1.55-.19-1.78-.94-.23-.75.19-1.55.94-1.78 7.1-2.15 15.93-1.1 21.83 2.57.67.41.89 1.29.47 1.96zm.19-5.12C22.42 12.23 12.16 11.89 6.27 13.68c-.96.29-1.99-.25-2.28-1.21-.29-.96.25-1.99 1.21-2.28 6.79-2.06 18.12-1.66 25.29 2.59.86.51 1.14 1.63.63 2.49-.51.86-1.63 1.14-2.47.69z" />
+                                                    <text x="44" y="25" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700"
+                                                        font-size="20" fill="currentColor">Spotify</text>
+                                                </svg>
+                                            @elseif(stripos($p['name'], 'google') !== false)
+                                                <svg class="tix-partner-svg" height="22" viewBox="0 0 110 32" fill="currentColor">
+                                                    <text x="0" y="24" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700"
+                                                        font-size="24" letter-spacing="-0.03em" fill="currentColor">Google</text>
+                                                </svg>
+                                            @elseif(stripos($p['name'], 'youtube') !== false)
+                                                <svg class="tix-partner-svg" height="22" viewBox="0 0 130 32" fill="currentColor">
+                                                    <path
+                                                        d="M31.2 3.5C30.8 2 29.6.8 28.1.4 25.6 0 16 0 16 0S6.4 0 3.9.4C2.4.8 1.2 2 .8 3.5 0 6 0 12.5 0 12.5s0 6.5.8 9c.4 1.5 1.6 2.7 3.1 3.1 2.5.4 12.1.4 12.1.4s9.6 0 12.1-.4c1.5-.4 2.7-1.6 3.1-3.1.8-2.5.8-9 .8-9s0-6.5-.8-9zM12.8 17.8V7.2l9.3 5.3-9.3 5.3z" />
+                                                    <text x="38" y="22" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700"
+                                                        font-size="20" letter-spacing="-0.02em" fill="currentColor">YouTube</text>
+                                                </svg>
+                                            @else
+                                                <span class="tix-partner-text-brand">{{ $p['name'] }}</span>
+                                            @endif
                                         @endif
-                                    @endif
-                                </a>
-                            @endforeach
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="tix-partners-divider" aria-hidden="true"></div>
+
+                        {{-- KANAN: Our Partner & Official EO --}}
+                        <div class="tix-partners-side">
+                            <span class="tix-partners-label">Our Partner &amp; Official EO</span>
+                            <div class="tix-partners-logos" style="gap: 0.65rem;">
+                                @forelse(($eoPartners ?? []) as $eo)
+                                    <a href="{{ $eo['url'] }}" class="tix-eo-pill" title="{{ $eo['name'] }}">
+                                        @if(!empty($eo['logo']))
+                                            <img src="{{ $eo['logo'] }}" alt="{{ $eo['name'] }}" class="tix-eo-avatar" loading="lazy">
+                                        @else
+                                            <span class="tix-eo-initial">{{ strtoupper(substr($eo['name'], 0, 1)) }}</span>
+                                        @endif
+                                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:160px;">{{ $eo['name'] }}</span>
+                                        @if(!empty($eo['verified']))
+                                            <svg width="13" height="13" fill="none" stroke="#1eb349" stroke-width="2.5" viewBox="0 0 24 24" aria-label="Verified">
+                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                                <polyline points="22 4 12 14.01 9 11.01" />
+                                            </svg>
+                                        @endif
+                                    </a>
+                                @empty
+                                    <a href="{{ route('tix.info') }}" class="tix-eo-pill">
+                                        <span class="tix-eo-initial">+</span>
+                                        <span>Jadi Partner EO Resmi BuyleTIX &rarr;</span>
+                                    </a>
+                                @endforelse
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1849,41 +2041,50 @@
                     </button>
                 </div>
 
-                {{-- ══ 3B. HERO HEADING H1 & CATEGORY HUB LINKS (SEO & CRAWLABILITY) ══ --}}
-                <section style="margin-bottom: 1.5rem;">
-                    @if(!empty($activeCategory))
-                        <nav aria-label="Breadcrumb" style="font-size: 0.78rem; font-weight: 600; color: #64748B; margin-bottom: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;">
-                            <a href="{{ route('home') }}" style="color:#64748B; text-decoration:none;">Beranda</a>
-                            <span>/</span>
-                            <a href="{{ route('tix.index') }}" style="color:#64748B; text-decoration:none;">BuyleTIX</a>
-                            <span>/</span>
-                            <span style="color:#15803d;">{{ $activeCategory['label'] }}</span>
-                        </nav>
-                    @endif
+                {{-- ══ 3B. HERO HEADING H1 & CATEGORY HUB CARD (STYLE PERSIS CTA BOX, MOBILE FRIENDLY) ══ --}}
+                <section class="tix-intro-card" id="tixIntroCard">
+                    <div class="tix-intro-top">
+                        <div class="tix-cta-content">
+                            @if(!empty($activeCategory))
+                                <nav aria-label="Breadcrumb" class="tix-intro-breadcrumb">
+                                    <a href="{{ route('home') }}">Beranda</a>
+                                    <span>/</span>
+                                    <a href="{{ route('tix.index') }}">BuyleTIX</a>
+                                    <span>/</span>
+                                    <span style="color:#15803d;">{{ $activeCategory['label'] }}</span>
+                                </nav>
+                            @endif
 
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.85rem 1.25rem; margin-bottom: 1rem;">
-                        <div style="max-width: 780px;">
-                            <h1 style="font-size: clamp(1.25rem, 2.3vw, 1.65rem); font-weight: 700; color: #0F172A; margin: 0 0 0.4rem; line-height: 1.28; letter-spacing: -0.02em;">
+                            <h1 class="tix-intro-h1">
                                 {{ $pageH1 ?? 'BuyleTIX - Platform Ticketing & Tiket Event Konser, Pameran, Seminar' }}
                             </h1>
-                            <p style="font-size: 0.86rem; color: #475569; margin: 0; line-height: 1.55;">
+                            <p class="tix-cta-desc">
                                 {{ $pageSub ?? 'Temukan dan beli tiket event konser musik, pameran, workshop, maupun seminar gratis dengan E-Tiket QR instan. Punya acara sendiri? Kelola penjualan tiket EO 0% potongan di BuyleTIX.' }}
                             </p>
                         </div>
-                        <a href="{{ route('tix.info') }}" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 0.95rem; border-radius:999px; background:#F0FDF4; border:1px solid #BBF7D0; color:#15803D; font-size:0.78rem; font-weight:700; text-decoration:none; white-space:nowrap;">
-                            Untuk EO: Buat Event &amp; Simulasi Biaya &rarr;
-                        </a>
+
+                        <div class="tix-cta-actions">
+                            <a href="{{ route('tix.info') }}" class="tix-btn-join">
+                                <span>Untuk EO: Buat Event</span>
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </a>
+                            <a href="{{ route('tix.info') }}#simulasi-biaya" class="tix-btn-learn">
+                                <span>Simulasi Biaya</span>
+                            </a>
+                        </div>
                     </div>
 
-                    <nav aria-label="Kategori Event BuyleTIX" style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">
-                        <a href="{{ route('tix.index') }}"
-                           style="display:inline-flex; align-items:center; padding:0.42rem 0.85rem; border-radius:999px; font-size:0.78rem; font-weight:600; text-decoration:none; transition:all 0.2s; {{ empty($activeCategory) ? 'background:#1eb349; color:#ffffff; border:1px solid #1eb349;' : 'background:#ffffff; color:#334155; border:1px solid #E2E8F0;' }}">
+                    <nav aria-label="Kategori Event BuyleTIX" class="tix-intro-cats">
+                        <a href="{{ route('tix.index') }}" class="tix-cat-pill {{ empty($activeCategory) ? 'is-active' : '' }}">
                             Semua Event
                         </a>
                         @foreach(($categories ?? []) as $catSlug => $catMeta)
                             @php $isActiveCat = !empty($activeCategory) && $activeCategory['slug'] === $catSlug; @endphp
                             <a href="{{ route('tix.category', ['category' => $catSlug]) }}"
-                               style="display:inline-flex; align-items:center; padding:0.42rem 0.85rem; border-radius:999px; font-size:0.78rem; font-weight:600; text-decoration:none; transition:all 0.2s; {{ $isActiveCat ? 'background:#1eb349; color:#ffffff; border:1px solid #1eb349;' : 'background:#ffffff; color:#334155; border:1px solid #E2E8F0;' }}">
+                               class="tix-cat-pill {{ $isActiveCat ? 'is-active' : '' }}">
                                 {{ $catMeta['label'] }}
                             </a>
                         @endforeach
@@ -2007,23 +2208,15 @@
                     </section>
                 @endif
 
-                {{-- ══ 5B. FAQ SECTION (TAMPIL DI HALAMAN & SINKRON 1:1 DENGAN JSON-LD FAQPage) ══ --}}
-                <section id="tix-faq" style="margin-bottom: 2.5rem;">
-                    <div class="tix-section-header" style="margin-bottom: 1rem;">
-                        <h2 class="tix-section-title" style="margin:0;">Pertanyaan Umum BuyleTIX (FAQ)</h2>
-                    </div>
-                    @include('tix.partials.faq_accordion', ['faqItems' => $faqItems ?? null, 'accordionPrefix' => 'tix_faq'])
-                </section>
-
-                {{-- ══ 6. PROMOTER & CREATOR CTA BANNER (LIGHT THEME) ══ --}}
-                <div class="tix-cta-box">
+                {{-- ══ 6. PROMOTER & CREATOR CTA BANNER (DI ATAS SECTION FAQ) ══ --}}
+                <div class="tix-cta-box" style="margin-top: 0; margin-bottom: 2.5rem;">
                     <div class="tix-cta-content">
                         <h3 class="tix-cta-title">
                             Punya Konser, Seminar, atau Event Sendiri?
                         </h3>
                         <p class="tix-cta-desc">
-                            Urus tiket, pantau penjualan real-time, cairkan 100% hasil penjualan tanpa potongan 100%, dan
-                            Promosi di Media besar kami gratis (Rp0)
+                            Urus tiket, pantau penjualan real-time, cairkan 100% hasil penjualan tanpa potongan, dan
+                            promosi di media partner kami secara gratis (Rp 0)
                         </p>
                     </div>
                     <div class="tix-cta-actions">
@@ -2040,6 +2233,14 @@
                         </a>
                     </div>
                 </div>
+
+                {{-- ══ 7. FAQ SECTION (TAMPIL DI HALAMAN & SINKRON 1:1 DENGAN JSON-LD FAQPage) ══ --}}
+                <section id="tix-faq" style="margin-bottom: 2rem;">
+                    <div class="tix-section-header" style="margin-bottom: 1rem;">
+                        <h2 class="tix-section-title" style="margin:0;">Pertanyaan Umum BuyleTIX (FAQ)</h2>
+                    </div>
+                    @include('tix.partials.faq_accordion', ['faqItems' => $faqItems ?? null, 'accordionPrefix' => 'tix_faq'])
+                </section>
 
             </div>
         </div>

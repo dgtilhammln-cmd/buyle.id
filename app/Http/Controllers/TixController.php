@@ -472,6 +472,43 @@ class TixController extends Controller
             ->sortBy('date_str')
             ->values();
 
+        // Official EO / Instansi Partners (HeroSlide position='eo_partner' atau EO aktif penyelenggara tiket)
+        $eoPartnerSlides = HeroSlide::where('position', 'eo_partner')
+            ->where('is_active', true)
+            ->ordered()
+            ->get();
+
+        if ($eoPartnerSlides->isNotEmpty()) {
+            $eoPartners = $eoPartnerSlides->map(fn($s) => [
+                'name'     => $s->title,
+                'logo'     => $s->image ? asset('storage/' . ltrim($s->image, '/')) : null,
+                'url'      => $s->button_url ?: route('tix.info'),
+                'verified' => true,
+            ])->values()->toArray();
+        } else {
+            $eoPartners = \App\Models\CreatorProfile::whereNotNull('store_slug')
+                ->whereHas('user.products', function ($q) {
+                    $q->where('is_active', true)
+                      ->where(function ($tq) {
+                          $tq->where('product_type', 'ticket')
+                             ->orWhereNotNull('event_date');
+                      });
+                })
+                ->with('user')
+                ->orderByDesc('is_verified')
+                ->limit(5)
+                ->get()
+                ->map(function ($cp) {
+                    $av = $cp->user?->avatar ?: ($cp->avatar ?: ($cp->pos_logo ?: null));
+                    return [
+                        'name'     => $cp->display_name ?: ($cp->store_name ?: ($cp->user?->name ?: 'Event Organizer')),
+                        'logo'     => $av ? asset('storage/' . ltrim($av, '/')) : null,
+                        'url'      => url('/' . ltrim($cp->store_slug, '/')),
+                        'verified' => (bool) $cp->is_verified,
+                    ];
+                })->values()->toArray();
+        }
+
         return view('tix.index', compact(
             'upcomingEvents',
             'upcomingPaginator',
@@ -489,7 +526,8 @@ class TixController extends Controller
             'activeCategory',
             'pageH1',
             'pageSub',
-            'faqItems'
+            'faqItems',
+            'eoPartners'
         ));
     }
 
