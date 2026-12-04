@@ -1271,23 +1271,157 @@
             border-radius: 999px;
         }
 
-        /* Theme 3: Gradient Neon */
+        /* Theme 3: Gradient Neon (Putih Hijau) */
         .theme-mockup.theme3 {
-            background: linear-gradient(135deg, #1e293b, #0f172a);
+            background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%);
         }
 
         .theme-mockup.theme3 .mockup-avatar {
-            background: #334155;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
         }
 
         .theme-mockup.theme3 .mockup-title {
-            background: #38bdf8;
+            background: #ffffff;
         }
 
         .theme-mockup.theme3 .mockup-btn {
-            background: transparent;
-            border: 1.5px solid #38bdf8;
-            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.24);
+            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            border-radius: 999px;
+        }
+
+        /* Compact Domain Search & Recommendation Cards */
+        .domain-search-card {
+            background: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 0.8rem 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .domain-search-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: nowrap;
+        }
+
+        .domain-search-input {
+            flex: 1;
+            min-width: 0;
+            height: 42px;
+            padding: 0 0.9rem;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 11px;
+            font-size: 0.84rem;
+            font-family: inherit;
+            color: #0F172A;
+            outline: none;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .domain-search-input:focus {
+            border-color: #1eb349;
+            box-shadow: 0 0 0 3px rgba(30, 179, 73, 0.12);
+        }
+
+        .domain-search-btn {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(30, 179, 73, 0.28);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .domain-search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(30, 179, 73, 0.36);
+        }
+
+        .domain-rec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 0.65rem;
+        }
+
+        .domain-rec-card {
+            background: #ffffff;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 13px;
+            padding: 0.72rem 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            min-width: 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .domain-rec-card:hover {
+            border-color: #86EFAC;
+            box-shadow: 0 4px 12px rgba(30, 179, 73, 0.08);
+        }
+
+        .domain-rec-meta {
+            min-width: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.14rem;
+        }
+
+        .domain-rec-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #0F172A;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .domain-rec-price {
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .domain-rec-check-btn {
+            flex-shrink: 0;
+            height: 32px;
+            padding: 0 0.78rem;
+            background: #F8FAFC;
+            color: #0F172A;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 9px;
+            font-size: 0.74rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+
+        .domain-rec-check-btn:hover {
+            border-color: #1eb349;
+            background: #F0FDF4;
+            color: #15803D;
         }
 
         /* Theme 4: Clean Light */
@@ -2165,29 +2299,24 @@
                             calon pembeli, serta ranking Google.
                         </p>
 
-                        {{-- Search Input Box --}}
-                        <div
-                            style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:16px; padding:1.25rem; margin-bottom:1.5rem;">
-                            <label
-                                style="display:block; font-size:0.8rem; font-weight: 500; color:#0F172A; margin-bottom:0.5rem;">Cari
-                                Nama Domain (Contoh: {{ $cleanKeyword }}.com):</label>
-                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        {{-- Search Input Box (Compact) --}}
+                        <div class="domain-search-card">
+                            <div class="domain-search-row">
                                 <input type="text" id="domainSearchInput" value="{{ $cleanKeyword }}.com"
-                                    placeholder="Ketik nama domain..."
-                                    style="flex:1; min-width:200px; height:38px; padding:0 0.8rem; border:1.5px solid #CBD5E1; border-radius:9px; font-size:0.76rem; font-family:inherit; outline:none; background:#ffffff;">
+                                    placeholder="Ketik nama domain (contoh: {{ $cleanKeyword }}.com)..."
+                                    class="domain-search-input">
                                 <button type="button" id="btnSearchDomain" onclick="executeDomainSearch()"
-                                    style="height:46px; padding:0 1.5rem; background:linear-gradient(135deg, #1eb349 0%, #a5cf37 100%); color:#fff; border:none; border-radius:12px; font-weight: 500; font-size:0.875rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; box-shadow:0 4px 14px rgba(30, 179, 73, 0.3);">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    class="domain-search-btn" title="Cari Domain" aria-label="Cari Domain">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"
                                         viewBox="0 0 24 24">
                                         <circle cx="11" cy="11" r="8" />
                                         <path d="M21 21l-4.35-4.35" />
                                     </svg>
-                                    Cari Domain
                                 </button>
                             </div>
                             <div
-                                style="font-size:0.72rem; color:#94A3B8; margin-top:0.4rem; display:flex; align-items:center; gap:0.35rem;">
-                                <svg width="14" height="14" fill="none" stroke="#94A3B8" stroke-width="2"
+                                style="font-size:0.7rem; color:#94A3B8; margin-top:0.42rem; display:flex; align-items:center; gap:0.3rem;">
+                                <svg width="13" height="13" fill="none" stroke="#94A3B8" stroke-width="2"
                                     viewBox="0 0 24 24">
                                     <circle cx="12" cy="12" r="10" />
                                     <line x1="12" y1="16" x2="12" y2="12" />
@@ -2198,47 +2327,40 @@
                         </div>
 
                         {{-- Dynamic Search Result Alert Box --}}
-                        <div id="searchResultBox" style="display:none; margin-bottom:1.5rem;"></div>
+                        <div id="searchResultBox" style="display:none; margin-bottom:1.25rem;"></div>
 
                         {{-- Auto Recommendations Grid (0 API Hit initially) --}}
-                        <div style="margin-top:1rem;">
+                        <div style="margin-top:0.75rem;">
                             <div
-                                style="font-size:0.85rem; font-weight: 600; color:#0F172A; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.4rem;">
-                                <svg width="18" height="18" fill="none" stroke="#1eb349" stroke-width="2.2"
+                                style="font-size:0.84rem; font-weight: 600; color:#0F172A; margin-bottom:0.65rem; display:flex; align-items:center; gap:0.4rem;">
+                                <svg width="17" height="17" fill="none" stroke="#1eb349" stroke-width="2.2"
                                     viewBox="0 0 24 24">
                                     <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" />
                                 </svg>
                                 Rekomendasi
-
                             </div>
 
-                            <div
-                                style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:0.85rem;">
+                            <div class="domain-rec-grid">
                                 @foreach($officialExtensions as $ext => $price)
                                     @php $recDomain = $cleanKeyword . '.' . $ext; @endphp
-                                    <div
-                                        style="background:#ffffff; border:1.5px solid #E2E8F0; border-radius:14px; padding:1rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem; transition:all 0.2s; box-shadow:0 2px 6px rgba(0,0,0,0.02);">
-                                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                                            <div>
-                                                <div style="font-size:0.95rem; font-weight: 600; color:#0F172A;">
-                                                    {{ $recDomain }}
-                                                </div>
+                                    <div class="domain-rec-card">
+                                        <div class="domain-rec-meta">
+                                            <div class="domain-rec-name" title="{{ $recDomain }}">
+                                                {{ $recDomain }}
                                             </div>
-                                            <div style="text-align:right;">
-                                                <div style="font-size:0.9rem; font-weight: 600; color:#1eb349;">Rp
-                                                    {{ number_format($price, 0, ',', '.') }}
-                                                </div>
-                                                <div style="font-size:0.68rem; color:#94A3B8;">per tahun</div>
+                                            <div class="domain-rec-price">
+                                                <span style="font-size:0.8rem; font-weight: 600; color:#1eb349;">Rp {{ number_format($price, 0, ',', '.') }}</span>
+                                                <span style="font-size:0.68rem; color:#94A3B8;">/ tahun</span>
                                             </div>
                                         </div>
-                                        <button type="button" onclick="checkSpecificDomain('{{ $recDomain }}', this)"
-                                            style="width:100%; height:36px; background:#F8FAFC; color:#0F172A; border:1.5px solid #CBD5E1; border-radius:10px; font-size:0.78rem; font-weight: 500; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:0.35rem;">
-                                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                                        <button type="button" onclick="checkSpecificDomain('{{ $recDomain }}')"
+                                            class="domain-rec-check-btn" title="Cek ketersediaan {{ $recDomain }}">
+                                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
                                                 viewBox="0 0 24 24">
                                                 <circle cx="11" cy="11" r="8" />
                                                 <path d="M21 21l-4.35-4.35" />
                                             </svg>
-                                            Cek Ketersediaan
+                                            <span>Cek</span>
                                         </button>
                                     </div>
                                 @endforeach
@@ -8640,7 +8762,7 @@
 
             var origBtnHtml = searchBtn.innerHTML;
             searchBtn.disabled = true;
-            searchBtn.innerHTML = '<svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24" style="animation:domSpin 1s linear infinite"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="#fff"/></svg> Memeriksa...';
+            searchBtn.innerHTML = '<svg width="17" height="17" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24" style="animation:domSpin 1s linear infinite"><circle cx="12" cy="12" r="10" stroke-opacity=".25"/><path d="M12 2a10 10 0 0 1 10 10" stroke="#fff"/></svg>';
 
             if (triggerBtn && triggerBtn !== searchBtn) {
                 triggerBtn.disabled = true;
