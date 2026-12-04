@@ -225,6 +225,40 @@ a { text-decoration: none; color: inherit; }
     margin:1.75rem 0; border:1px solid var(--c-border);
 }
 .ar-content strong { color:var(--c-text); font-weight:700; }
+.ar-table-wrap {
+    width:100%; overflow-x:auto; margin:1.75rem 0;
+    border:1px solid #CBD5E1; border-radius:12px;
+    background:#ffffff;
+    box-shadow:0 2px 10px rgba(15,23,42,0.03);
+}
+.ar-content table {
+    width:100%; border-collapse:collapse; margin:1.75rem 0;
+    font-size:0.9rem; line-height:1.6;
+    background:#ffffff;
+}
+.ar-table-wrap table { margin:0; }
+.ar-content table th,
+.ar-content table td {
+    border:1px solid #CBD5E1;
+    padding:0.75rem 1rem;
+    text-align:left; vertical-align:top;
+}
+.ar-content table thead th {
+    background:#F1F5F9;
+    color:#0F172A; font-weight:700;
+    border-bottom:2px solid #94A3B8;
+    white-space:nowrap;
+}
+.ar-content table tbody tr:nth-child(even) td {
+    background:#F8FAFC;
+}
+.ar-table-wrap table tr:first-child th:first-child,
+.ar-table-wrap table tr:first-child td:first-child { border-top:none; }
+.ar-table-wrap table tr th:first-child,
+.ar-table-wrap table tr td:first-child { border-left:none; }
+.ar-table-wrap table tr th:last-child,
+.ar-table-wrap table tr td:last-child { border-right:none; }
+.ar-table-wrap table tbody tr:last-child td { border-bottom:none; }
 
 /* ════ FAQ ════ */
 .ar-faq { margin-top:3rem; padding-top:2.5rem; border-top:1px solid var(--c-border); }
@@ -556,22 +590,58 @@ a { text-decoration: none; color: inherit; }
         @endif
     @endif
 
-    {{-- Internal Link CTA to Products --}}
+    {{-- Contextual Internal Link CTA (Event/BuyleTIX vs Digital Products) --}}
+    @php
+        $articleCta = $trans?->cta_button ?? null;
+        $ctaUrlRaw  = is_array($articleCta) ? trim((string) ($articleCta['url'] ?? '')) : '';
+        $ctaTextRaw = is_array($articleCta) ? trim((string) ($articleCta['text'] ?? '')) : '';
+        $catLower   = strtolower((string) ($article->category ?? ''));
+        $slugLower  = strtolower((string) ($article->slug ?? ''));
+        $isEventArticle = str_contains($catLower, 'event')
+            || str_contains($catLower, 'ticketing')
+            || str_contains($catLower, 'konser')
+            || str_contains($ctaUrlRaw, '/tix')
+            || str_contains($slugLower, 'tiket')
+            || str_contains($slugLower, 'event')
+            || str_contains($slugLower, 'konser');
+
+        if ($isEventArticle) {
+            $ctaHref  = $ctaUrlRaw !== ''
+                ? (str_starts_with($ctaUrlRaw, 'http') ? $ctaUrlRaw : url($ctaUrlRaw))
+                : url('/tix');
+            $ctaTitle = (str_contains($slugLower, 'konser') || str_contains($slugLower, 'musik') || str_contains($slugLower, 'kota'))
+                ? 'Kelola Penjualan Tiket Konser, Festival & Event Anda'
+                : 'Siap Gelar Event Lebih Rapi Bersama BuyleTIX?';
+            $ctaDesc  = 'Atur penjualan tiket event online dengan 0% platform fee untuk EO, pembayaran QRIS & Virtual Account otomatis, Mode Kru, dan validasi QR Code cepat lewat kamera HP.';
+            $ctaLabel = $ctaTextRaw !== '' ? $ctaTextRaw : 'Jelajahi BuyleTIX Sekarang';
+        } else {
+            $ctaHref  = $ctaUrlRaw !== ''
+                ? (str_starts_with($ctaUrlRaw, 'http') ? $ctaUrlRaw : url($ctaUrlRaw))
+                : route_locale('products');
+            $ctaTitle = 'Eksplorasi Katalog Produk Digital Kami';
+            $ctaDesc  = 'Temukan ribuan karya kreator dan produk digital terbaik di buyle.id. Dukung pembuat karya dan tingkatkan produktivitas Anda sekarang juga.';
+            $ctaLabel = $ctaTextRaw !== '' ? $ctaTextRaw : 'Lihat Katalog Produk';
+        }
+    @endphp
     <div style="position:relative; overflow:hidden; background:linear-gradient(135deg, #ffffff 0%, #F8FAFC 100%); border:1px solid #E2E8F0; padding:2rem 2.5rem; margin:2.5rem 0; border-radius:16px; box-shadow:0 12px 32px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:1.25rem;">
         <div style="position:absolute; top:-50px; right:-50px; width:150px; height:150px; background:radial-gradient(circle, rgba(30,179,73,0.1) 0%, transparent 70%); border-radius:50%; pointer-events:none;"></div>
         <div style="position:absolute; bottom:-30px; right:10%; width:100px; height:100px; background:radial-gradient(circle, rgba(30,179,73,0.05) 0%, transparent 70%); border-radius:50%; pointer-events:none;"></div>
         
         <div style="display:flex; align-items:center; gap:1rem;">
             <div style="width:42px; height:42px; border-radius:12px; background:rgba(30,179,73,0.08); color:#1eb349; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                @if($isEventArticle)
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+                @else
                 <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                @endif
             </div>
-            <div style="margin:0; font-size:1.15rem; color:#0F172A; font-weight:700; letter-spacing:-0.01em;">Eksplorasi Katalog Produk Digital Kami</div>
+            <div style="margin:0; font-size:1.15rem; color:#0F172A; font-weight:700; letter-spacing:-0.01em;">{{ $ctaTitle }}</div>
         </div>
         
-        <p style="margin:0; color:#475569; font-size:0.95rem; line-height:1.65; max-width:95%;">Temukan ribuan karya kreator dan produk digital terbaik di buyle.id. Dukung pembuat karya dan tingkatkan produktivitas Anda sekarang juga.</p>
+        <p style="margin:0; color:#475569; font-size:0.95rem; line-height:1.65; max-width:95%;">{{ $ctaDesc }}</p>
         
-        <a href="{{ route_locale('products') }}" style="align-self:flex-start; margin-top:0.25rem; display:inline-flex; align-items:center; gap:0.5rem; background:#1eb349; color:#fff; padding:0.75rem 1.75rem; border-radius:50px; font-weight:600; text-decoration:none; font-size:0.925rem; transition:all 0.3s; box-shadow:0 4px 12px rgba(30,179,73,0.2);" onmouseover="this.style.background='#16a34a'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(30,179,73,0.3)';" onmouseout="this.style.background='#1eb349'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(30,179,73,0.2)';">
-            Lihat Katalog Produk
+        <a href="{{ $ctaHref }}" style="align-self:flex-start; margin-top:0.25rem; display:inline-flex; align-items:center; gap:0.5rem; background:#1eb349; color:#fff; padding:0.75rem 1.75rem; border-radius:50px; font-weight:600; text-decoration:none; font-size:0.925rem; transition:all 0.3s; box-shadow:0 4px 12px rgba(30,179,73,0.2);" onmouseover="this.style.background='#16a34a'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(30,179,73,0.3)';" onmouseout="this.style.background='#1eb349'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(30,179,73,0.2)';">
+            {{ $ctaLabel }}
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
     </div>
@@ -601,23 +671,6 @@ a { text-decoration: none; color: inherit; }
             @endif
             @endforeach
         </div>
-    </div>
-    @endif
-
-    {{-- CTA Box --}}
-    @php $articleCta = $trans?->cta_button ?? null; @endphp
-    @if($articleCta && !empty($articleCta['text']))
-    @php
-        $cta = $articleCta;
-        $ctaWa = \App\Models\WaSetting::primary();
-    @endphp
-    <div class="ar-cta-box">
-        <h3>Cari Produk Digital Berkualitas?</h3>
-        <p>Tingkatkan produktivitas dan kreativitas Anda dengan produk digital unggulan dari para kreator terbaik di buyle.id.</p>
-        <a href="{{ route_locale('products') }}" class="ar-cta-btn" style="display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none;">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-            Lihat Semua Produk
-        </a>
     </div>
     @endif
 
@@ -718,5 +771,17 @@ a { text-decoration: none; color: inherit; }
     </div>
 </section>
 @endif
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.ar-content table').forEach(function (tbl) {
+        if (tbl.parentElement && tbl.parentElement.classList.contains('ar-table-wrap')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'ar-table-wrap';
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+    });
+});
+</script>
 
 @endsection
