@@ -2221,49 +2221,12 @@
                     </div>
                 </div>
 
-                {{-- ══ 3B. HERO HEADING H1 & EO CTA HUB CARD (COMPACT) ══ --}}
-                <section class="tix-intro-card" id="tixIntroCard">
-                    <div class="tix-intro-top">
-                        <div class="tix-cta-content">
-                            @if(!empty($activeCategory))
-                                <nav aria-label="Breadcrumb" class="tix-intro-breadcrumb">
-                                    <a href="{{ route('home') }}">Beranda</a>
-                                    <span>/</span>
-                                    <a href="{{ route('tix.index') }}">BuyleTIX</a>
-                                    <span>/</span>
-                                    <span style="color:#15803d;">{{ $activeCategory['label'] }}</span>
-                                </nav>
-                            @endif
-
-                            <h1 class="tix-intro-h1">
-                                {{ $pageH1 ?? 'BuyleTIX - Platform Ticketing & Tiket Event Konser, Pameran, Seminar' }}
-                            </h1>
-                            <p class="tix-cta-desc">
-                                {{ $pageSub ?? 'Temukan dan beli tiket event konser musik, pameran, workshop, maupun seminar gratis dengan E-Tiket QR instan. Punya acara sendiri? Kelola penjualan tiket EO 0% potongan di BuyleTIX.' }}
-                            </p>
-                        </div>
-
-                        <div class="tix-cta-actions">
-                            <a href="{{ route('tix.info') }}" class="tix-btn-join">
-                                <span>Untuk EO: Buat Event</span>
-                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    <polyline points="12 5 19 12 12 19"></polyline>
-                                </svg>
-                            </a>
-                            <a href="{{ route('tix.info') }}#simulasi-biaya" class="tix-btn-learn">
-                                <span>Simulasi Biaya</span>
-                            </a>
-                        </div>
-                    </div>
-                </section>
-
                 {{-- ══ 4. SECTION: TIKET EVENT & KONSER (DYNAMIC REALTIME RESULTS) ══ --}}
                 <section style="margin-bottom: 2.75rem;" id="event-terdekat">
                     <div class="tix-section-header">
-                        <h2 id="tixSectionTitle" class="tix-section-title">
+                        <div id="tixSectionTitle" class="tix-section-title">
                             Tiket Event & Konser
-                        </h2>
+                        </div>
                         <button type="button" id="tixResetBtn" class="tix-reset-btn" style="background:none;border:none;cursor:pointer;">
                             <span id="tixResetBtnText">Lihat Semua Tiket</span>
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -2375,31 +2338,42 @@
                     </section>
                 @endif
 
-                {{-- ══ 6. PROMOTER & CREATOR CTA BANNER (DI ATAS SECTION FAQ) ══ --}}
-                <div class="tix-cta-box" style="margin-top: 0; margin-bottom: 2.5rem;">
-                    <div class="tix-cta-content">
-                        <h3 class="tix-cta-title">
-                            Punya Konser, Seminar, atau Event Sendiri?
-                        </h3>
-                        <p class="tix-cta-desc">
-                            Urus tiket, pantau penjualan real-time, cairkan 100% hasil penjualan tanpa potongan, dan
-                            promosi di media partner kami secara gratis (Rp 0)
-                        </p>
+                {{-- ══ 6. HERO HEADING H1 & EO CTA HUB CARD (DI ATAS SECTION FAQ) ══ --}}
+                <section class="tix-intro-card" id="tixIntroCard" style="margin-top: 0; margin-bottom: 2.5rem;">
+                    <div class="tix-intro-top">
+                        <div class="tix-cta-content">
+                            @if(!empty($activeCategory))
+                                <nav aria-label="Breadcrumb" class="tix-intro-breadcrumb">
+                                    <a href="{{ route('home') }}">Beranda</a>
+                                    <span>/</span>
+                                    <a href="{{ route('tix.index') }}">BuyleTIX</a>
+                                    <span>/</span>
+                                    <span style="color:#15803d;">{{ $activeCategory['label'] }}</span>
+                                </nav>
+                            @endif
+
+                            <h1 class="tix-intro-h1">
+                                {{ $pageH1 ?? 'BuyleTIX - Platform Ticketing & Tiket Event Konser, Pameran, Seminar' }}
+                            </h1>
+                            <p class="tix-cta-desc">
+                                {{ $pageSub ?? 'Temukan dan beli tiket event konser musik, pameran, workshop, maupun seminar gratis dengan E-Tiket QR instan. Punya acara sendiri? Kelola penjualan tiket EO 0% potongan di BuyleTIX.' }}
+                            </p>
+                        </div>
+
+                        <div class="tix-cta-actions">
+                            <a href="{{ route('tix.info') }}" class="tix-btn-join">
+                                <span>Untuk EO: Buat Event</span>
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </a>
+                            <a href="{{ route('tix.info') }}#simulasi-biaya" class="tix-btn-learn">
+                                <span>Simulasi Biaya</span>
+                            </a>
+                        </div>
                     </div>
-                    <div class="tix-cta-actions">
-                        <a href="{{ url('/register') }}" class="tix-btn-join">
-                            <span>Register</span>
-                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"
-                                viewBox="0 0 24 24">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                        </a>
-                        <a href="{{ route('tix.info') }}" class="tix-btn-learn">
-                            <span>Pelajari Fitur</span>
-                        </a>
-                    </div>
-                </div>
+                </section>
 
                 {{-- ══ 7. FAQ SECTION (TAMPIL DI HALAMAN & SINKRON 1:1 DENGAN JSON-LD FAQPage) ══ --}}
                 <section id="tix-faq" style="margin-bottom: 2rem;">
