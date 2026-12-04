@@ -4,6 +4,7 @@
 
 @section('content')
 @include('tools.partials._eo_tools_styles')
+@include('tools.partials._eo_three_helpers')
 <style>
     .cap-visual-box {
         background: #f8fafc;
@@ -128,11 +129,26 @@
                     </div>
                 </div>
 
-                {{-- Visualisasi Proporsi SVG Multi-Zona --}}
-                <div class="cap-visual-box">
-                    <div class="eo-sub-label" style="margin-bottom:0.5rem;">Visualisasi Pembagian Zona Penonton</div>
-                    <svg id="venueSvgPreview" viewBox="0 0 380 250" width="380" height="250" role="img" aria-label="Proporsi Zona Penonton Venue"></svg>
-                    <div id="venueDimSubtitle" style="font-size:0.76rem; color:#475569; font-weight:600; margin-top:0.5rem; text-align:center;"></div>
+                {{-- Visualisasi Proporsi 2D / 3D Multi-Zona --}}
+                <div class="cap-visual-box" style="align-items:stretch;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+                        <div class="eo-sub-label" style="margin:0;">Visualisasi Pembagian Zona</div>
+                        <div class="eo-mode-switch no-print">
+                            <button type="button" id="capBtn2d" class="eo-mode-btn active" onclick="setCapMode('2d')">Mode 2D</button>
+                            <button type="button" id="capBtn3d" class="eo-mode-btn" onclick="setCapMode('3d')">Mode 3D</button>
+                        </div>
+                    </div>
+                    <div id="cap2dWrap" style="display:flex; justify-content:center; align-items:center;">
+                        <svg id="venueSvgPreview" viewBox="0 0 380 250" width="380" height="250" role="img" aria-label="Proporsi Zona Penonton Venue"></svg>
+                    </div>
+                    <div id="cap3dStage" class="eo-3d-stage" style="display:none; height:270px;">
+                        <div class="eo-3d-hud">
+                            <span class="eo-3d-tip">Seret putar • Zoom</span>
+                            <button type="button" class="eo-3d-reset-btn" onclick="resetCap3dCam()">Reset</button>
+                        </div>
+                        <div id="cap3dLoading" class="eo-3d-loading" style="display:none;">Memuat 3D Three.js...</div>
+                    </div>
+                    <div id="venueDimSubtitle" style="font-size:0.76rem; color:#475569; font-weight:600; margin-top:0.55rem; text-align:center;"></div>
                 </div>
             </div>
 
@@ -478,6 +494,7 @@ function recalcVenueCap() {
     document.getElementById('resSafetyInfra').textContent = emergencyDoors + ' Pintu • ' + portableToilets + ' Toilet';
 
     renderVenueSvg(calc);
+    if (capCurrentMode === '3d') renderCap3d(calc);
     saveCapState();
 }
 
@@ -520,6 +537,16 @@ function renderVenueSvg(calc) {
 }
 
 function downloadCapPng() {
+    if (capCurrentMode === '3d' && cap3dStage) {
+        cap3dStage.renderOnce();
+        const a3 = document.createElement('a');
+        a3.href = cap3dStage.renderer.domElement.toDataURL('image/png');
+        a3.download = 'kapasitas-venue-3d-buyletix.png';
+        a3.click();
+        if (window.eoShowToast) window.eoShowToast('Gambar render 3D kapasitas PNG diunduh');
+        return;
+    }
+
     const calc = getComputedZones();
     const totalMax = calc.rows.reduce((a, r) => a + r.maxCap, 0);
     const totalSafe = calc.rows.reduce((a, r) => a + r.safeTickets, 0);
@@ -640,6 +667,104 @@ function exportCapCsv() {
 
 function escapeHtml(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let capCurrentMode = '2d';
+let cap3dStage = null;
+
+function setCapMode(mode) {
+    capCurrentMode = mode;
+    document.getElementById('capBtn2d').classList.toggle('active', mode === '2d');
+    document.getElementById('capBtn3d').classList.toggle('active', mode === '3d');
+    document.getElementById('cap2dWrap').style.display = mode === '2d' ? 'flex' : 'none';
+    document.getElementById('cap3dStage').style.display = mode === '3d' ? 'block' : 'none';
+
+    if (mode === '3d') {
+        const ld = document.getElementById('cap3dLoading');
+        ld.style.display = 'flex';
+        loadBuyleThree(function () {
+            ld.style.display = 'none';
+            const calc = getComputedZones();
+            if (!cap3dStage) {
+                const d = Math.max(calc.length, calc.width);
+                cap3dStage = buyleCreateThreeStage(document.getElementById('cap3dStage'), [d * 0.7, d * 0.72, d * 0.95]);
+            }
+            renderCap3d(calc);
+        });
+    }
+}
+
+function resetCap3dCam() {
+    if (!cap3dStage) return;
+    const calc = getComputedZones();
+    const d = Math.max(calc.length, calc.width);
+    cap3dStage.resetCamera([d * 0.7, d * 0.72, d * 0.95], [0, 0, 0]);
+}
+
+function renderCap3d(calc) {
+    if (!cap3dStage || !window.THREE) return;
+    const THREE = window.THREE;
+    cap3dStage.clearGroup();
+
+    const L = calc.length;
+    const W = calc.width;
+    const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(W, 0.25, L),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })
+    );
+    floor.position.set(0, -0.125, 0);
+    floor.receiveShadow = true;
+    cap3dStage.group.add(floor);
+
+    const grid = new THREE.GridHelper(Math.max(L, W), Math.max(8, Math.round(Math.max(L, W) / 3)), 0xcbd5e1, 0xe2e8f0);
+    grid.position.y = 0.02;
+    cap3dStage.group.add(grid);
+
+    const stageLen = Math.max(2, L * (calc.nonPct / 100));
+    const stageMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(W * 0.86, 1.4, stageLen * 0.8),
+        new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.6 })
+    );
+    stageMesh.position.set(0, 0.7, -L / 2 + stageLen / 2);
+    stageMesh.castShadow = true;
+    cap3dStage.group.add(stageMesh);
+
+    const led = new THREE.Mesh(
+        new THREE.BoxGeometry(W * 0.74, 2.5, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b })
+    );
+    led.position.set(0, 2.65, -L / 2 + stageLen * 0.22);
+    cap3dStage.group.add(led);
+
+    const stLabel = buyleMakeTextSprite('PANGGUNG / FOH', calc.nonPct + '% Area', '#18181b', '#b4e33d', Math.max(5, W * 0.35), 1.8);
+    stLabel.position.set(0, 4.6, -L / 2 + stageLen / 2);
+    cap3dStage.group.add(stLabel);
+
+    const audLen = L - stageLen;
+    const allocDenom = Math.max(100, calc.rows.reduce((a, r) => a + r.alloc, 0));
+    let zCursor = -L / 2 + stageLen;
+
+    calc.rows.forEach((r, idx) => {
+        const zl = Math.max(1.2, audLen * (r.alloc / allocDenom));
+        const colHex = CAP_COLORS[idx % CAP_COLORS.length];
+        const colNum = parseInt(colHex.replace('#', ''), 16);
+        const h = (r.mode === 'theater' || r.mode === 'classroom') ? 0.65 : (r.mode === 'banquet' ? 0.9 : 0.22);
+
+        const zoneBox = new THREE.Mesh(
+            new THREE.BoxGeometry(W * 0.92, h, zl * 0.92),
+            new THREE.MeshStandardMaterial({ color: colNum, roughness: 0.65, transparent: true, opacity: 0.88 })
+        );
+        zoneBox.position.set(0, h / 2, zCursor + zl / 2);
+        zoneBox.castShadow = true;
+        zoneBox.receiveShadow = true;
+        cap3dStage.group.add(zoneBox);
+
+        const sp = buyleMakeTextSprite(r.name, r.safeTickets.toLocaleString('id-ID') + ' tiket (' + r.alloc + '%)', colHex, '#ffffff', Math.max(5, W * 0.34), 1.85);
+        sp.position.set(0, h + 1.5, zCursor + zl / 2);
+        cap3dStage.group.add(sp);
+
+        zCursor += zl;
+    });
 }
 
 syncCapInputs();

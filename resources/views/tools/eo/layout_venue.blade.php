@@ -4,6 +4,7 @@
 
 @section('content')
 @include('tools.partials._eo_tools_styles')
+@include('tools.partials._eo_three_helpers')
 <style>
     .lv-workspace {
         display: grid;
@@ -201,11 +202,30 @@
                 {{-- Canvas Area --}}
                 <div>
                     <div class="lv-canvas-stage-wrap">
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
-                            <span id="lvDimBadge" class="eo-badge eo-badge-slate">30m × 20m (600 m&sup2;)</span>
-                            <span style="font-size:0.74rem; color:#64748b; font-weight:600;">Seret / geser elemen langsung di kanvas</span>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.7rem;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                <span id="lvDimBadge" class="eo-badge eo-badge-slate">30m × 20m (600 m&sup2;)</span>
+                                <span id="lvCanvasHint" style="font-size:0.74rem; color:#64748b; font-weight:600;">Seret / geser elemen di kanvas 2D</span>
+                            </div>
+                            <div class="eo-mode-switch no-print" role="tablist" aria-label="Pilih mode tampilan denah">
+                                <button type="button" id="lvBtn2d" class="eo-mode-btn active" onclick="setLayoutMode('2d')">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                                    <span>Mode 2D</span>
+                                </button>
+                                <button type="button" id="lvBtn3d" class="eo-mode-btn" onclick="setLayoutMode('3d')">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                                    <span>Mode 3D</span>
+                                </button>
+                            </div>
                         </div>
                         <div id="lvCanvas" class="lv-canvas" style="aspect-ratio: 30 / 20;"></div>
+                        <div id="lv3dStage" class="eo-3d-stage" style="display:none;">
+                            <div class="eo-3d-hud">
+                                <span class="eo-3d-tip">Seret untuk putar 360° • Scroll / cubit untuk zoom</span>
+                                <button type="button" class="eo-3d-reset-btn" onclick="resetLayout3dCam()">Reset Kamera</button>
+                            </div>
+                            <div id="lv3dLoading" class="eo-3d-loading" style="display:none;">Memuat tampilan 3D Three.js...</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -336,6 +356,7 @@ function updateRoomSize() {
     lvState.roomH = Math.max(6, Math.min(120, Number(document.getElementById('lvRoomH').value) || 20));
     syncLvInputs();
     saveLvState();
+    if (lvCurrentMode === '3d') renderLayout3d();
 }
 
 function addLayoutEl(typeKey) {
@@ -431,6 +452,7 @@ function renderLayoutCanvas(refreshInspector = true) {
     });
     if (refreshInspector) renderInspector();
     saveLvState();
+    if (lvCurrentMode === '3d') renderLayout3d();
 }
 
 function attachDragHandlers(el, item) {
@@ -471,6 +493,16 @@ function attachDragHandlers(el, item) {
 }
 
 function downloadLayoutPng() {
+    if (lvCurrentMode === '3d' && lv3dStage) {
+        lv3dStage.renderOnce();
+        const a3 = document.createElement('a');
+        a3.href = lv3dStage.renderer.domElement.toDataURL('image/png');
+        a3.download = 'layout-venue-3d-buyletix.png';
+        a3.click();
+        if (window.eoShowToast) window.eoShowToast('Gambar render 3D PNG diunduh');
+        return;
+    }
+
     const outW = 1200;
     const outH = Math.round(outW * (lvState.roomH / lvState.roomW));
     const c = document.createElement('canvas');
@@ -531,6 +563,139 @@ function downloadLayoutPng() {
 
 function escapeHtml(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let lvCurrentMode = '2d';
+let lv3dStage = null;
+
+function setLayoutMode(mode) {
+    lvCurrentMode = mode;
+    document.getElementById('lvBtn2d').classList.toggle('active', mode === '2d');
+    document.getElementById('lvBtn3d').classList.toggle('active', mode === '3d');
+    document.getElementById('lvCanvas').style.display = mode === '2d' ? 'block' : 'none';
+    document.getElementById('lv3dStage').style.display = mode === '3d' ? 'block' : 'none';
+    document.getElementById('lvCanvasHint').textContent = mode === '3d'
+        ? 'Pratinjau 3D real-time skala meter nyata'
+        : 'Seret / geser elemen di kanvas 2D';
+
+    if (mode === '3d') {
+        const ld = document.getElementById('lv3dLoading');
+        ld.style.display = 'flex';
+        loadBuyleThree(function () {
+            ld.style.display = 'none';
+            if (!lv3dStage) {
+                const d = Math.max(lvState.roomW, lvState.roomH);
+                lv3dStage = buyleCreateThreeStage(document.getElementById('lv3dStage'), [0, d * 0.72, d * 0.95]);
+            }
+            renderLayout3d();
+        });
+    }
+}
+
+function resetLayout3dCam() {
+    if (!lv3dStage) return;
+    const d = Math.max(lvState.roomW, lvState.roomH);
+    lv3dStage.resetCamera([0, d * 0.72, d * 0.95], [0, 0, 0]);
+}
+
+function renderLayout3d() {
+    if (!lv3dStage || !window.THREE) return;
+    const THREE = window.THREE;
+    lv3dStage.clearGroup();
+
+    const rw = lvState.roomW || 30;
+    const rh = lvState.roomH || 20;
+
+    // Floor Slab
+    const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(rw, 0.2, rh),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })
+    );
+    floor.position.set(0, -0.1, 0);
+    floor.receiveShadow = true;
+    lv3dStage.group.add(floor);
+
+    const grid = new THREE.GridHelper(Math.max(rw, rh), Math.max(10, Math.round(Math.max(rw, rh) / 2)), 0xcbd5e1, 0xe2e8f0);
+    grid.position.y = 0.01;
+    lv3dStage.group.add(grid);
+
+    // Subtle Perimeter Outline Walls
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+    const rimH = 0.45, rimT = 0.18;
+    [
+        [rw, rimH, rimT, 0, rimH / 2, -rh / 2],
+        [rw, rimH, rimT, 0, rimH / 2, rh / 2],
+        [rimT, rimH, rh, -rw / 2, rimH / 2, 0],
+        [rimT, rimH, rh, rw / 2, rimH / 2, 0]
+    ].forEach(w => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w[0], w[1], w[2]), wallMat);
+        m.position.set(w[3], w[4], w[5]);
+        lv3dStage.group.add(m);
+    });
+
+    const H_MAP = {
+        stage: 1.4, foh: 1.15, standing: 0.12, seat: 0.75,
+        booth: 2.3, gate: 2.5, medis: 2.1, exit: 2.3
+    };
+    const C_MAP = {
+        stage: 0x18181b, foh: 0x475569, standing: 0x22c55e, seat: 0x3b82f6,
+        booth: 0xf59e0b, gate: 0x16a34a, medis: 0xef4444, exit: 0xf97316
+    };
+
+    lvState.items.forEach(item => {
+        const iw = (item.w / 100) * rw;
+        const id = (item.h / 100) * rh;
+        const cx = ((item.x + item.w / 2) / 100 - 0.5) * rw;
+        const cz = ((item.y + item.h / 2) / 100 - 0.5) * rh;
+        const h = H_MAP[item.type] || 1.2;
+        const col = C_MAP[item.type] || 0x64748b;
+
+        if (item.type === 'seat') {
+            // Tiered seating rows
+            const rows = 4;
+            const stepD = Math.max(0.4, (id * 0.85) / rows);
+            for (let r = 0; r < rows; r++) {
+                const rhRow = 0.4 + r * 0.22;
+                const rowMesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(iw * 0.94, rhRow, stepD * 0.78),
+                    new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 })
+                );
+                rowMesh.position.set(cx, rhRow / 2, cz - id / 2 + stepD * (r + 0.6));
+                rowMesh.castShadow = true;
+                lv3dStage.group.add(rowMesh);
+            }
+        } else {
+            const mat = new THREE.MeshStandardMaterial({
+                color: col,
+                roughness: 0.6,
+                transparent: item.type === 'standing',
+                opacity: item.type === 'standing' ? 0.55 : 0.95
+            });
+            const box = new THREE.Mesh(new THREE.BoxGeometry(iw, h, id), mat);
+            box.position.set(cx, h / 2, cz);
+            box.castShadow = item.type !== 'standing';
+            box.receiveShadow = true;
+            lv3dStage.group.add(box);
+
+            if (item.type === 'stage') {
+                // LED Backdrop Screen at back of stage
+                const led = new THREE.Mesh(
+                    new THREE.BoxGeometry(iw * 0.86, 2.6, 0.25),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e293b })
+                );
+                led.position.set(cx, h + 1.3, cz - id * 0.38);
+                led.castShadow = true;
+                lv3dStage.group.add(led);
+            }
+        }
+
+        const meta = LV_TYPES[item.type] || LV_TYPES.booth;
+        const wm = iw.toFixed(1), hm = id.toFixed(1);
+        const labelY = (item.type === 'stage' ? h + 3.4 : h + 1.15);
+        const sprite = buyleMakeTextSprite(item.label, wm + '×' + hm + 'm', meta.bg, meta.color, Math.max(4.5, Math.min(8, iw * 0.85)), 1.9);
+        sprite.position.set(cx, labelY, cz);
+        lv3dStage.group.add(sprite);
+    });
 }
 
 syncLvInputs();
