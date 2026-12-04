@@ -557,27 +557,28 @@
 
         .tix-partners-split {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
             gap: 1.25rem 2rem;
             align-items: center;
             background: #ffffff;
             border: 1.5px solid #E2E8F0;
             border-radius: 20px;
-            padding: 1.1rem 1.5rem;
+            padding: 1.15rem 1.75rem;
             box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
         }
 
         .tix-partners-side {
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            gap: 0.6rem;
+            align-items: center;
+            text-align: center;
+            gap: 0.65rem;
             min-width: 0;
         }
 
         .tix-partners-divider {
             width: 1px;
-            height: 44px;
+            height: 48px;
             background: #E2E8F0;
         }
 
@@ -593,6 +594,7 @@
         .tix-partners-logos {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 1.35rem;
             flex-wrap: wrap;
         }
@@ -1623,41 +1625,87 @@
         }
 
         .tix-intro-cats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            align-items: center;
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 0.55rem;
             margin-top: 1.25rem;
-            padding-top: 1.1rem;
+            padding-top: 1.15rem;
             border-top: 1px dashed #CBD5E1;
         }
 
-        .tix-cat-pill {
-            display: inline-flex;
+        .tix-cat-tile {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            padding: 0.42rem 0.9rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 600;
+            justify-content: center;
+            gap: 0.42rem;
+            padding: 0.55rem 0.35rem;
+            border-radius: 16px;
             text-decoration: none;
-            white-space: nowrap;
-            transition: all 0.2s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             background: #ffffff;
             color: #334155 !important;
             border: 1.5px solid #E2E8F0;
+            text-align: center;
+            min-width: 0;
         }
 
-        .tix-cat-pill:hover {
+        .tix-cat-tile:hover {
             border-color: #1eb349;
-            color: #15803D !important;
             background: #F0FDF4;
+            color: #15803D !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(30, 179, 73, 0.12);
         }
 
-        .tix-cat-pill.is-active {
+        .tix-cat-tile-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #F0FDF4;
+            color: #15803D;
+            border: 1px solid #DCFCE7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .tix-cat-tile:hover .tix-cat-tile-icon {
+            background: #DCFCE7;
+            border-color: #86EFAC;
+        }
+
+        .tix-cat-tile-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .tix-cat-tile.is-active {
             background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%);
             color: #ffffff !important;
             border-color: transparent;
-            box-shadow: 0 4px 12px rgba(30, 179, 73, 0.25);
+            box-shadow: 0 6px 16px rgba(30, 179, 73, 0.28);
+        }
+
+        .tix-cat-tile.is-active .tix-cat-tile-icon {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+        }
+
+        @media (max-width: 1024px) {
+            .tix-intro-cats {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 0.55rem;
+            }
         }
 
         @media (max-width: 768px) {
@@ -1674,15 +1722,24 @@
             }
 
             .tix-intro-cats {
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
-                padding-bottom: 0.2rem;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.45rem;
             }
 
-            .tix-intro-cats::-webkit-scrollbar {
-                display: none;
+            .tix-cat-tile {
+                border-radius: 13px;
+                padding: 0.45rem 0.25rem;
+                gap: 0.32rem;
+            }
+
+            .tix-cat-tile-icon {
+                width: 30px;
+                height: 30px;
+                border-radius: 9px;
+            }
+
+            .tix-cat-tile-label {
+                font-size: 0.65rem;
             }
 
             .tix-cta-box {
@@ -2077,15 +2134,44 @@
                         </div>
                     </div>
 
+                    @php
+                        $catIcons = [
+                            'musik'     => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+                            'konser'    => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+                            'pameran'   => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+                            'seminar'   => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+                            'workshop'  => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+                            'webinar'   => '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+                            'festival'  => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+                            'olahraga'  => '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/>',
+                            'wisata'    => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+                            'komunitas' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+                            'gratis'    => '<path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+                        ];
+                    @endphp
                     <nav aria-label="Kategori Event BuyleTIX" class="tix-intro-cats">
-                        <a href="{{ route('tix.index') }}" class="tix-cat-pill {{ empty($activeCategory) ? 'is-active' : '' }}">
-                            Semua Event
+                        <a href="{{ route('tix.index') }}" class="tix-cat-tile {{ empty($activeCategory) ? 'is-active' : '' }}" title="Semua Event">
+                            <span class="tix-cat-tile-icon">
+                                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                </svg>
+                            </span>
+                            <span class="tix-cat-tile-label">Semua</span>
                         </a>
                         @foreach(($categories ?? []) as $catSlug => $catMeta)
-                            @php $isActiveCat = !empty($activeCategory) && $activeCategory['slug'] === $catSlug; @endphp
+                            @php
+                                $isActiveCat = !empty($activeCategory) && $activeCategory['slug'] === $catSlug;
+                                $shortLabel = $catSlug === 'gratis' ? 'Gratis' : $catMeta['label'];
+                                $iconSvg = $catIcons[$catSlug] ?? '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>';
+                            @endphp
                             <a href="{{ route('tix.category', ['category' => $catSlug]) }}"
-                               class="tix-cat-pill {{ $isActiveCat ? 'is-active' : '' }}">
-                                {{ $catMeta['label'] }}
+                               class="tix-cat-tile {{ $isActiveCat ? 'is-active' : '' }}" title="{{ $catMeta['label'] }}">
+                                <span class="tix-cat-tile-icon">
+                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                        {!! $iconSvg !!}
+                                    </svg>
+                                </span>
+                                <span class="tix-cat-tile-label">{{ $shortLabel }}</span>
                             </a>
                         @endforeach
                     </nav>
