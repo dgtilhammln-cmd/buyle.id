@@ -126,7 +126,8 @@ class BioCheckoutController extends Controller
         $addresses = $user ? $user->addresses : collect();
         $couriers = Courier::where('is_active', true)->orderBy('order')->get();
 
-        $sellerOriginCity = $ctx['profile']->city
+        $sellerOriginCity = $ctx['profile']->city_name
+            ?? $ctx['profile']->city
             ?? $ctx['profile']->subdistrict_name
             ?? 'Kota Toko';
 

@@ -638,6 +638,9 @@
                                                    {{ $idx === 0 ? 'checked' : '' }}
                                                    data-city-name="{{ $addr->city }}"
                                                    data-province-name="{{ $addr->province }}"
+                                                   data-district-name="{{ $addr->district ?? '' }}"
+                                                   data-village-name="{{ $addr->village ?? '' }}"
+                                                   data-postal-code="{{ $addr->postal_code ?? '' }}"
                                                    onchange="toggleT5AddressMode(false, this)">
                                             <div style="flex:1; min-width:0;">
                                                 <div style="font-size:0.86rem; font-weight:600; color:var(--t5-slate-900);">
@@ -1182,7 +1185,8 @@
             citySel.innerHTML = '<option value="">Memuat kota...</option>';
             citySel.disabled = true;
             try {
-                const res = await fetch(`{{ url('/api/rajaongkir/cities') }}/${provId}`);
+                const pName = provSel?.selectedIndex > 0 ? provSel.options[provSel.selectedIndex].text : (document.getElementById('new_address_province')?.value || '');
+                const res = await fetch(`{{ url('/api/rajaongkir/cities') }}/${provId}?province_name=${encodeURIComponent(pName)}`);
                 const data = await res.json();
                 citySel.innerHTML = '<option value="">Pilih Kota / Kabupaten</option>';
                 let matchedVal = null;
@@ -1297,7 +1301,7 @@
             }
             if (!pid) return;
             try {
-                const res = await fetch(`{{ url('/api/rajaongkir/cities') }}/${pid}`);
+                const res = await fetch(`{{ url('/api/rajaongkir/cities') }}/${pid}?province_name=${encodeURIComponent(provName || '')}`);
                 const data = await res.json();
                 const cleanAuto = cityName.toLowerCase().replace(/^(kota|kabupaten|kab\.)\s*/i, '').trim();
                 const found = data.find(c => {
@@ -1346,6 +1350,7 @@
                 }
                 if (this.value) {
                     loadVillages(this.value, dName, citySel?.options[citySel.selectedIndex]?.text || '', provSel?.value || '', citySel?.value || '');
+                    if (document.getElementById('courier_name_select')?.value) checkT5ShippingCost();
                 }
             });
         }
@@ -1353,6 +1358,7 @@
             villSel.addEventListener('change', function () {
                 const opt = this.options[this.selectedIndex];
                 document.getElementById('new_address_village').value = opt?.value ? opt.text : '';
+                if (this.value && document.getElementById('courier_name_select')?.value) checkT5ShippingCost();
             });
         }
 
@@ -1361,12 +1367,18 @@
             if (checkedAddr && checkedAddr.value !== 'new') {
                 return {
                     id: t5MatchedCityIdForSavedAddr,
-                    name: t5MatchedCityNameForSavedAddr || checkedAddr.dataset.cityName || ''
+                    name: t5MatchedCityNameForSavedAddr || checkedAddr.dataset.cityName || '',
+                    district: checkedAddr.dataset.districtName || '',
+                    village: checkedAddr.dataset.villageName || '',
+                    postal: checkedAddr.dataset.postalCode || ''
                 };
             }
             return {
                 id: citySel?.value || null,
-                name: citySel?.options[citySel.selectedIndex]?.text || ''
+                name: (citySel?.selectedIndex > 0 ? citySel.options[citySel.selectedIndex]?.text : '') || document.getElementById('new_address_city')?.value || '',
+                district: (distSel?.selectedIndex > 0 ? distSel.options[distSel.selectedIndex]?.text : '') || document.getElementById('new_address_district')?.value || '',
+                village: (villSel?.selectedIndex > 0 ? villSel.options[villSel.selectedIndex]?.text : '') || document.getElementById('new_address_village')?.value || '',
+                postal: document.getElementById('new_address_postal')?.value || ''
             };
         }
 
@@ -1399,6 +1411,9 @@
                     body: JSON.stringify({
                         destination: parseInt(destInfo.id),
                         destination_name: destInfo.name,
+                        destination_district: destInfo.district || '',
+                        destination_village: destInfo.village || '',
+                        destination_postal: destInfo.postal || '',
                         weight: t5TotalWeight,
                         courier: courier,
                         seller_id: t5SellerId,

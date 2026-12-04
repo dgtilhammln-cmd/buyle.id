@@ -854,7 +854,7 @@
         }
     </script>
 
-    <form action="{{ route('creator.profile.update') }}" method="POST" enctype="multipart/form-data" id="profileForm">
+    <form action="{{ route('creator.profile.update') }}" method="POST" enctype="multipart/form-data" id="profileForm" novalidate>
         @csrf
         @method('PUT')
 
@@ -1685,7 +1685,7 @@
                             <label class="form-label">Kode Pos</label>
                             <input type="text" name="postal_code" id="postal_code" class="form-input"
                                 value="{{ old('postal_code', $profile->postal_code) }}" placeholder="12345" maxlength="10"
-                                inputmode="numeric" pattern="[0-9]{4,10}">
+                                inputmode="numeric">
                         </div>
 
                         <div class="form-group full">
@@ -1913,25 +1913,23 @@
                 if (trigger) trigger.classList.remove('active');
             };
 
-            // Client-side validation: pastikan peran creator dipilih sebelum submit
-            const profForm = document.getElementById('profileForm');
-            if (profForm) {
-                profForm.addEventListener('submit', function (e) {
-                    const creatorType = document.getElementById('creatorTypeInput')?.value;
-                    if (!creatorType) {
-                        e.preventDefault();
-                        activateTab('tab-identity');
-                        const trigger = document.getElementById('roleTriggerBtn');
-                        if (trigger) {
-                            trigger.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            trigger.classList.add('active');
-                        }
-                        const menu = document.getElementById('roleDropdownMenu');
-                        if (menu) menu.style.display = 'block';
-                        alert('Silakan pilih Tipe / Peran Creator Anda terlebih dahulu.');
-                        return false;
-                    }
-                });
+            // Toast notifikasi interaktif (tanpa native browser alert)
+            function showProfileToast(msg, type = 'error') {
+                let toast = document.getElementById('profileInteractiveToast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'profileInteractiveToast';
+                    toast.style.cssText = 'position:fixed;bottom:24px;right:20px;z-index:99999;max-width:380px;padding:13px 16px;border-radius:14px;font-size:0.84rem;font-weight:600;line-height:1.45;box-shadow:0 16px 36px rgba(15,23,42,0.22);display:flex;align-items:flex-start;gap:10px;transition:all .25s ease;';
+                    document.body.appendChild(toast);
+                }
+                const isErr = type === 'error';
+                toast.style.background = isErr ? '#fef2f2' : '#f0fdf4';
+                toast.style.color = isErr ? '#991b1b' : '#166534';
+                toast.style.border = isErr ? '1px solid #fecaca' : '1px solid #bbf7d0';
+                toast.innerHTML = `<span style="font-size:1rem;line-height:1.2;">${isErr ? '⚠️' : '✅'}</span><div style="flex:1;">${msg}</div><button type="button" onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:inherit;font-size:1rem;cursor:pointer;padding:0;line-height:1;">&times;</button>`;
+                toast.style.display = 'flex';
+                clearTimeout(window._profToastTimer);
+                window._profToastTimer = setTimeout(() => { if (toast) toast.style.display = 'none'; }, 5500);
             }
 
             // ── SEO Live Preview ───────────────────────────────────────────────
@@ -2034,7 +2032,8 @@
             function loadCities(provId, selectedId = null) {
                 citySel.innerHTML = '<option value="">⏳ Memuat...</option>';
                 citySel.disabled = true;
-                fetch(`/api/rajaongkir/cities/${provId}`)
+                const pName = provSel.selectedIndex > 0 ? provSel.options[provSel.selectedIndex].text : (document.getElementById('province_name')?.value || '');
+                fetch(`/api/rajaongkir/cities/${provId}?province_name=${encodeURIComponent(pName)}`)
                     .then(r => r.json())
                     .then(data => {
                         citySel.innerHTML = '<option value="">— Pilih Kabupaten/Kota —</option>';
@@ -2160,10 +2159,97 @@
                 });
             }
 
+            function validateProfileFormBeforeSubmit() {
+                // Sinkronkan hidden region fields dari dropdown yang terpilih jika belum terisi
+                if (provSel && provSel.selectedIndex > 0) {
+                    document.getElementById('province_name').value = provSel.options[provSel.selectedIndex].text;
+                }
+                if (citySel && citySel.selectedIndex > 0) {
+                    document.getElementById('city_name').value = citySel.options[citySel.selectedIndex].text;
+                    document.getElementById('raja_city_id').value = citySel.value;
+                }
+                if (distSel && distSel.selectedIndex > 0) {
+                    document.getElementById('subdistrict_name').value = distSel.options[distSel.selectedIndex].text;
+                    document.getElementById('raja_district_id').value = distSel.value;
+                }
+                if (villSel && villSel.selectedIndex > 0) {
+                    document.getElementById('village_name').value = villSel.options[villSel.selectedIndex].text;
+                }
+
+                const failField = (tabId, el, message, openRole = false) => {
+                    activateTab(tabId);
+                    if (openRole) {
+                        const trigger = document.getElementById('roleTriggerBtn');
+                        const menu = document.getElementById('roleDropdownMenu');
+                        if (trigger) trigger.classList.add('active');
+                        if (menu) menu.style.display = 'block';
+                    }
+                    setTimeout(() => {
+                        if (el) {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            if (typeof el.focus === 'function') el.focus();
+                        }
+                    }, 80);
+                    showProfileToast(message, 'error');
+                    return false;
+                };
+
+                const storeName = form.querySelector('input[name="store_name"]');
+                if (!storeName || !storeName.value.trim()) {
+                    return failField('tab-identity', storeName, 'Nama Creator / Perusahaan wajib diisi.');
+                }
+                const ownerName = form.querySelector('input[name="owner_name"]');
+                if (!ownerName || !ownerName.value.trim()) {
+                    return failField('tab-identity', ownerName, 'Nama Pemilik (sesuai kartu identitas) wajib diisi.');
+                }
+                const ageEl = form.querySelector('input[name="age"]');
+                const ageVal = parseInt(ageEl?.value || '0', 10);
+                if (!ageEl || isNaN(ageVal) || ageVal < 10 || ageVal > 100) {
+                    return failField('tab-identity', ageEl, 'Usia wajib diisi antara 10 hingga 100 tahun.');
+                }
+                const occEl = form.querySelector('select[name="occupation_status"]');
+                if (!occEl || !occEl.value) {
+                    return failField('tab-identity', occEl, 'Profesi / Status Aktivitas wajib dipilih.');
+                }
+                const slugEl = form.querySelector('input[name="store_slug"]');
+                if (!slugEl || !slugEl.value.trim()) {
+                    return failField('tab-identity', slugEl, 'Username & Slug URL wajib diisi.');
+                }
+                const creatorType = document.getElementById('creatorTypeInput')?.value;
+                if (!creatorType) {
+                    return failField('tab-identity', document.getElementById('roleTriggerBtn'), 'Silakan pilih Tipe / Peran Creator Anda terlebih dahulu.', true);
+                }
+                const descEl = document.getElementById('storeDescTextarea');
+                const descLen = (descEl?.value || '').trim().length;
+                if (descLen < 40) {
+                    return failField('tab-identity', descEl, `Deskripsi Profil minimal 40 karakter (saat ini ${descLen} karakter).`);
+                }
+                if (descLen > 300) {
+                    return failField('tab-identity', descEl, 'Deskripsi Profil maksimal 300 karakter.');
+                }
+                const provName = document.getElementById('province_name')?.value.trim();
+                if (!provName) {
+                    return failField('tab-location', provSel, 'Provinsi pada tab Lokasi wajib dipilih.');
+                }
+                const cityName = document.getElementById('city_name')?.value.trim();
+                if (!cityName) {
+                    return failField('tab-location', citySel, 'Kabupaten / Kota pada tab Lokasi wajib dipilih.');
+                }
+                const addrEl = form.querySelector('textarea[name="address"]');
+                if (!addrEl || addrEl.value.trim().length < 5) {
+                    return failField('tab-location', addrEl, 'Alamat Lengkap pada tab Lokasi minimal 5 karakter.');
+                }
+                return true;
+            }
+
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
-                saveBtn.disabled = true;
-                saveBtn.innerHTML = '<span class="spinner"></span> Menyimpan...';
+                if (!validateProfileFormBeforeSubmit()) return;
+
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = '<span class="spinner"></span> Menyimpan...';
+                }
 
                 try {
                     const slots = [
@@ -2173,18 +2259,22 @@
                     ];
                     for (const slot of slots) {
                         const el = form.querySelector(`input[name="${slot.input}"]`);
-                        if (el?.files[0]) {
-                            const compressed = await compressImage(el.files[0], slot.maxW, slot.maxH);
-                            const dt = new DataTransfer();
-                            dt.items.add(compressed);
-                            el.files = dt.files;
+                        if (el?.files?.[0]) {
+                            try {
+                                const compressed = await compressImage(el.files[0], slot.maxW, slot.maxH);
+                                const dt = new DataTransfer();
+                                dt.items.add(compressed);
+                                el.files = dt.files;
+                            } catch (imgErr) {
+                                console.warn('Compress skip for ' + slot.input, imgErr);
+                            }
                         }
                     }
-                    form.submit();
                 } catch (err) {
                     console.error(err);
-                    form.submit();
                 }
+
+                HTMLFormElement.prototype.submit.call(form);
             });
 
             // ── GPS Location Auto-Detect (prioritas GPS akurat, bukan IP) ─────────

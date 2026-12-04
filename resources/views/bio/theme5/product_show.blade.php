@@ -1518,7 +1518,7 @@
 
                 @php
                     $isPhysicalProdShow = $product && in_array(strtolower($product->product_type ?? ''), ['physical', 'barang', 'fisik', 'umkm']);
-                    $storeCityOrigin = $profile->city ?? $profile->subdistrict_name ?? 'Indonesia';
+                    $storeCityOrigin = $profile->city_name ?? $profile->city ?? $profile->subdistrict_name ?? 'Indonesia';
                     $prodWeightGram = $product ? (int) ($product->effective_weight ?? 1000) : 1000;
                 @endphp
                 @if($isPhysicalProdShow)

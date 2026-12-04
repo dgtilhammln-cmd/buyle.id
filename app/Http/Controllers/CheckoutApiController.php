@@ -11,44 +11,81 @@ use App\Models\Setting;
 class CheckoutApiController extends Controller
 {
     // =========================================================
-    // Static province data — always works even if API is blocked
-    // Data matches RajaOngkir province IDs exactly
+    // Static province data — aligned with Komerce/RajaOngkir v1 province IDs (1..34)
     // =========================================================
     private static array $staticProvinces = [
-        ['province_id' => '34', 'province' => 'Aceh'],
-        ['province_id' => '1',  'province' => 'Bali'],
-        ['province_id' => '2',  'province' => 'Bangka Belitung'],
-        ['province_id' => '3',  'province' => 'Banten'],
-        ['province_id' => '4',  'province' => 'Bengkulu'],
-        ['province_id' => '5',  'province' => 'DI Yogyakarta'],
-        ['province_id' => '6',  'province' => 'DKI Jakarta'],
-        ['province_id' => '7',  'province' => 'Gorontalo'],
-        ['province_id' => '8',  'province' => 'Jambi'],
-        ['province_id' => '9',  'province' => 'Jawa Barat'],
-        ['province_id' => '10', 'province' => 'Jawa Tengah'],
-        ['province_id' => '11', 'province' => 'Jawa Timur'],
-        ['province_id' => '12', 'province' => 'Kalimantan Barat'],
-        ['province_id' => '13', 'province' => 'Kalimantan Selatan'],
-        ['province_id' => '14', 'province' => 'Kalimantan Tengah'],
-        ['province_id' => '15', 'province' => 'Kalimantan Timur'],
-        ['province_id' => '16', 'province' => 'Kalimantan Utara'],
-        ['province_id' => '17', 'province' => 'Kepulauan Riau'],
-        ['province_id' => '18', 'province' => 'Lampung'],
-        ['province_id' => '19', 'province' => 'Maluku'],
-        ['province_id' => '20', 'province' => 'Maluku Utara'],
-        ['province_id' => '21', 'province' => 'Nusa Tenggara Barat'],
-        ['province_id' => '22', 'province' => 'Nusa Tenggara Timur'],
-        ['province_id' => '23', 'province' => 'Papua'],
-        ['province_id' => '24', 'province' => 'Papua Barat'],
+        ['province_id' => '9',  'province' => 'Nanggroe Aceh Darussalam (NAD)'],
+        ['province_id' => '15', 'province' => 'Bali'],
+        ['province_id' => '24', 'province' => 'Bangka Belitung'],
+        ['province_id' => '11', 'province' => 'Banten'],
+        ['province_id' => '6',  'province' => 'Bengkulu'],
+        ['province_id' => '19', 'province' => 'DI Yogyakarta'],
+        ['province_id' => '10', 'province' => 'DKI Jakarta'],
+        ['province_id' => '17', 'province' => 'Gorontalo'],
+        ['province_id' => '13', 'province' => 'Jambi'],
+        ['province_id' => '5',  'province' => 'Jawa Barat'],
+        ['province_id' => '12', 'province' => 'Jawa Tengah'],
+        ['province_id' => '18', 'province' => 'Jawa Timur'],
+        ['province_id' => '28', 'province' => 'Kalimantan Barat'],
+        ['province_id' => '3',  'province' => 'Kalimantan Selatan'],
+        ['province_id' => '4',  'province' => 'Kalimantan Tengah'],
+        ['province_id' => '7',  'province' => 'Kalimantan Timur'],
+        ['province_id' => '31', 'province' => 'Kalimantan Utara'],
+        ['province_id' => '8',  'province' => 'Kepulauan Riau'],
+        ['province_id' => '30', 'province' => 'Lampung'],
+        ['province_id' => '2',  'province' => 'Maluku'],
+        ['province_id' => '32', 'province' => 'Maluku Utara'],
+        ['province_id' => '1',  'province' => 'Nusa Tenggara Barat (NTB)'],
+        ['province_id' => '21', 'province' => 'Nusa Tenggara Timur (NTT)'],
+        ['province_id' => '14', 'province' => 'Papua'],
+        ['province_id' => '29', 'province' => 'Papua Barat'],
         ['province_id' => '25', 'province' => 'Riau'],
-        ['province_id' => '26', 'province' => 'Sulawesi Barat'],
-        ['province_id' => '27', 'province' => 'Sulawesi Selatan'],
-        ['province_id' => '28', 'province' => 'Sulawesi Tengah'],
-        ['province_id' => '29', 'province' => 'Sulawesi Tenggara'],
-        ['province_id' => '30', 'province' => 'Sulawesi Utara'],
-        ['province_id' => '31', 'province' => 'Sumatera Barat'],
-        ['province_id' => '32', 'province' => 'Sumatera Selatan'],
-        ['province_id' => '33', 'province' => 'Sumatera Utara'],
+        ['province_id' => '34', 'province' => 'Sulawesi Barat'],
+        ['province_id' => '33', 'province' => 'Sulawesi Selatan'],
+        ['province_id' => '27', 'province' => 'Sulawesi Tengah'],
+        ['province_id' => '20', 'province' => 'Sulawesi Tenggara'],
+        ['province_id' => '22', 'province' => 'Sulawesi Utara'],
+        ['province_id' => '23', 'province' => 'Sumatera Barat'],
+        ['province_id' => '26', 'province' => 'Sumatera Selatan'],
+        ['province_id' => '16', 'province' => 'Sumatera Utara'],
+    ];
+
+    // Mapping Komerce province_id -> EMSIFA province_id (verified against both APIs)
+    private static array $komerceToEmsifaMap = [
+        '1'  => '52', // NTB
+        '2'  => '81', // Maluku
+        '3'  => '63', // Kalimantan Selatan
+        '4'  => '62', // Kalimantan Tengah
+        '5'  => '32', // Jawa Barat
+        '6'  => '17', // Bengkulu
+        '7'  => '64', // Kalimantan Timur
+        '8'  => '21', // Kepulauan Riau
+        '9'  => '11', // Aceh
+        '10' => '31', // DKI Jakarta
+        '11' => '36', // Banten
+        '12' => '33', // Jawa Tengah
+        '13' => '15', // Jambi
+        '14' => '94', // Papua
+        '15' => '51', // Bali
+        '16' => '12', // Sumatera Utara
+        '17' => '75', // Gorontalo
+        '18' => '35', // Jawa Timur
+        '19' => '34', // DI Yogyakarta
+        '20' => '74', // Sulawesi Tenggara
+        '21' => '53', // NTT
+        '22' => '71', // Sulawesi Utara
+        '23' => '13', // Sumatera Barat
+        '24' => '19', // Bangka Belitung
+        '25' => '14', // Riau
+        '26' => '16', // Sumatera Selatan
+        '27' => '72', // Sulawesi Tengah
+        '28' => '61', // Kalimantan Barat
+        '29' => '91', // Papua Barat
+        '30' => '18', // Lampung
+        '31' => '65', // Kalimantan Utara
+        '32' => '82', // Maluku Utara
+        '33' => '73', // Sulawesi Selatan
+        '34' => '76', // Sulawesi Barat
     ];
 
     // =========================================================
@@ -151,7 +188,7 @@ class CheckoutApiController extends Controller
     public function provinces()
     {
         $isLive = $this->isLiveMode();
-        $cacheKey = 'rajaongkir_provinces_' . ($isLive ? 'live' : 'sb');
+        $cacheKey = 'rajaongkir_provinces_v2_' . ($isLive ? 'live' : 'sb');
         $cached = Cache::get($cacheKey);
         if ($cached) {
             return response()->json($cached);
@@ -209,12 +246,13 @@ class CheckoutApiController extends Controller
     }
 
     // =========================================================
-    // CITIES — try API with cache, fallback to static (Jawa Timur)
+    // CITIES — try API with cache, EMSIFA fallback by province_name / mapped ID
     // =========================================================
-    public function cities($provinceId)
+    public function cities(Request $request, $provinceId)
     {
         $isLive = $this->isLiveMode();
-        $cacheKey = 'rajaongkir_cities_' . ($isLive ? 'live_' : 'sb_') . $provinceId;
+        $provinceName = trim((string) $request->query('province_name', ''));
+        $cacheKey = 'rajaongkir_cities_v2_' . ($isLive ? 'live_' : 'sb_') . $provinceId . ($provinceName ? '_' . md5(strtolower($provinceName)) : '');
         $cached = Cache::get($cacheKey);
         if ($cached) {
             return response()->json($cached);
@@ -273,63 +311,87 @@ class CheckoutApiController extends Controller
         }
 
         // Fallback: EMSIFA API (https://www.emsifa.com/api-wilayah-indonesia)
-        $provMap = [
-            '1' => '51', '2' => '19', '3' => '36', '4' => '17', '5' => '34',
-            '6' => '31', '7' => '75', '8' => '15', '9' => '32', '10' => '33',
-            '11' => '35', '12' => '61', '13' => '63', '14' => '62', '15' => '64',
-            '16' => '65', '17' => '21', '18' => '18', '19' => '81', '20' => '82',
-            '21' => '52', '22' => '53', '23' => '91', '24' => '92', '25' => '14',
-            '26' => '76', '27' => '73', '28' => '72', '29' => '74', '30' => '71',
-            '31' => '13', '32' => '16', '33' => '12', '34' => '11'
-        ];
+        $emsifaProvId = null;
 
-        $emsifaProvId = $provMap[(string)$provinceId] ?? ((int)$provinceId > 34 ? (string)$provinceId : '35');
-
-        try {
-            $response = Http::timeout(6)->get("https://www.emsifa.com/api-wilayah-indonesia/api/regencies/{$emsifaProvId}.json");
-            if ($response->successful() && is_array($response->json()) && count($response->json()) > 0) {
-                $results = [];
-                $staticMapJatim = [
-                    'bangkalan' => 1, 'banyuwangi' => 19, 'blitar' => 36, 'bojonegoro' => 45,
-                    'bondowoso' => 54, 'batu' => 80, 'gresik' => 92, 'jember' => 118,
-                    'jombang' => 119, 'kediri' => 155, 'lamongan' => 172, 'lumajang' => 178,
-                    'madiun' => 179, 'magetan' => 185, 'malang' => 190, 'mojokerto' => 204,
-                    'nganjuk' => 218, 'ngawi' => 219, 'pacitan' => 232, 'pamekasan' => 236,
-                    'pasuruan' => 239, 'ponorogo' => 243, 'probolinggo' => 254, 'sampang' => 273,
-                    'sidoarjo' => 288, 'situbondo' => 290, 'sumenep' => 295, 'surabaya' => 304,
-                    'trenggalek' => 311, 'tuban' => 317, 'tulungagung' => 318
-                ];
-
-                foreach ($response->json() as $item) {
-                    $rawName = $item['name'];
-                    $type = (str_starts_with(strtoupper($rawName), 'KOTA')) ? 'Kota' : 'Kabupaten';
-                    $cleanName = trim(preg_replace('/^(kota|kabupaten|kab\.)\s+/i', '', $rawName));
-                    $formattedName = ucwords(strtolower($cleanName));
-                    $lowerClean = strtolower($cleanName);
-
-                    $rajaCityId = $staticMapJatim[$lowerClean] ?? $item['id'];
-
-                    $results[] = [
-                        'city_id'   => (string)$rajaCityId,
-                        'emsifa_id' => $item['id'],
-                        'city_name' => $formattedName,
-                        'type'      => $type,
-                    ];
+        // Prioritaskan pencocokan berdasarkan nama provinsi jika dikirim dari frontend
+        if ($provinceName !== '') {
+            $normProv = strtolower(trim(preg_replace('/\([^)]*\)/', '', $provinceName)));
+            $nameToEmsifa = [
+                'aceh' => '11', 'nanggroe aceh darussalam' => '11',
+                'sumatera utara' => '12', 'sumatera barat' => '13', 'riau' => '14', 'jambi' => '15',
+                'sumatera selatan' => '16', 'bengkulu' => '17', 'lampung' => '18',
+                'kepulauan bangka belitung' => '19', 'bangka belitung' => '19', 'kepulauan riau' => '21',
+                'dki jakarta' => '31', 'jawa barat' => '32', 'jawa tengah' => '33',
+                'di yogyakarta' => '34', 'yogyakarta' => '34', 'jawa timur' => '35', 'banten' => '36',
+                'bali' => '51', 'nusa tenggara barat' => '52', 'ntb' => '52',
+                'nusa tenggara timur' => '53', 'ntt' => '53',
+                'kalimantan barat' => '61', 'kalimantan tengah' => '62', 'kalimantan selatan' => '63',
+                'kalimantan timur' => '64', 'kalimantan utara' => '65',
+                'sulawesi utara' => '71', 'sulawesi tengah' => '72', 'sulawesi selatan' => '73',
+                'sulawesi tenggara' => '74', 'gorontalo' => '75', 'sulawesi barat' => '76',
+                'maluku' => '81', 'maluku utara' => '82',
+                'papua barat' => '91', 'papua' => '94',
+            ];
+            foreach ($nameToEmsifa as $k => $eId) {
+                if ($normProv === $k || str_contains($normProv, $k)) {
+                    $emsifaProvId = $eId;
+                    break;
                 }
-
-                Cache::put($cacheKey, $results, now()->addHours(24));
-                return response()->json($results);
             }
-        } catch (\Exception $e) {
-            Log::warning('EMSIFA Cities API error for prov ' . $provinceId . ': ' . $e->getMessage());
         }
 
-        // Final fallback: return static Jawa Timur data if province 11
-        if ((string)$provinceId === '11') {
+        if (!$emsifaProvId) {
+            $emsifaProvId = self::$komerceToEmsifaMap[(string)$provinceId]
+                ?? ((int)$provinceId > 34 ? (string)$provinceId : null);
+        }
+
+        if ($emsifaProvId) {
+            try {
+                $response = Http::timeout(6)->get("https://www.emsifa.com/api-wilayah-indonesia/api/regencies/{$emsifaProvId}.json");
+                if ($response->successful() && is_array($response->json()) && count($response->json()) > 0) {
+                    $results = [];
+                    $staticMapJatim = [
+                        'bangkalan' => 1, 'banyuwangi' => 19, 'blitar' => 36, 'bojonegoro' => 45,
+                        'bondowoso' => 54, 'batu' => 80, 'gresik' => 92, 'jember' => 118,
+                        'jombang' => 119, 'kediri' => 155, 'lamongan' => 172, 'lumajang' => 178,
+                        'madiun' => 179, 'magetan' => 185, 'malang' => 190, 'mojokerto' => 204,
+                        'nganjuk' => 218, 'ngawi' => 219, 'pacitan' => 232, 'pamekasan' => 236,
+                        'pasuruan' => 239, 'ponorogo' => 243, 'probolinggo' => 254, 'sampang' => 273,
+                        'sidoarjo' => 288, 'situbondo' => 290, 'sumenep' => 295, 'surabaya' => 304,
+                        'trenggalek' => 311, 'tuban' => 317, 'tulungagung' => 318
+                    ];
+
+                    foreach ($response->json() as $item) {
+                        $rawName = $item['name'];
+                        $type = (str_starts_with(strtoupper($rawName), 'KOTA')) ? 'Kota' : 'Kabupaten';
+                        $cleanName = trim(preg_replace('/^(kota|kabupaten|kab\.)\s+/i', '', $rawName));
+                        $formattedName = ucwords(strtolower($cleanName));
+                        $lowerClean = strtolower($cleanName);
+
+                        $rajaCityId = ($emsifaProvId === '35' ? ($staticMapJatim[$lowerClean] ?? null) : null) ?? $item['id'];
+
+                        $results[] = [
+                            'city_id'   => (string)$rajaCityId,
+                            'emsifa_id' => $item['id'],
+                            'city_name' => $formattedName,
+                            'type'      => $type,
+                        ];
+                    }
+
+                    Cache::put($cacheKey, $results, now()->addHours(24));
+                    return response()->json($results);
+                }
+            } catch (\Exception $e) {
+                Log::warning('EMSIFA Cities API error for prov ' . $provinceId . ': ' . $e->getMessage());
+            }
+        }
+
+        // Hanya kembalikan static Jawa Timur jika memang provinsi Jawa Timur (ID 18 di Komerce / 35 EMSIFA)
+        if ($emsifaProvId === '35' || (string)$provinceId === '18' || str_contains(strtolower($provinceName), 'jawa timur')) {
             return response()->json(self::$staticCitiesJatim);
         }
 
-        return response()->json(self::$staticCitiesJatim);
+        return response()->json([]);
     }
 
     // =========================================================
@@ -422,43 +484,8 @@ class CheckoutApiController extends Controller
             }
         } catch (\Exception $e) {}
 
-        // 2. Map RajaOngkir province IDs to EMSIFA province IDs
-        $provMap = [
-            '1'  => '51', // Bali
-            '2'  => '19', // Bangka Belitung
-            '3'  => '36', // Banten
-            '4'  => '17', // Bengkulu
-            '5'  => '34', // DI Yogyakarta
-            '6'  => '31', // DKI Jakarta
-            '7'  => '75', // Gorontalo
-            '8'  => '15', // Jambi
-            '9'  => '32', // Jawa Barat
-            '10' => '33', // Jawa Tengah
-            '11' => '35', // Jawa Timur
-            '12' => '61', // Kalbar
-            '13' => '63', // Kalsel
-            '14' => '62', // Kalteng
-            '15' => '64', // Kaltim
-            '16' => '65', // Kaltara
-            '17' => '21', // Kepulauan Riau
-            '18' => '18', // Lampung
-            '19' => '81', // Maluku
-            '20' => '82', // Maluku Utara
-            '21' => '52', // NTB
-            '22' => '53', // NTT
-            '23' => '91', // Papua
-            '24' => '92', // Papua Barat
-            '25' => '14', // Riau
-            '26' => '76', // Sulbar
-            '27' => '73', // Sulsel
-            '28' => '72', // Sulteng
-            '29' => '74', // Sultra
-            '30' => '71', // Sulut
-            '31' => '13', // Sumbar
-            '32' => '16', // Sumsel
-            '33' => '12', // Sumut
-            '34' => '11', // Aceh
-        ];
+        // 2. Map Komerce province IDs to EMSIFA province IDs
+        $provMap = self::$komerceToEmsifaMap;
 
         // Komerce province_id bisa berbeda dengan ID RajaOngkir lama (mis. 18=Jawa Timur di Komerce vs Lampung di lama),
         // sehingga jika provinsi utama tidak cocok dengan nama kota, lanjutkan pencarian ke semua provinsi EMSIFA.
@@ -660,19 +687,128 @@ class CheckoutApiController extends Controller
         return null;
     }
 
+    /**
+     * Resolusi Komerce domestic-destination ID (subdistrict/kelurahan) agar ongkir calculate/domestic-cost
+     * 100% akurat sesuai tarif ekspedisi resmi (mis. Rungkut Surabaya 69288 -> Nanggalo Padang 48212 = J&T EZ Rp 46.000).
+     */
+    private function resolveKomerceSubdistrictId(
+        string $village,
+        string $district,
+        string $city,
+        string $postal,
+        ?string $apiKey,
+        bool $isLive
+    ): ?int {
+        if (!$apiKey) return null;
+
+        $cleanCity     = trim(preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', $city));
+        $cleanDistrict = trim(preg_replace('/^(kecamatan|kec\.?)\s+/i', '', $district));
+        $cleanVillage  = trim(preg_replace('/^(kelurahan|kel\.?|desa)\s+/i', '', $village));
+        $cleanPostal   = preg_replace('/\D+/', '', $postal);
+
+        if (!$cleanCity && !$cleanDistrict && !$cleanVillage && strlen($cleanPostal) < 5) {
+            return null;
+        }
+
+        $cacheKey = 'komerce_subdest_v1_' . ($isLive ? 'live_' : 'sb_') . md5(strtolower("{$cleanVillage}|{$cleanDistrict}|{$cleanCity}|{$cleanPostal}"));
+        $cached = Cache::get($cacheKey);
+        if ($cached) {
+            return (int) $cached;
+        }
+
+        $queries = array_values(array_unique(array_filter([
+            strlen($cleanPostal) === 5 ? $cleanPostal : '',
+            trim("{$cleanVillage} {$cleanDistrict} {$cleanCity}"),
+            trim("{$cleanDistrict} {$cleanCity}"),
+            trim("{$cleanDistrict} {$cleanVillage}"),
+            $cleanCity,
+        ])));
+
+        $scoreItem = function (array $item) use ($cleanCity, $cleanDistrict, $cleanVillage, $cleanPostal): int {
+            $label    = strtolower((string) ($item['label'] ?? ''));
+            $cName    = strtolower((string) ($item['city_name'] ?? ''));
+            $dName    = strtolower((string) ($item['district_name'] ?? ''));
+            $sName    = strtolower((string) ($item['subdistrict_name'] ?? ''));
+            $zip      = preg_replace('/\D+/', '', (string) ($item['zip_code'] ?? $item['postal_code'] ?? ''));
+            $score    = 0;
+
+            if ($cleanCity && (str_contains($cName, strtolower($cleanCity)) || str_contains($label, strtolower($cleanCity)))) {
+                $score += 30;
+            }
+            if ($cleanDistrict && (str_contains($dName, strtolower($cleanDistrict)) || str_contains($label, strtolower($cleanDistrict)))) {
+                $score += 40;
+            }
+            if ($cleanVillage && (str_contains($sName, strtolower($cleanVillage)) || str_contains($label, strtolower($cleanVillage)))) {
+                $score += 20;
+            }
+            if (strlen($cleanPostal) === 5 && $zip === $cleanPostal) {
+                $score += 25;
+            }
+            return $score;
+        };
+
+        try {
+            foreach ($queries as $q) {
+                if (!$isLive) {
+                    $res = Http::withoutVerifying()
+                        ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+                        ->timeout(6)
+                        ->withHeaders(['key' => $apiKey, 'User-Agent' => 'Mozilla/5.0'])
+                        ->get('https://rajaongkir.komerce.id/api/v1/destination/domestic-destination', [
+                            'search' => $q,
+                            'limit'  => 10,
+                        ]);
+                } else {
+                    $res = Http::withoutVerifying()
+                        ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+                        ->timeout(6)
+                        ->withHeaders(['x-api-key' => $apiKey, 'Accept' => 'application/json', 'User-Agent' => 'Mozilla/5.0'])
+                        ->get('https://api.collaborator.komerce.id/tariff/api/v1/destination/search', [
+                            'keyword' => $q,
+                        ]);
+                }
+
+                $items = $res->successful() ? ($res->json('data') ?? []) : [];
+                if (empty($items) || !is_array($items)) {
+                    continue;
+                }
+
+                usort($items, fn($a, $b) => $scoreItem((array) $b) <=> $scoreItem((array) $a));
+                $best = (array) $items[0];
+                $bestScore = $scoreItem($best);
+
+                // Terima match jika cocok minimal kecamatan/kota/kodepos, atau query memang spesifik
+                if ($bestScore >= 25 || count($items) === 1) {
+                    $id = (int) ($best['id'] ?? $best['subdistrict_id'] ?? 0);
+                    if ($id > 0) {
+                        Cache::put($cacheKey, $id, now()->addDays(7));
+                        return $id;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('[ONGKIR] Subdistrict domestic-destination lookup failed: ' . $e->getMessage());
+        }
+
+        return null;
+    }
+
     // =========================================================
     // COST — try API, graceful fallback with manual cost option
     // =========================================================
     public function cost(Request $request)
     {
         $request->validate([
-            'destination'      => 'required|integer',
-            'weight'           => 'required|integer|min:1',
-            'courier'          => 'required|string',
-            'origin'           => 'nullable|integer',
-            'seller_id'        => 'nullable|integer',
-            'creator_id'       => 'nullable|integer',
-            'destination_name' => 'nullable|string|max:120',
+            'destination'          => 'required|integer',
+            'weight'               => 'required|integer|min:1',
+            'courier'              => 'required|string',
+            'origin'               => 'nullable|integer',
+            'seller_id'            => 'nullable|integer',
+            'creator_id'           => 'nullable|integer',
+            'destination_name'     => 'nullable|string|max:120',
+            'destination_district' => 'nullable|string|max:120',
+            'destination_village'  => 'nullable|string|max:120',
+            'destination_postal'   => 'nullable|string|max:20',
         ]);
 
         // Intercept Custom Courier (Kurir Toko)
@@ -693,7 +829,7 @@ class CheckoutApiController extends Controller
             return response()->json($this->getFallbackShippingOptions($request->courier, (int) $request->weight, true));
         }
 
-        // Resolve origin kota pengirim & pastikan valid untuk Komerce (hindari ID legacy 304 / EMSIFA)
+        // Resolve origin kota/kecamatan pengirim & pastikan valid untuk Komerce (prioritas subdistrict domestic-destination)
         $origin = (int) $request->input('origin', 0);
         $sellerProfile = null;
 
@@ -713,12 +849,31 @@ class CheckoutApiController extends Controller
             }
 
             if ($sellerProfile) {
-                $origin = (int) ($isLive
-                    ? ($sellerProfile->raja_district_id ?: $sellerProfile->raja_city_id ?: 0)
-                    : ($sellerProfile->raja_city_id ?: 0));
+                $sellerCity = (string) ($sellerProfile->city_name ?? $sellerProfile->city ?? '');
+                $sellerDist = (string) ($sellerProfile->subdistrict_name ?? '');
+                $sellerVill = (string) ($sellerProfile->village_name ?? '');
+                $sellerPost = (string) ($sellerProfile->postal_code ?? '');
 
-                if ((!$origin || (!$isLive && ($origin === 304 || $origin >= 1000))) && !empty($sellerProfile->city)) {
-                    $resolvedOrigin = $this->resolveKomerceCityIdByName($sellerProfile->city, $apiKey, $isLive);
+                $resolvedSubOrigin = $this->resolveKomerceSubdistrictId(
+                    $sellerVill,
+                    $sellerDist,
+                    $sellerCity,
+                    $sellerPost,
+                    $apiKey,
+                    $isLive
+                );
+                if ($resolvedSubOrigin) {
+                    $origin = $resolvedSubOrigin;
+                }
+
+                if (!$origin) {
+                    $origin = (int) ($isLive
+                        ? ($sellerProfile->raja_district_id ?: $sellerProfile->raja_city_id ?: 0)
+                        : ($sellerProfile->raja_city_id ?: 0));
+                }
+
+                if ((!$origin || (!$isLive && ($origin === 304 || $origin >= 1000))) && $sellerCity !== '') {
+                    $resolvedOrigin = $this->resolveKomerceCityIdByName($sellerCity, $apiKey, $isLive);
                     if ($resolvedOrigin) {
                         $origin = $resolvedOrigin;
                     }
@@ -734,10 +889,25 @@ class CheckoutApiController extends Controller
             $origin = $isLive ? 304 : 577;
         }
 
-        // Resolusi destination jika ID berasal dari EMSIFA (>= 1000) & destination_name tersedia
+        // Resolusi destination ke subdistrict ID (domestic-destination) agar ongkir sesuai tarif riil kecamatan/kota
         $destination = (int) $request->destination;
-        if ($destination >= 1000 && $request->filled('destination_name')) {
-            $resolvedDest = $this->resolveKomerceCityIdByName((string) $request->input('destination_name'), $apiKey, $isLive);
+        $destCity    = (string) $request->input('destination_name', '');
+        $destDist    = (string) $request->input('destination_district', '');
+        $destVill    = (string) $request->input('destination_village', '');
+        $destPostal  = (string) $request->input('destination_postal', '');
+
+        $resolvedSubDest = $this->resolveKomerceSubdistrictId(
+            $destVill,
+            $destDist,
+            $destCity,
+            $destPostal,
+            $apiKey,
+            $isLive
+        );
+        if ($resolvedSubDest) {
+            $destination = $resolvedSubDest;
+        } elseif ($destination >= 1000 && $destCity !== '') {
+            $resolvedDest = $this->resolveKomerceCityIdByName($destCity, $apiKey, $isLive);
             if ($resolvedDest) {
                 $destination = $resolvedDest;
             }
@@ -831,11 +1001,11 @@ class CheckoutApiController extends Controller
             }
 
             // Map Komerce structure to what the frontend expects
-            $EXCLUDED = ['JTR', 'JTR<130', 'JTR>130', 'JTR>200', 'JTR250', 'LITER'];
+            $EXCLUDED = ['JTR', 'JTR<130', 'JTR>130', 'JTR>200', 'JTR250', 'LITER', 'T15', 'T25', 'T60', 'TRC'];
             $allCosts = [];
             foreach ($results as $item) {
                 $svc = strtoupper($item['service'] ?? '');
-                if (in_array($svc, $EXCLUDED)) continue;
+                if (in_array($svc, $EXCLUDED) || str_starts_with($svc, 'JTR')) continue;
 
                 $etdRaw = trim($item['etd'] ?? '');
                 $etdNum = preg_replace('/\s*days?\s*/i', '', $etdRaw);

@@ -2253,6 +2253,9 @@
             }
 
             loadSubdistrictsInto('subdistrict_select', this.value);
+            if (this.value && document.getElementById('courier_name_select')?.value) {
+                checkCost();
+            }
         });
 
         document.getElementById('subdistrict_select')?.addEventListener('change', function () {
@@ -2261,6 +2264,9 @@
             const selectedOpt = this.options[this.selectedIndex];
             if (selectedOpt?.getAttribute('data-postal')) {
                 postalInput.value = selectedOpt.getAttribute('data-postal');
+            }
+            if (this.value && document.getElementById('courier_name_select')?.value) {
+                checkCost();
             }
         });
 
@@ -2349,7 +2355,9 @@
                 return;
             }
             citySelect.innerHTML = '<option value="">Memuat kota...</option>';
-            return fetch(`{{ url('/api/rajaongkir/cities') }}/${provId}`)
+            const provEl = document.getElementById(selectId === 'saved_city_select' ? 'saved_province_select' : 'province_select');
+            const provName = (provEl && provEl.selectedIndex > 0) ? provEl.options[provEl.selectedIndex].text : '';
+            return fetch(`{{ url('/api/rajaongkir/cities') }}/${provId}?province_name=${encodeURIComponent(provName)}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.error) throw new Error(data.error);
@@ -2461,6 +2469,29 @@
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
                 || '{{ csrf_token() }}';
 
+            const addrSelect = document.getElementById('address_id_select');
+            const isSaved = addrSelect && addrSelect.value && addrSelect.value !== 'new';
+            let destName = '';
+            let destDistrict = '';
+            let destVillage = '';
+            let destPostal = '';
+            if (isSaved) {
+                const sCityEl = document.getElementById('saved_city_select');
+                const opt = addrSelect.options[addrSelect.selectedIndex];
+                destName = (sCityEl && sCityEl.selectedIndex > 0 ? sCityEl.options[sCityEl.selectedIndex].text : '') || (opt?.getAttribute('data-city') || '');
+                destDistrict = opt?.getAttribute('data-district') || '';
+                destVillage = opt?.getAttribute('data-village') || '';
+                destPostal = opt?.getAttribute('data-postal') || '';
+            } else {
+                const cSel = document.getElementById('city_select');
+                const dSel = document.getElementById('district_select');
+                const vSel = document.getElementById('subdistrict_select');
+                destName = (cSel && cSel.selectedIndex > 0 ? cSel.options[cSel.selectedIndex].text : '') || document.getElementById('city_name')?.value || '';
+                destDistrict = (dSel && dSel.selectedIndex > 0 ? dSel.options[dSel.selectedIndex].text : '') || document.getElementById('district_name')?.value || '';
+                destVillage = (vSel && vSel.selectedIndex > 0 ? vSel.options[vSel.selectedIndex].text : '') || '';
+                destPostal = document.getElementById('new_addr_postal')?.value || '';
+            }
+
             fetch(`{{ route('api.rajaongkir.cost') }}`, {
                 method: 'POST',
                 headers: {
@@ -2469,6 +2500,10 @@
                 },
                 body: JSON.stringify({
                     destination: parseInt(cityId),
+                    destination_name: destName,
+                    destination_district: destDistrict,
+                    destination_village: destVillage,
+                    destination_postal: destPostal,
                     weight: totalWeight,
                     courier: courier
                 })
