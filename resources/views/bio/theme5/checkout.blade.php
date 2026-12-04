@@ -632,10 +632,17 @@
                             @if($addresses->count() > 0)
                                 <div style="margin-bottom:1rem;">
                                     <div style="font-size:0.78rem; font-weight:600; color:var(--t5-slate-600); margin-bottom:0.5rem;">Pilih Alamat Tersimpan:</div>
+                                    @php
+                                        $oldAddrId = old('address_id');
+                                        $isOldNewAddr = ($oldAddrId === 'new');
+                                    @endphp
                                     @foreach($addresses as $idx => $addr)
-                                        <label class="t5-addr-opt {{ $idx === 0 ? 'selected' : '' }}" data-addr-label>
+                                        @php
+                                            $isAddrChecked = $oldAddrId !== null ? ((string)$oldAddrId === (string)$addr->id) : ($idx === 0);
+                                        @endphp
+                                        <label class="t5-addr-opt {{ $isAddrChecked ? 'selected' : '' }}" data-addr-label>
                                             <input type="radio" name="address_id" value="{{ $addr->id }}"
-                                                   {{ $idx === 0 ? 'checked' : '' }}
+                                                   {{ $isAddrChecked ? 'checked' : '' }}
                                                    data-city-name="{{ $addr->city }}"
                                                    data-province-name="{{ $addr->province }}"
                                                    data-district-name="{{ $addr->district ?? '' }}"
@@ -654,8 +661,8 @@
                                         </label>
                                     @endforeach
 
-                                    <label class="t5-addr-opt" data-addr-label>
-                                        <input type="radio" name="address_id" value="new" onchange="toggleT5AddressMode(true, this)">
+                                    <label class="t5-addr-opt {{ !empty($isOldNewAddr) ? 'selected' : '' }}" data-addr-label>
+                                        <input type="radio" name="address_id" value="new" {{ !empty($isOldNewAddr) ? 'checked' : '' }} onchange="toggleT5AddressMode(true, this)">
                                         <div style="font-size:0.86rem; font-weight:600; color:var(--t5-emerald-dark);">+ Gunakan Alamat Baru / Ambil Lokasi GPS</div>
                                     </label>
                                 </div>
@@ -663,7 +670,7 @@
                                 <input type="hidden" name="address_id" value="new">
                             @endif
 
-                            <div id="t5NewAddressPanel" style="{{ $addresses->count() > 0 ? 'display:none;' : '' }}">
+                            <div id="t5NewAddressPanel" style="{{ ($addresses->count() > 0 && empty($isOldNewAddr)) ? 'display:none;' : '' }}">
                                 {{-- GPS PERMISSION + AUTOFILL BOX --}}
                                 <div class="t5-gps-box">
                                     <div class="t5-gps-top">
@@ -1172,8 +1179,49 @@
                 });
 
                 const checkedAddr = document.querySelector('input[name="address_id"]:checked');
-                if (checkedAddr && checkedAddr.value !== 'new') {
+                const isNewAddr = !checkedAddr || checkedAddr.value === 'new';
+                if (!isNewAddr) {
                     matchSavedRegionForCost(checkedAddr.dataset.provinceName || '', checkedAddr.dataset.cityName || '');
+                    return;
+                }
+
+                // Restore old(...) input wilayah setelah redirect validasi / error agar tidak kosong kembali
+                const oldProv = (document.getElementById('new_address_province')?.value || '').trim();
+                const oldCity = (document.getElementById('new_address_city')?.value || '').trim();
+                const oldDist = (document.getElementById('new_address_district')?.value || '').trim();
+                const oldVill = (document.getElementById('new_address_village')?.value || '').trim();
+
+                const oldLat = (document.getElementById('new_address_lat')?.value || '').trim();
+                const oldLng = (document.getElementById('new_address_lng')?.value || '').trim();
+                if (oldLat && oldLng) {
+                    const pinWrap = document.getElementById('t5GpsPinWrap');
+                    const mapLink = document.getElementById('t5GpsMapLink');
+                    if (mapLink) mapLink.href = `https://www.google.com/maps?q=${oldLat},${oldLng}`;
+                    if (pinWrap) pinWrap.style.display = 'block';
+                }
+
+                if (oldProv) {
+                    const targetP = oldProv.toLowerCase().replace(/^(provinsi|daerah istimewa|dki|daerah khusus)\s*/i, '').trim();
+                    let matchedProvId = null;
+                    for (const opt of provSel.options) {
+                        const op = (opt.text || '').toLowerCase().replace(/^(provinsi|daerah istimewa|dki|daerah khusus)\s*/i, '').trim();
+                        if (op && (op === targetP || op.includes(targetP) || targetP.includes(op))) {
+                            matchedProvId = opt.value;
+                            break;
+                        }
+                    }
+                    if (matchedProvId) {
+                        provSel.value = matchedProvId;
+                        document.getElementById('new_address_province').value = provSel.options[provSel.selectedIndex]?.text || oldProv;
+                        const matchedCityId = await loadCities(matchedProvId, oldCity || null);
+                        if (matchedCityId) {
+                            const chosenCityText = citySel.options[citySel.selectedIndex]?.text || oldCity;
+                            await loadDistricts(matchedCityId, matchedProvId, chosenCityText, oldDist || null, oldVill || null);
+                            if (document.getElementById('courier_name_select')?.value) {
+                                await checkT5ShippingCost();
+                            }
+                        }
+                    }
                 }
             } catch (e) {
                 provSel.innerHTML = '<option value="">Gagal memuat provinsi</option>';
@@ -1400,6 +1448,7 @@
                 return;
             }
 
+            const preferredSvc = (hiddenSvc?.value || '').trim();
             if (loadingEl) loadingEl.style.display = 'flex';
             hiddenSvc.value = '';
 
@@ -1450,8 +1499,9 @@
                 container.innerHTML = data.map((svc, idx) => {
                     const costVal = svc.cost?.[0]?.value ?? 0;
                     const etdVal  = svc.cost?.[0]?.etd ? `Estimasi ${svc.cost[0].etd} hari` : 'Estimasi standar';
-                    const checked = idx === 0 ? 'checked' : '';
-                    const selCls  = idx === 0 ? 'selected' : '';
+                    const isMatch = preferredSvc ? (String(svc.service) === preferredSvc) : (idx === 0);
+                    const checked = isMatch ? 'checked' : '';
+                    const selCls  = isMatch ? 'selected' : '';
                     return `
                         <label class="t5-service-card ${selCls}">
                             <input type="radio" name="courier_service_radio" value="${svc.service}" data-cost="${costVal}" ${checked} onchange="onSelectT5Service(this)">
@@ -1464,8 +1514,13 @@
                     `;
                 }).join('');
 
-                const firstRadio = container.querySelector('input[name="courier_service_radio"]:checked');
-                if (firstRadio) onSelectT5Service(firstRadio);
+                const selectedRadio = container.querySelector('input[name="courier_service_radio"]:checked')
+                    || container.querySelector('input[name="courier_service_radio"]');
+                if (selectedRadio) {
+                    selectedRadio.checked = true;
+                    selectedRadio.closest('.t5-service-card')?.classList.add('selected');
+                    onSelectT5Service(selectedRadio);
+                }
             } catch (e) {
                 if (loadingEl) loadingEl.style.display = 'none';
                 container.innerHTML = '<div style="padding:0.9rem; border:1px solid #fecaca; border-radius:11px; background:#fef2f2; color:#991b1b; font-size:0.82rem;">Gagal menghitung ongkos kirim. Silakan coba lagi.</div>';

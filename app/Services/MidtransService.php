@@ -136,17 +136,19 @@ class MidtransService
             ];
         }
 
+        $customerEmail = $order->user?->email ?? ($order->customer_email ?: 'guest@buyle.id');
+        $customerName  = $order->user?->name ?? ($order->shipping_address['receiver_name'] ?? 'Pembeli');
         $customerDetails = [
-            'first_name' => $order->user->name,
-            'email'      => $order->user->email,
+            'first_name' => $customerName,
+            'email'      => $customerEmail,
         ];
 
         if (!empty($order->shipping_address)) {
             $customerDetails['phone'] = $order->shipping_address['phone'] ?? '';
             $customerDetails['shipping_address'] = [
-                'first_name'   => $order->shipping_address['receiver_name'] ?? '',
+                'first_name'   => $order->shipping_address['receiver_name'] ?? $customerName,
                 'phone'        => $order->shipping_address['phone'] ?? '',
-                'address'      => $order->shipping_address['full_address'] ?? '',
+                'address'      => $order->shipping_address['full_address'] ?? ($order->shipping_address['address'] ?? ''),
                 'city'         => $order->shipping_address['city'] ?? '',
                 'postal_code'  => $order->shipping_address['postal_code'] ?? '',
             ];
