@@ -377,7 +377,7 @@ Modern Clean Style (Inspired by Celestix Style with Buyle.id Green Theme)
         {{-- Bottom Copyright Notice (Centered, like Image 1) --}}
         <div class="cv-footer-bottom">
             <div>
-                &copy; {{ date('Y') }} Buyle.id. All rights reserved.
+                &copy; {{ date('Y') }} Buyle.id. All rights reserved. | PT HVM Orbit Studios
             </div>
         </div>
 
