@@ -295,9 +295,8 @@
     }
 </style>
 
-<div id="order-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"
-    onclick="if(event.target===this)closeOrderModal()">
-    <div class="tix-modal-box" onclick="event.stopPropagation()">
+<div id="order-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="tix-modal-box">
         {{-- Minimalist Header --}}
         <div class="tix-modal-header">
             <div class="tix-modal-top-row">
@@ -305,7 +304,7 @@
                     <span class="tix-modal-pill-dot"></span>
                     Hubungi Tim Kami!
                 </div>
-                <button type="button" class="tix-modal-close-btn" onclick="closeOrderModal()"
+                <button type="button" id="order-modal-close-btn" class="tix-modal-close-btn"
                     aria-label="Tutup Formulir">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
                         viewBox="0 0 24 24">
@@ -322,6 +321,8 @@
         <form id="order-form" class="tix-modal-body">
             @csrf
             <input type="hidden" name="source" id="order-source" value="Buyle TIX">
+            <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"
+                style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
 
             {{-- Row: Nama Lengkap & WhatsApp --}}
             <div class="tix-modal-grid-2">
@@ -414,6 +415,17 @@
 
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') closeOrderModal();
+    });
+
+    document.getElementById('order-modal-overlay')?.addEventListener('click', function (e) {
+        if (e.target === this) closeOrderModal();
+    });
+    document.getElementById('order-modal-close-btn')?.addEventListener('click', closeOrderModal);
+    document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('[data-open-order-modal]');
+        if (!trigger) return;
+        e.preventDefault();
+        openOrderModal(trigger.getAttribute('data-open-order-modal') || 'Buyle TIX');
     });
 
     // Form submit handler

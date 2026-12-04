@@ -704,20 +704,36 @@
         }
 
         /* ══════════════════════════════════════════════════════════════════════
-                               3. SEARCH & QUICK FILTER BAR
+                               3. SEARCH & COMPACT SWIPEABLE CATEGORY CARD
                             ══════════════════════════════════════════════════════════════════════ */
         .tix-search-bar-wrap {
             background: #ffffff;
             border: 1.5px solid #E2E8F0;
-            border-radius: 16px;
-            padding: 0.65rem 0.85rem;
-            margin-bottom: 2.5rem;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.025);
+            border-radius: 20px;
+            padding: 0.75rem 0.9rem 0.7rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .tix-search-top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
-            flex-wrap: wrap;
+            gap: 0.65rem;
+            background: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 0.42rem 0.5rem 0.42rem 0.85rem;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .tix-search-top-row:focus-within {
+            border-color: #1eb349;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(30, 179, 73, 0.1);
         }
 
         .tix-search-form {
@@ -725,7 +741,127 @@
             align-items: center;
             gap: 0.6rem;
             flex: 1;
-            min-width: 240px;
+            min-width: 0;
+        }
+
+        /* ── Compact Horizontal Swipeable Category Strip ── */
+        .tix-cat-strip-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .tix-cat-nav {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #E2E8F0;
+            background: #ffffff;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            transition: all 0.18s ease;
+        }
+
+        .tix-cat-nav:hover:not(:disabled) {
+            border-color: #1eb349;
+            color: #15803D;
+            background: #F0FDF4;
+        }
+
+        .tix-cat-nav:disabled {
+            opacity: 0.35;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .tix-cat-scroll {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x proximity;
+            padding: 0.15rem 0.1rem;
+            flex: 1;
+            min-width: 0;
+            cursor: grab;
+        }
+
+        .tix-cat-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tix-cat-scroll.is-dragging {
+            cursor: grabbing;
+            scroll-behavior: auto;
+        }
+
+        .tix-cat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.34rem 0.78rem 0.34rem 0.38rem;
+            border-radius: 12px;
+            background: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            color: #334155 !important;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tix-cat-chip:hover {
+            border-color: #1eb349;
+            background: #F0FDF4;
+            color: #15803D !important;
+            transform: translateY(-1px);
+        }
+
+        .tix-cat-chip-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: #F0FDF4;
+            border: 1px solid #DCFCE7;
+            color: #15803D;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .tix-cat-chip:hover .tix-cat-chip-icon {
+            background: #DCFCE7;
+            border-color: #86EFAC;
+        }
+
+        .tix-cat-chip.is-active {
+            background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%);
+            border-color: transparent;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(30, 179, 73, 0.25);
+        }
+
+        .tix-cat-chip.is-active .tix-cat-chip-icon {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #ffffff;
         }
 
         .tix-search-input {
@@ -775,14 +911,43 @@
 
         @media (max-width: 600px) {
             .tix-search-bar-wrap {
-                padding: 0.45rem 0.6rem;
-                gap: 0.4rem;
-                margin-bottom: 1.5rem;
+                padding: 0.65rem 0.65rem 0.6rem;
+                border-radius: 16px;
+                gap: 0.55rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .tix-search-top-row {
+                padding: 0.35rem 0.4rem 0.35rem 0.72rem;
+                border-radius: 12px;
+                gap: 0.45rem;
+            }
+
+            .tix-cat-nav {
+                display: none;
+            }
+
+            .tix-cat-scroll {
+                gap: 0.38rem;
+                padding: 0.1rem 0;
+            }
+
+            .tix-cat-chip {
+                padding: 0.3rem 0.68rem 0.3rem 0.34rem;
+                border-radius: 10px;
+                font-size: 0.72rem;
+                gap: 0.38rem;
+            }
+
+            .tix-cat-chip-icon {
+                width: 23px;
+                height: 23px;
+                border-radius: 7px;
             }
 
             .tix-calendar-trigger-btn {
-                width: 38px;
-                height: 38px;
+                width: 36px;
+                height: 36px;
                 padding: 0;
                 border-radius: 50%;
                 justify-content: center;
@@ -1575,15 +1740,15 @@
             transform: translateY(-1px);
         }
 
-        /* Intro H1 & Category Card (100% matching .tix-cta-box Image 2 style, Mobile Friendly) */
+        /* Intro H1 Card (Compact White/Green Theme, Mobile Friendly) */
         .tix-intro-card {
             background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 45%, #F8FAFC 100%);
             border: 1.5px solid #E2E8F0;
-            border-radius: 24px;
-            padding: 1.85rem 2.25rem;
+            border-radius: 22px;
+            padding: 1.5rem 2rem;
             color: #0F172A;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(30, 179, 73, 0.04);
-            margin-bottom: 2rem;
+            margin-bottom: 1.85rem;
             font-family: 'Montserrat', sans-serif !important;
         }
 
@@ -1591,14 +1756,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1.5rem 2rem;
+            gap: 1.25rem 2rem;
         }
 
         .tix-intro-breadcrumb {
             font-size: 0.76rem;
             font-weight: 600;
             color: #64748B;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.45rem;
             display: flex;
             flex-wrap: wrap;
             gap: 0.35rem;
@@ -1616,130 +1781,25 @@
 
         .tix-intro-h1 {
             font-family: 'Montserrat', sans-serif !important;
-            font-size: clamp(1.18rem, 2.2vw, 1.5rem);
+            font-size: clamp(1.15rem, 2.1vw, 1.45rem);
             font-weight: 600 !important;
             letter-spacing: -0.015em;
             color: #0F172A;
-            margin: 0 0 0.45rem;
+            margin: 0 0 0.4rem;
             line-height: 1.32;
-        }
-
-        .tix-intro-cats {
-            display: grid;
-            grid-template-columns: repeat(12, minmax(0, 1fr));
-            gap: 0.55rem;
-            margin-top: 1.25rem;
-            padding-top: 1.15rem;
-            border-top: 1px dashed #CBD5E1;
-        }
-
-        .tix-cat-tile {
-            aspect-ratio: 1 / 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 0.42rem;
-            padding: 0.55rem 0.35rem;
-            border-radius: 16px;
-            text-decoration: none;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            background: #ffffff;
-            color: #334155 !important;
-            border: 1.5px solid #E2E8F0;
-            text-align: center;
-            min-width: 0;
-        }
-
-        .tix-cat-tile:hover {
-            border-color: #1eb349;
-            background: #F0FDF4;
-            color: #15803D !important;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(30, 179, 73, 0.12);
-        }
-
-        .tix-cat-tile-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: #F0FDF4;
-            color: #15803D;
-            border: 1px solid #DCFCE7;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.2s ease;
-        }
-
-        .tix-cat-tile:hover .tix-cat-tile-icon {
-            background: #DCFCE7;
-            border-color: #86EFAC;
-        }
-
-        .tix-cat-tile-label {
-            font-size: 0.7rem;
-            font-weight: 600;
-            line-height: 1.15;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-        }
-
-        .tix-cat-tile.is-active {
-            background: linear-gradient(135deg, #1eb349 0%, #a5cf37 100%);
-            color: #ffffff !important;
-            border-color: transparent;
-            box-shadow: 0 6px 16px rgba(30, 179, 73, 0.28);
-        }
-
-        .tix-cat-tile.is-active .tix-cat-tile-icon {
-            background: rgba(255, 255, 255, 0.22);
-            border-color: rgba(255, 255, 255, 0.35);
-            color: #ffffff;
-        }
-
-        @media (max-width: 1024px) {
-            .tix-intro-cats {
-                grid-template-columns: repeat(6, minmax(0, 1fr));
-                gap: 0.55rem;
-            }
         }
 
         @media (max-width: 768px) {
             .tix-intro-card {
-                padding: 1.35rem 1.15rem;
+                padding: 1.2rem 1.1rem;
                 border-radius: 18px;
-                margin-bottom: 1.5rem;
+                margin-bottom: 1.4rem;
             }
 
             .tix-intro-top {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 1rem;
-            }
-
-            .tix-intro-cats {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-                gap: 0.45rem;
-            }
-
-            .tix-cat-tile {
-                border-radius: 13px;
-                padding: 0.45rem 0.25rem;
-                gap: 0.32rem;
-            }
-
-            .tix-cat-tile-icon {
-                width: 30px;
-                height: 30px;
-                border-radius: 9px;
-            }
-
-            .tix-cat-tile-label {
-                font-size: 0.65rem;
+                gap: 0.9rem;
             }
 
             .tix-cta-box {
@@ -1929,14 +1989,14 @@
 
                         @if($realBannerCount > 1)
                             {{-- Circular Navigation Buttons (Only shown if banners > 1) --}}
-                            <button type="button" class="tix-orbit-btn prev" onclick="tixPrevOrbitSlide()"
+                            <button type="button" class="tix-orbit-btn prev" id="tixOrbitPrevBtn"
                                 aria-label="Slide Sebelumnya">
                                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
                                     viewBox="0 0 24 24">
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
                             </button>
-                            <button type="button" class="tix-orbit-btn next" onclick="tixNextOrbitSlide()"
+                            <button type="button" class="tix-orbit-btn next" id="tixOrbitNextBtn"
                                 aria-label="Slide Selanjutnya">
                                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
                                     viewBox="0 0 24 24">
@@ -1951,7 +2011,7 @@
                         <div class="tix-orbit-dots" id="tixOrbitDots">
                             @for($d = 0; $d < $realBannerCount; $d++)
                                 <button type="button" class="tix-orbit-dot {{ $d === 0 ? 'active' : '' }}"
-                                    onclick="tixGoToRealSlide({{ $d }})" aria-label="Slide {{ $d + 1 }}"></button>
+                                    data-slide-idx="{{ $d }}" aria-label="Slide {{ $d + 1 }}"></button>
                             @endfor
                         </div>
                     @endif
@@ -1965,21 +2025,25 @@
                     $dbPartners = \App\Models\HeroSlide::where('position', 'partner')->where('is_active', true)->orderBy('order')->orderBy('id')->get();
                     if ($dbPartners->isNotEmpty()) {
                         $partners = $dbPartners->map(function ($p) {
-                            return ['name' => $p->title, 'logo' => $p->image, 'url' => $p->button_url ?? '#'];
+                            return [
+                                'name' => $p->title,
+                                'logo' => $p->image,
+                                'url'  => \App\Http\Controllers\TixController::normalizePartnerUrl($p->button_url) ?? '#',
+                            ];
                         })->toArray();
                     } else {
                         // Fallback ke Settings lama
                         $partner1Name = \App\Models\Setting::get('tix_partner_1_name', 'Spotify');
                         $partner1Logo = \App\Models\Setting::get('tix_partner_1_logo');
-                        $partner1Url = \App\Models\Setting::get('tix_partner_1_url', '#');
+                        $partner1Url = \App\Http\Controllers\TixController::normalizePartnerUrl(\App\Models\Setting::get('tix_partner_1_url', '#')) ?? '#';
 
                         $partner2Name = \App\Models\Setting::get('tix_partner_2_name', 'Google');
                         $partner2Logo = \App\Models\Setting::get('tix_partner_2_logo');
-                        $partner2Url = \App\Models\Setting::get('tix_partner_2_url', '#');
+                        $partner2Url = \App\Http\Controllers\TixController::normalizePartnerUrl(\App\Models\Setting::get('tix_partner_2_url', '#')) ?? '#';
 
                         $partner3Name = \App\Models\Setting::get('tix_partner_3_name', 'YouTube');
                         $partner3Logo = \App\Models\Setting::get('tix_partner_3_logo');
-                        $partner3Url = \App\Models\Setting::get('tix_partner_3_url', '#');
+                        $partner3Url = \App\Http\Controllers\TixController::normalizePartnerUrl(\App\Models\Setting::get('tix_partner_3_url', '#')) ?? '#';
 
                         $partners = [
                             ['name' => $partner1Name, 'logo' => $partner1Logo, 'url' => $partner1Url],
@@ -2063,42 +2127,101 @@
                     </div>
                 </div>
 
-                {{-- ══ 3. SEARCH & QUICK FILTER BAR (REALTIME AJAX, NO URL PARAMS) ══ --}}
+                {{-- ══ 3. SEARCH + COMPACT SWIPEABLE CATEGORY CARD ══ --}}
+                @php
+                    $catIcons = [
+                        'musik'     => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+                        'konser'    => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+                        'pameran'   => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+                        'seminar'   => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+                        'workshop'  => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+                        'webinar'   => '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+                        'festival'  => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+                        'olahraga'  => '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/>',
+                        'wisata'    => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+                        'komunitas' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+                        'gratis'    => '<path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+                    ];
+                @endphp
                 <div class="tix-search-bar-wrap" id="tix-search-section">
-                    <form id="tixSearchForm" action="javascript:void(0)" class="tix-search-form" onsubmit="return false;">
-                        <svg width="18" height="18" fill="none" stroke="#64748B" stroke-width="2.2" viewBox="0 0 24 24"
-                            style="flex-shrink: 0;">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" id="tixSearchInput" name="q" value="" placeholder="Cari event atau konser..."
-                            class="tix-search-input" autocomplete="off">
-                        <button type="button" id="tixSearchClearBtn"
-                            style="display: none; background: none; border: none; cursor: pointer; color: #94A3B8; padding: 4px; align-items: center;"
-                            onclick="tixClearSearch()" title="Hapus pencarian">
-                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
-                                viewBox="0 0 24 24">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                    <div class="tix-search-top-row">
+                        <form id="tixSearchForm" action="{{ route('tix.index') }}" method="GET" class="tix-search-form">
+                            <svg width="18" height="18" fill="none" stroke="#64748B" stroke-width="2.2" viewBox="0 0 24 24"
+                                style="flex-shrink: 0;">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="tixSearchInput" name="q" value="" placeholder="Cari event, konser, atau seminar..."
+                                class="tix-search-input" autocomplete="off">
+                            <button type="button" id="tixSearchClearBtn"
+                                style="display: none; background: none; border: none; cursor: pointer; color: #94A3B8; padding: 4px; align-items: center;"
+                                title="Hapus pencarian" aria-label="Hapus pencarian">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+                                    viewBox="0 0 24 24">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </form>
+
+                        <button type="button" id="tixCalendarTriggerBtn" class="tix-calendar-trigger-btn"
+                            title="Buka Kalender Event" aria-label="Buka Kalender Event">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"
+                                style="flex-shrink: 0;">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span class="tix-calendar-trigger-text">Kalender Event</span>
+                        </button>
+                    </div>
+
+                    <div class="tix-cat-strip-wrap">
+                        <button type="button" class="tix-cat-nav prev" id="tixCatPrevBtn"
+                            aria-label="Geser kategori ke kiri" title="Geser kiri">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <polyline points="15 18 9 12 15 6"></polyline>
                             </svg>
                         </button>
-                    </form>
 
-                    {{-- Tombol Kalender Event menggantikan chip filter --}}
-                    <button type="button" class="tix-calendar-trigger-btn" onclick="tixOpenCalendarModal()"
-                        title="Buka Kalender Event">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"
-                            style="flex-shrink: 0;">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        <span class="tix-calendar-trigger-text">Kalender Event</span>
-                    </button>
+                        <nav aria-label="Kategori Event BuyleTIX" class="tix-cat-scroll" id="tixCatTrack">
+                            <a href="{{ route('tix.index') }}" class="tix-cat-chip {{ empty($activeCategory) ? 'is-active' : '' }}" title="Semua Event">
+                                <span class="tix-cat-chip-icon">
+                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                    </svg>
+                                </span>
+                                <span>Semua</span>
+                            </a>
+                            @foreach(($categories ?? []) as $catSlug => $catMeta)
+                                @php
+                                    $isActiveCat = !empty($activeCategory) && $activeCategory['slug'] === $catSlug;
+                                    $shortLabel = $catSlug === 'gratis' ? 'Gratis' : $catMeta['label'];
+                                    $iconSvg = $catIcons[$catSlug] ?? '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>';
+                                @endphp
+                                <a href="{{ route('tix.category', ['category' => $catSlug]) }}"
+                                   class="tix-cat-chip {{ $isActiveCat ? 'is-active' : '' }}" title="{{ $catMeta['label'] }}">
+                                    <span class="tix-cat-chip-icon">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                            {!! $iconSvg !!}
+                                        </svg>
+                                    </span>
+                                    <span>{{ $shortLabel }}</span>
+                                </a>
+                            @endforeach
+                        </nav>
+
+                        <button type="button" class="tix-cat-nav next" id="tixCatNextBtn"
+                            aria-label="Geser kategori ke kanan" title="Geser kanan">
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                {{-- ══ 3B. HERO HEADING H1 & CATEGORY HUB CARD (STYLE PERSIS CTA BOX, MOBILE FRIENDLY) ══ --}}
+                {{-- ══ 3B. HERO HEADING H1 & EO CTA HUB CARD (COMPACT) ══ --}}
                 <section class="tix-intro-card" id="tixIntroCard">
                     <div class="tix-intro-top">
                         <div class="tix-cta-content">
@@ -2133,48 +2256,6 @@
                             </a>
                         </div>
                     </div>
-
-                    @php
-                        $catIcons = [
-                            'musik'     => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-                            'konser'    => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
-                            'pameran'   => '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
-                            'seminar'   => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-                            'workshop'  => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-                            'webinar'   => '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
-                            'festival'  => '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-                            'olahraga'  => '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24m5.66 5.66l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/>',
-                            'wisata'    => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
-                            'komunitas' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-                            'gratis'    => '<path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
-                        ];
-                    @endphp
-                    <nav aria-label="Kategori Event BuyleTIX" class="tix-intro-cats">
-                        <a href="{{ route('tix.index') }}" class="tix-cat-tile {{ empty($activeCategory) ? 'is-active' : '' }}" title="Semua Event">
-                            <span class="tix-cat-tile-icon">
-                                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                                </svg>
-                            </span>
-                            <span class="tix-cat-tile-label">Semua</span>
-                        </a>
-                        @foreach(($categories ?? []) as $catSlug => $catMeta)
-                            @php
-                                $isActiveCat = !empty($activeCategory) && $activeCategory['slug'] === $catSlug;
-                                $shortLabel = $catSlug === 'gratis' ? 'Gratis' : $catMeta['label'];
-                                $iconSvg = $catIcons[$catSlug] ?? '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>';
-                            @endphp
-                            <a href="{{ route('tix.category', ['category' => $catSlug]) }}"
-                               class="tix-cat-tile {{ $isActiveCat ? 'is-active' : '' }}" title="{{ $catMeta['label'] }}">
-                                <span class="tix-cat-tile-icon">
-                                    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                        {!! $iconSvg !!}
-                                    </svg>
-                                </span>
-                                <span class="tix-cat-tile-label">{{ $shortLabel }}</span>
-                            </a>
-                        @endforeach
-                    </nav>
                 </section>
 
                 {{-- ══ 4. SECTION: TIKET EVENT & KONSER (DYNAMIC REALTIME RESULTS) ══ --}}
@@ -2183,13 +2264,13 @@
                         <h2 id="tixSectionTitle" class="tix-section-title">
                             Tiket Event & Konser
                         </h2>
-                        <a href="javascript:void(0)" id="tixResetBtn" onclick="tixResetAll()" class="tix-reset-btn">
+                        <button type="button" id="tixResetBtn" class="tix-reset-btn" style="background:none;border:none;cursor:pointer;">
                             <span id="tixResetBtnText">Lihat Semua Tiket</span>
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                                 viewBox="0 0 24 24">
                                 <path d="M5 12h14m-7-7l7 7-7 7" />
                             </svg>
-                        </a>
+                        </button>
                     </div>
 
                     {{-- Cards Grid Container --}}
@@ -2352,19 +2433,19 @@
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 0.35rem;">
-                    <button type="button" class="tix-cal-nav-btn" onclick="tixCalPrevMonth()" title="Bulan Sebelumnya">
+                    <button type="button" id="tixCalPrevBtn" class="tix-cal-nav-btn" title="Bulan Sebelumnya" aria-label="Bulan Sebelumnya">
                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
                     </button>
-                    <button type="button" class="tix-cal-nav-btn" onclick="tixCalNextMonth()" title="Bulan Selanjutnya">
+                    <button type="button" id="tixCalNextBtn" class="tix-cal-nav-btn" title="Bulan Selanjutnya" aria-label="Bulan Selanjutnya">
                         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                     </button>
-                    <button type="button" class="tix-cal-close-btn" onclick="tixCloseCalendarModal()" title="Tutup (Esc)">
+                    <button type="button" id="tixCalCloseBtn" class="tix-cal-close-btn" title="Tutup (Esc)" aria-label="Tutup">
                         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
                             viewBox="0 0 24 24">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2526,12 +2607,11 @@
 
                 html += `
                         <div class="${classes}"
-                             onclick="tixSelectCalDate('${dateStr}')"
-                             data-date="${dateStr}"
+                             data-date="${escapeHtml(dateStr)}"
                              role="button"
                              tabindex="0"
-                             title="${hasEvents ? tixEventsByDate[dateStr].length + ' event terjadwal' : ''}">
-                            <span class="tix-cal-day-num" style="pointer-events:none;">${dNumStr}</span>
+                             title="${hasEvents ? escapeHtml(tixEventsByDate[dateStr].length + ' event terjadwal') : ''}">
+                            <span class="tix-cal-day-num" style="pointer-events:none;">${escapeHtml(dNumStr)}</span>
                             ${dotHtml}
                         </div>
                     `;
@@ -2598,10 +2678,13 @@
 
             let html = '';
             events.forEach(ev => {
+                const imgSrc = safeUrl(ev.image);
+                const targetUrl = safeUrl(ev.url);
+                const timePart = ev.time_formatted ? ' · ' + escapeHtml(ev.time_formatted) : '';
                 html += `
                         <div class="tix-cal-event-card">
                             <div class="tix-cal-event-thumb">
-                                <img src="${ev.image}" alt="${escapeHtml(ev.title)}" loading="lazy">
+                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ev.title)}" loading="lazy">
                             </div>
                             <div class="tix-cal-event-body">
                                 <h5 class="tix-cal-event-name" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</h5>
@@ -2613,7 +2696,7 @@
                                             <line x1="8" y1="2" x2="8" y2="6" />
                                             <line x1="3" y1="10" x2="21" y2="10" />
                                         </svg>
-                                        <span>${ev.date_formatted}${ev.time_formatted ? ' · ' + ev.time_formatted : ''}</span>
+                                        <span>${escapeHtml(ev.date_formatted)}${timePart}</span>
                                     </div>
                                     <div class="tix-cal-meta-row" title="Lokasi / Venue">
                                         <svg width="12" height="12" fill="none" stroke="#EF4444" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink:0;">
@@ -2624,8 +2707,8 @@
                                     </div>
                                 </div>
                                 <div class="tix-cal-event-footer">
-                                    <span class="tix-cal-event-price">${ev.price}</span>
-                                    <a href="${ev.url}" class="tix-cal-btn-curved">
+                                    <span class="tix-cal-event-price">${escapeHtml(ev.price)}</span>
+                                    <a href="${escapeHtml(targetUrl)}" class="tix-cal-btn-curved">
                                         <span>Beli Tiket</span>
                                         <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                             <path d="M5 12h14m-7-7l7 7-7 7" />
@@ -2748,7 +2831,19 @@
         let tixSearchTimeout = null;
 
         function escapeHtml(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function safeUrl(raw) {
+            const val = String(raw || '').trim();
+            if (/^(https?:\/\/|\/)/i.test(val)) return val;
+            return '#';
         }
 
         function tixTriggerSearch(resetPage = true) {
@@ -3009,6 +3104,106 @@
                         tixPrevOrbitSlide();
                     }
                 }, { passive: true });
+            }
+
+            // Bind Orbit navigation & dot buttons without inline onclick
+            document.getElementById('tixOrbitPrevBtn')?.addEventListener('click', tixPrevOrbitSlide);
+            document.getElementById('tixOrbitNextBtn')?.addEventListener('click', tixNextOrbitSlide);
+            document.getElementById('tixOrbitDots')?.addEventListener('click', function (e) {
+                const dot = e.target.closest('.tix-orbit-dot[data-slide-idx]');
+                if (!dot) return;
+                const idx = parseInt(dot.getAttribute('data-slide-idx'), 10);
+                if (!isNaN(idx)) tixGoToRealSlide(idx);
+            });
+
+            // Bind Search & Reset & Calendar UI without inline onclick
+            document.getElementById('tixSearchForm')?.addEventListener('submit', function (e) {
+                e.preventDefault();
+                tixTriggerSearch(true);
+            });
+            document.getElementById('tixSearchClearBtn')?.addEventListener('click', tixClearSearch);
+            document.getElementById('tixResetBtn')?.addEventListener('click', tixResetAll);
+            document.getElementById('tixCalendarTriggerBtn')?.addEventListener('click', tixOpenCalendarModal);
+            document.getElementById('tixCalPrevBtn')?.addEventListener('click', tixCalPrevMonth);
+            document.getElementById('tixCalNextBtn')?.addEventListener('click', tixCalNextMonth);
+            document.getElementById('tixCalCloseBtn')?.addEventListener('click', tixCloseCalendarModal);
+            document.getElementById('tixCalendarModal')?.addEventListener('click', function (e) {
+                if (e.target === this) tixCloseCalendarModal();
+            });
+            const calDaysGrid = document.getElementById('tixCalDaysGrid');
+            if (calDaysGrid) {
+                calDaysGrid.addEventListener('click', function (e) {
+                    const cell = e.target.closest('.tix-cal-day-cell[data-date]');
+                    if (cell) tixSelectCalDate(cell.getAttribute('data-date'));
+                });
+                calDaysGrid.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        const cell = e.target.closest('.tix-cal-day-cell[data-date]');
+                        if (cell) {
+                            e.preventDefault();
+                            tixSelectCalDate(cell.getAttribute('data-date'));
+                        }
+                    }
+                });
+            }
+
+            // Compact Horizontal Swipeable Category Strip Controller
+            const catTrack = document.getElementById('tixCatTrack');
+            const catPrevBtn = document.getElementById('tixCatPrevBtn');
+            const catNextBtn = document.getElementById('tixCatNextBtn');
+            if (catTrack) {
+                const syncCatNavButtons = () => {
+                    const maxScroll = Math.max(0, catTrack.scrollWidth - catTrack.clientWidth);
+                    if (catPrevBtn) catPrevBtn.disabled = catTrack.scrollLeft <= 2;
+                    if (catNextBtn) catNextBtn.disabled = catTrack.scrollLeft >= maxScroll - 2;
+                };
+                catPrevBtn?.addEventListener('click', () => {
+                    catTrack.scrollBy({ left: -240, behavior: 'smooth' });
+                });
+                catNextBtn?.addEventListener('click', () => {
+                    catTrack.scrollBy({ left: 240, behavior: 'smooth' });
+                });
+                catTrack.addEventListener('scroll', syncCatNavButtons, { passive: true });
+                window.addEventListener('resize', syncCatNavButtons);
+
+                // Desktop pointer drag support while preserving click navigation
+                let isPointerDown = false;
+                let startX = 0;
+                let startScrollLeft = 0;
+                let movedPx = 0;
+                catTrack.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    isPointerDown = true;
+                    movedPx = 0;
+                    startX = e.pageX;
+                    startScrollLeft = catTrack.scrollLeft;
+                    catTrack.classList.add('is-dragging');
+                });
+                window.addEventListener('pointermove', (e) => {
+                    if (!isPointerDown) return;
+                    const dx = e.pageX - startX;
+                    movedPx = Math.abs(dx);
+                    catTrack.scrollLeft = startScrollLeft - dx;
+                });
+                window.addEventListener('pointerup', () => {
+                    if (!isPointerDown) return;
+                    isPointerDown = false;
+                    catTrack.classList.remove('is-dragging');
+                });
+                catTrack.addEventListener('click', (e) => {
+                    if (movedPx > 8) {
+                        e.preventDefault();
+                        movedPx = 0;
+                    }
+                });
+
+                // Center active category chip horizontally on initial render
+                const activeChip = catTrack.querySelector('.tix-cat-chip.is-active');
+                if (activeChip) {
+                    const offsetLeft = activeChip.offsetLeft - (catTrack.clientWidth / 2) + (activeChip.clientWidth / 2);
+                    catTrack.scrollLeft = Math.max(0, offsetLeft);
+                }
+                setTimeout(syncCatNavButtons, 300);
             }
 
             // Bind Realtime Search Input (Debounced 250ms)

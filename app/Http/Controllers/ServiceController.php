@@ -684,28 +684,47 @@ class ServiceController extends Controller
         // ── JSON-LD: Event Schema (khusus untuk produk tiket) ──
         $eventSchema = null;
         if ($isTicket) {
-            // Parsing event_date + event_time ke ISO 8601 WIB
+            // Parsing event_date + event_time ke ISO 8601 WIB (tangani Carbon object maupun range "15:00 - 23:00 WIB")
             $eventDateRaw = $service->event_date ?: ($service->data_json['event_date'] ?? null);
-            $eventTimeRaw = trim((string)($service->event_time ?: ($service->data_json['event_time'] ?? '00:00')));
+            $eventTimeRaw = trim((string) ($service->event_time ?: ($service->data_json['event_time'] ?? '00:00')));
 
-            // Parse start time (ambil bagian sebelum ' - ' jika ada range)
-            $startTimePart = preg_split('/\s*[-–]\s*/', $eventTimeRaw)[0] ?? '00:00';
-            $endTimePart   = preg_split('/\s*[-–]\s*/', $eventTimeRaw)[1] ?? null;
+            $timeParts     = preg_split('/\s*[-–—]\s*/', $eventTimeRaw);
+            $startTimeRaw  = $timeParts[0] ?? '00:00';
+            $endTimeRaw    = $timeParts[1] ?? null;
+
+            $extractHm = static function (?string $raw): ?string {
+                if (!$raw) return null;
+                if (preg_match('/(\d{1,2})[:.](\d{2})/', $raw, $m)) {
+                    $hh = min(23, max(0, (int) $m[1]));
+                    $mm = min(59, max(0, (int) $m[2]));
+                    return sprintf('%02d:%02d', $hh, $mm);
+                }
+                return null;
+            };
+
+            $startTimeHm = $extractHm($startTimeRaw) ?? '09:00';
+            $endTimeHm   = $extractHm($endTimeRaw);
 
             $startDateIso = null;
             $endDateIso   = null;
 
             if (!empty($eventDateRaw)) {
                 try {
-                    $startDateIso = \Carbon\Carbon::parse($eventDateRaw . ' ' . $startTimePart, 'Asia/Jakarta')
-                        ->format('Y-m-d\TH:i:sP');
-                    if ($endTimePart) {
-                        $endDateIso = \Carbon\Carbon::parse($eventDateRaw . ' ' . $endTimePart, 'Asia/Jakarta')
-                            ->format('Y-m-d\TH:i:sP');
+                    $dateOnly = $eventDateRaw instanceof \Carbon\CarbonInterface
+                        ? $eventDateRaw->format('Y-m-d')
+                        : \Carbon\Carbon::parse((string) $eventDateRaw)->format('Y-m-d');
+
+                    $startCarbon = \Carbon\Carbon::createFromFormat('Y-m-d H:i', $dateOnly . ' ' . $startTimeHm, 'Asia/Jakarta');
+                    $startDateIso = $startCarbon->format('Y-m-d\TH:i:sP');
+
+                    if ($endTimeHm) {
+                        $endCarbon = \Carbon\Carbon::createFromFormat('Y-m-d H:i', $dateOnly . ' ' . $endTimeHm, 'Asia/Jakarta');
+                        if ($endCarbon->lessThanOrEqualTo($startCarbon)) {
+                            $endCarbon->addDay();
+                        }
+                        $endDateIso = $endCarbon->format('Y-m-d\TH:i:sP');
                     } else {
-                        // Default: 3 jam setelah mulai
-                        $endDateIso = \Carbon\Carbon::parse($eventDateRaw . ' ' . $startTimePart, 'Asia/Jakarta')
-                            ->addHours(3)->format('Y-m-d\TH:i:sP');
+                        $endDateIso = $startCarbon->copy()->addHours(3)->format('Y-m-d\TH:i:sP');
                     }
                 } catch (\Throwable $e) {
                     // Jika parsing gagal, skip ISO date
@@ -727,17 +746,17 @@ class ServiceController extends Controller
                 $eventLocation = [
                     '@type'   => 'Place',
                     '@id'     => $productUrl . '#venue',
-                    'name'    => $venue ?? 'Venue Event',
+                    'name'    => $venue ?: 'Venue Event',
                     'address' => [
                         '@type'           => 'PostalAddress',
-                        'streetAddress'   => $venue ?? '',
-                        'addressLocality' => $city ?? 'Indonesia',
+                        'streetAddress'   => $venue ?: '',
+                        'addressLocality' => $city ?: 'Indonesia',
                         'addressCountry'  => 'ID',
                     ],
                 ];
             }
 
-            // Offers dari variant atau base price
+            // Offers dari variant atau base price (gunakan $val->value untuk nama tiket)
             $eventOffers = [];
             if ($service->relationLoaded('variantOptions') && $service->variantOptions->isNotEmpty()) {
                 foreach ($service->variantOptions as $opt) {
@@ -747,52 +766,66 @@ class ServiceController extends Controller
                         $avail  = ($vStock === null || $vStock > 0)
                             ? 'https://schema.org/InStock'
                             : 'https://schema.org/SoldOut';
-                        $eventOffers[] = [
-                            '@type'          => 'Offer',
-                            'name'           => $val->name ?? ($opt->name ?? 'Tiket'),
-                            'priceCurrency'  => 'IDR',
-                            'price'          => number_format((float)$vPrice, 0, '', ''),
-                            'availability'   => $avail,
-                            'url'            => $productUrl,
-                            'validFrom'      => now()->format('Y-m-d\TH:i:sP'),
+                        $ticketLabel = trim((string) ($val->value ?? $val->name ?? $opt->name ?? 'Tiket'));
+                        $offerItem = [
+                            '@type'         => 'Offer',
+                            'name'          => $ticketLabel !== '' ? $ticketLabel : 'Tiket',
+                            'priceCurrency' => 'IDR',
+                            'price'         => number_format((float) $vPrice, 0, '', ''),
+                            'availability'  => $avail,
+                            'url'           => $productUrl,
+                            'validFrom'     => optional($service->created_at)->timezone('Asia/Jakarta')->format('Y-m-d\TH:i:sP')
+                                ?? now('Asia/Jakarta')->format('Y-m-d\TH:i:sP'),
                         ];
+                        if ($startDateIso) {
+                            $offerItem['priceValidUntil'] = substr($startDateIso, 0, 10);
+                        }
+                        $eventOffers[] = $offerItem;
                     }
                 }
             }
             if (empty($eventOffers)) {
-                $eventOffers = [
-                    [
-                        '@type'         => 'Offer',
-                        'priceCurrency' => 'IDR',
-                        'price'         => number_format($lowestPrice ?? $finalPrice ?? 0, 0, '', ''),
-                        'availability'  => ($service->is_available ?? true)
-                            ? 'https://schema.org/InStock'
-                            : 'https://schema.org/SoldOut',
-                        'url'           => $productUrl,
-                        'validFrom'     => now()->format('Y-m-d\TH:i:sP'),
-                    ],
+                $fallbackOffer = [
+                    '@type'         => 'Offer',
+                    'name'          => 'Tiket ' . $service->name,
+                    'priceCurrency' => 'IDR',
+                    'price'         => number_format((float) ($lowestPrice ?? $finalPrice ?? 0), 0, '', ''),
+                    'availability'  => ($service->is_available ?? true)
+                        ? 'https://schema.org/InStock'
+                        : 'https://schema.org/SoldOut',
+                    'url'           => $productUrl,
+                    'validFrom'     => optional($service->created_at)->timezone('Asia/Jakarta')->format('Y-m-d\TH:i:sP')
+                        ?? now('Asia/Jakarta')->format('Y-m-d\TH:i:sP'),
                 ];
+                if ($startDateIso) {
+                    $fallbackOffer['priceValidUntil'] = substr($startDateIso, 0, 10);
+                }
+                $eventOffers[] = $fallbackOffer;
+            }
+
+            $organizerSchema = [
+                '@type' => 'Organization',
+                '@id'   => $sellerUrl . '#organizer',
+                'name'  => $eoName ?? $sellerName,
+                'url'   => $sellerUrl,
+            ];
+            if (!empty($sellerAvatar)) {
+                $organizerSchema['logo'] = $sellerAvatar;
             }
 
             $eventSchema = [
-                '@context'           => 'https://schema.org',
-                '@type'              => 'Event',
-                '@id'                => $productUrl . '#event',
-                'name'               => $service->name,
-                'description'        => strip_tags($service->short_desc ?: ($service->description ?? $service->name)),
-                'image'              => $productImages,
-                'eventStatus'        => 'https://schema.org/EventScheduled',
-                'eventAttendanceMode'=> $attendanceMode,
-                'location'           => $eventLocation,
-                'organizer'          => [
-                    '@type' => 'Organization',
-                    '@id'   => $sellerUrl . '#organizer',
-                    'name'  => $eoName ?? $sellerName,
-                    'url'   => $sellerUrl,
-                    'logo'  => $sellerAvatar,
-                ],
-                'offers'             => $eventOffers,
-                'url'                => $productUrl,
+                '@context'            => 'https://schema.org',
+                '@type'               => 'Event',
+                '@id'                 => $productUrl . '#event',
+                'name'                => $service->name,
+                'description'         => trim(strip_tags($service->short_desc ?: ($service->description ?? $service->name))),
+                'image'               => $productImages,
+                'eventStatus'         => 'https://schema.org/EventScheduled',
+                'eventAttendanceMode' => $attendanceMode,
+                'location'            => $eventLocation,
+                'organizer'           => $organizerSchema,
+                'offers'              => $eventOffers,
+                'url'                 => $productUrl,
             ];
 
             // Tambahkan startDate & endDate hanya jika berhasil diparsing

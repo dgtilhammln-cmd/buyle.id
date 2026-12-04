@@ -369,7 +369,7 @@ BUYLE TIX — FAQ ACCORDION COMPONENT (LIGHT THEME & INTERACTIVE)
                 $cardId = $accordionPrefix . '_item_' . $idx;
             @endphp
             <div class="tix-faq-card {{ $isFirst ? 'is-open' : '' }}" id="{{ $cardId }}">
-                <button type="button" class="tix-faq-trigger" onclick="tixToggleFaq('{{ $cardId }}')"
+                <button type="button" class="tix-faq-trigger" data-faq-target="{{ $cardId }}"
                     aria-expanded="{{ $isFirst ? 'true' : 'false' }}">
                     <div class="tix-faq-q-left">
                         <span class="tix-faq-num">{{ $idx + 1 }}</span>
@@ -397,6 +397,17 @@ BUYLE TIX — FAQ ACCORDION COMPONENT (LIGHT THEME & INTERACTIVE)
     </div>
 
     <script>
+        if (!window.__tixFaqBound) {
+            window.__tixFaqBound = true;
+            document.addEventListener('click', function (e) {
+                const trigger = e.target.closest('.tix-faq-trigger[data-faq-target]');
+                if (!trigger) return;
+                const cardId = trigger.getAttribute('data-faq-target');
+                if (cardId && typeof window.tixToggleFaq === 'function') {
+                    window.tixToggleFaq(cardId);
+                }
+            });
+        }
         if (typeof window.tixToggleFaq === 'undefined') {
             window.tixToggleFaq = function (cardId) {
                 const card = document.getElementById(cardId);

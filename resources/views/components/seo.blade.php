@@ -139,12 +139,22 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
     <meta name="ICBM" content="-7.2575, 112.7521">
 @endif
 
-{{-- og:locale explicit --}}
-<meta property="og:locale" content="id_ID">
-
 {{-- JSON-LD Organization (Digital Platform, bukan LocalBusiness fisik) --}}
 @php
     $formattedWa = $waNumber ? '+62' . ltrim(preg_replace('/[^0-9]/', '', $waNumber), '062') : '';
+
+    $igSameAs = trim((string) ($settings['instagram'] ?? ''));
+    $igSameAs = $igSameAs !== '' ? preg_replace('#(instagram\.com)/@+#i', '$1/', $igSameAs) : 'https://instagram.com/buyle.id';
+    $ttSameAs = trim((string) ($settings['tiktok'] ?? ''));
+    $ttSameAs = $ttSameAs !== '' ? $ttSameAs : 'https://tiktok.com/@buyle.id';
+    $ytSameAs = trim((string) ($settings['youtube'] ?? ''));
+    $fbSameAs = trim((string) ($settings['facebook'] ?? ''));
+    $sameAsUrls = array_values(array_unique(array_filter([
+        $igSameAs,
+        $ttSameAs,
+        $ytSameAs !== '' ? $ytSameAs : null,
+        $fbSameAs !== '' ? $fbSameAs : null,
+    ])));
 
     $lbSchema = [
         '@@context' => 'https://schema.org',
@@ -159,11 +169,7 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
             '@@type' => 'ImageObject',
             'url' => $defaultOg,
         ],
-        'sameAs' => [
-            $appUrl,
-            $appUrl . '/tix',
-            $appUrl . '/tix/info',
-        ],
+        'sameAs' => $sameAsUrls,
         'address' => [
             '@@type' => 'PostalAddress',
             'streetAddress' => $streetAddress,
@@ -224,9 +230,19 @@ Variables (semua optional): $seo[], $schema, $breadcrumbs[]
 <script type="application/ld+json">{!! $lbSchemaJson !!}</script>
 <script type="application/ld+json">{!! $websiteSchemaJson !!}</script>
 
-{{-- Additional schema (Article, FAQ, ImageObject, etc.) --}}
+{{-- Additional schema (Event, Product, FAQPage, ItemList, Article, etc.) --}}
 @if(!empty($schemaData))
-    <script type="application/ld+json">{!! $schemaData !!}</script>
+    @php
+        $decodedSchema = json_decode($schemaData, true);
+        $isSequentialSchemas = is_array($decodedSchema) && array_is_list($decodedSchema);
+    @endphp
+    @if($isSequentialSchemas)
+        @foreach($decodedSchema as $schemaItem)
+            <script type="application/ld+json">{!! json_encode($schemaItem, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        @endforeach
+    @else
+        <script type="application/ld+json">{!! $schemaData !!}</script>
+    @endif
 @endif
 
 {{-- BreadcrumbList --}}

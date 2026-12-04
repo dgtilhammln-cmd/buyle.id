@@ -4,11 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-
-    <meta property="og:site_name" content="BUYLE" />
 
     @php
         // Single cached DB call for ALL settings — prevents N+1 queries per page load
@@ -68,15 +66,11 @@
             rel="stylesheet">
     </noscript>
 
-    {{-- AOS Animate on Scroll — Non-blocking --}}
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript>
-        <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    </noscript>
+    {{-- AOS Animate on Scroll — Self-Hosted --}}
+    <link href="{{ asset('vendor/aos/aos.css') }}" rel="stylesheet">
 
     {{-- Swiper & other CDN — preconnect for faster DNS --}}
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="dns-prefetch" href="https://unpkg.com">
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 
     {{-- App CSS (Inlined for 99+ Lighthouse Score) --}}
@@ -1742,7 +1736,7 @@
     {{-- Request Order Modal (global) --}}
     @include('components.order-modal')
 
-    {{-- AOS — Defer --}}
+    {{-- AOS — Self-Hosted & Deferred --}}
     <script>
         (function () {
             var style = document.createElement('style');
@@ -1751,11 +1745,16 @@
             document.head.appendChild(style);
         })();
     </script>
-    <script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js" onload="
-        var fb = document.getElementById('aos-fallback');
-        if(fb) fb.remove();
-        AOS.init({ duration: 700, once: true, offset: 80, easing: 'ease-out-cubic', disable: function(){ return window.innerWidth < 768; } });
-    "></script>
+    <script defer id="buyleAosScript" src="{{ asset('vendor/aos/aos.js') }}"></script>
+    <script>
+        document.getElementById('buyleAosScript')?.addEventListener('load', function () {
+            var fb = document.getElementById('aos-fallback');
+            if (fb) fb.remove();
+            if (window.AOS) {
+                AOS.init({ duration: 700, once: true, offset: 80, easing: 'ease-out-cubic', disable: function () { return window.innerWidth < 768; } });
+            }
+        });
+    </script>
 
     {{-- Global WA Link Interceptor --}}
     <script>

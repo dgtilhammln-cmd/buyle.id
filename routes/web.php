@@ -185,8 +185,10 @@ Route::middleware(['track.pageview'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-// Lead / Request Order
-Route::post('/request-order', [LeadController::class, 'store'])->name('lead.store');
+// Lead / Request Order (rate-limited anti-spam)
+Route::post('/request-order', [LeadController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('lead.store');
 
 /*
 |--------------------------------------------------------------------------

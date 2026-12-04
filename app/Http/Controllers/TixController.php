@@ -21,7 +21,7 @@ class TixController extends Controller
                 'slug'        => 'musik',
                 'label'       => 'Musik',
                 'h1'          => 'Tiket Event & Konser Musik di BuyleTIX',
-                'title'       => 'Tiket Event Musik & Konser Live Indonesia | BuyleTIX',
+                'title'       => 'Tiket Event Musik & Konser Live | BuyleTIX',
                 'description' => 'Beli tiket event musik, gigs, dan konser artis favorit di platform ticketing BuyleTIX. E-Tiket QR instan, metode pembayaran QRIS/VA lengkap, & gratis biaya platform untuk EO.',
                 'keywords'    => 'buyletix, buyle tix, tiket musik, event musik, jadwal konser musik, beli tiket konser online, platform ticketing musik',
                 'cat_slugs'   => ['tiket-konser-musik'],
@@ -31,7 +31,7 @@ class TixController extends Controller
                 'slug'        => 'konser',
                 'label'       => 'Konser',
                 'h1'          => 'Jadwal & Tiket Konser Musik Resmi | BuyleTIX',
-                'title'       => 'Jadwal & Beli Tiket Konser Online Terlengkap | BuyleTIX',
+                'title'       => 'Jadwal & Beli Tiket Konser Online | BuyleTIX',
                 'description' => 'Temukan jadwal dan beli tiket konser terbaru secara resmi di platform ticketing BuyleTIX. E-Tiket QR anti-duplikasi & check-in cepat kurang dari 1 detik.',
                 'keywords'    => 'buyletix, buyle tix, tiket konser, jadwal konser indonesia, platform tiket event, jual tiket konser',
                 'cat_slugs'   => ['tiket-konser-musik'],
@@ -41,7 +41,7 @@ class TixController extends Controller
                 'slug'        => 'pameran',
                 'label'       => 'Pameran',
                 'h1'          => 'Tiket Pameran, Expo & Ekshibisi Terbaru | BuyleTIX',
-                'title'       => 'Tiket Pameran, Art Exhibition & Expo Indonesia | BuyleTIX',
+                'title'       => 'Tiket Pameran, Art & Expo | BuyleTIX',
                 'description' => 'Jelajahi dan pesan tiket pameran seni, expo bisnis, pameran otomotif, dan ekshibisi di platform ticketing BuyleTIX. Mendukung e-tiket gratis maupun berbayar.',
                 'keywords'    => 'buyletix, buyle tix, tiket pameran, expo indonesia, pameran seni, platform ticketing pameran',
                 'cat_slugs'   => ['tiket-wisata-rekreasi', 'event-workshop-edukasi'],
@@ -51,7 +51,7 @@ class TixController extends Controller
                 'slug'        => 'seminar',
                 'label'       => 'Seminar',
                 'h1'          => 'Tiket Seminar Nasional, Talkshow & Konferensi | BuyleTIX',
-                'title'       => 'Tiket Seminar Gratis & Konferensi Bisnis Online | BuyleTIX',
+                'title'       => 'Tiket Seminar & Konferensi Bisnis | BuyleTIX',
                 'description' => 'Daftar seminar bisnis, teknologi, karier, hingga event seminar gratis secara instan lewat platform ticketing BuyleTIX. Dapatkan E-Tiket QR langsung ke email Anda.',
                 'keywords'    => 'buyletix, buyle tix, tiket seminar gratis, seminar online, konferensi, talkshow, platform ticketing seminar',
                 'cat_slugs'   => ['event-workshop-edukasi'],
@@ -61,7 +61,7 @@ class TixController extends Controller
                 'slug'        => 'workshop',
                 'label'       => 'Workshop',
                 'h1'          => 'Tiket Workshop, Kelas Praktik & Pelatihan | BuyleTIX',
-                'title'       => 'Tiket Workshop & Pelatihan Kreatif / Teknologi | BuyleTIX',
+                'title'       => 'Tiket Workshop & Pelatihan | BuyleTIX',
                 'description' => 'Ikuti berbagai workshop praktik, bootcamp singkat, dan kelas keahlian bersama praktisi ahli. Booking tiket mudah di platform ticketing BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, tiket workshop, kelas pelatihan, bootcamp, platform tiket event',
                 'cat_slugs'   => ['event-workshop-edukasi'],
@@ -71,7 +71,7 @@ class TixController extends Controller
                 'slug'        => 'webinar',
                 'label'       => 'Webinar',
                 'h1'          => 'Tiket Webinar & Event Online Interaktif | BuyleTIX',
-                'title'       => 'Tiket Webinar & Seminar Online Gratis / Berbayar | BuyleTIX',
+                'title'       => 'Tiket Webinar & Seminar Online | BuyleTIX',
                 'description' => 'Akses webinar edukasi dan seminar online dari rumah dengan registrasi cepat di platform ticketing BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, tiket webinar, seminar online, event online gratis, platform ticketing',
                 'cat_slugs'   => ['event-workshop-edukasi', 'booking-jasa-layanan-online'],
@@ -82,7 +82,7 @@ class TixController extends Controller
                 'slug'        => 'festival',
                 'label'       => 'Festival',
                 'h1'          => 'Tiket Festival Musik, Budaya & Kuliner | BuyleTIX',
-                'title'       => 'Tiket Festival Kreatif, Musik & Komunitas | BuyleTIX',
+                'title'       => 'Tiket Festival Musik & Kreatif | BuyleTIX',
                 'description' => 'Dapatkan tiket festival musik, festival kreatif, dan acara budaya di seluruh Indonesia lewat platform ticketing BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, tiket festival, festival musik, festival kreatif, platform tiket event',
                 'cat_slugs'   => ['tiket-konser-musik', 'tiket-wisata-rekreasi'],
@@ -92,7 +92,7 @@ class TixController extends Controller
                 'slug'        => 'olahraga',
                 'label'       => 'Olahraga',
                 'h1'          => 'Tiket Event Olahraga, Fun Run & Turnamen | BuyleTIX',
-                'title'       => 'Tiket Event Olahraga, Lari Marathon & E-Sport | BuyleTIX',
+                'title'       => 'Tiket Event Olahraga & Fun Run | BuyleTIX',
                 'description' => 'Daftar fun run, marathon, pertandingan olahraga, dan turnamen e-sport lewat platform ticketing BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, tiket event olahraga, tiket fun run, marathon, esport, platform ticketing',
                 'cat_slugs'   => ['olahraga-hobi-komunitas'],
@@ -102,7 +102,7 @@ class TixController extends Controller
                 'slug'        => 'wisata',
                 'label'       => 'Wisata',
                 'h1'          => 'Tiket Wisata, Wahana & Taman Rekreasi | BuyleTIX',
-                'title'       => 'Tiket Wisata, Atraksi & Rekreasi Keluarga | BuyleTIX',
+                'title'       => 'Tiket Wisata, Atraksi & Rekreasi | BuyleTIX',
                 'description' => 'Pesan tiket masuk destinasi wisata, taman bermain, dan atraksi rekreasi favorit dengan E-Tiket QR tanpa antre di loket via BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, tiket wisata, tiket wahana, rekreasi, platform ticketing wisata',
                 'cat_slugs'   => ['tiket-wisata-rekreasi'],
@@ -112,7 +112,7 @@ class TixController extends Controller
                 'slug'        => 'komunitas',
                 'label'       => 'Komunitas',
                 'h1'          => 'Event Komunitas, Gathering & Networking | BuyleTIX',
-                'title'       => 'Tiket Event Komunitas, Meetup & Gathering | BuyleTIX',
+                'title'       => 'Tiket Event Komunitas & Gathering | BuyleTIX',
                 'description' => 'Temukan acara meetup, gathering komunitas, dan networking creator di platform ticketing BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, event komunitas, gathering, meetup, platform tiket event',
                 'cat_slugs'   => ['olahraga-hobi-komunitas'],
@@ -122,7 +122,7 @@ class TixController extends Controller
                 'slug'        => 'gratis',
                 'label'       => 'Event Gratis',
                 'h1'          => 'Daftar Event Konser & Seminar Gratis | BuyleTIX',
-                'title'       => 'Tiket Event, Seminar & Workshop Gratis (Rp 0) | BuyleTIX',
+                'title'       => 'Tiket Event & Seminar Gratis (Rp 0) | BuyleTIX',
                 'description' => 'Klaim E-Tiket QR gratis (Rp 0) untuk berbagai event konser komunitas, pameran, dan seminar gratis di platform ticketing BuyleTIX.',
                 'keywords'    => 'buyletix, buyle tix, event konser seminar gratis, tiket seminar gratis, event gratis, platform ticketing',
                 'cat_slugs'   => [],
@@ -130,6 +130,19 @@ class TixController extends Controller
                 'free_only'   => true,
             ],
         ];
+    }
+
+    /**
+     * Normalisasi URL eksternal partner (perbaiki format salah seperti instagram.com/@username).
+     */
+    public static function normalizePartnerUrl(?string $url): ?string
+    {
+        $clean = trim((string) $url);
+        if ($clean === '' || $clean === '#') {
+            return null;
+        }
+        $clean = preg_replace('#(instagram\.com)/@+#i', '$1/', $clean);
+        return $clean;
     }
 
     /**
@@ -335,13 +348,15 @@ class TixController extends Controller
         $pageSuffix = $page > 1 ? ' - Halaman ' . $page : '';
 
         if ($activeCategory) {
-            $seoTitle = $activeCategory['title'] . $pageSuffix;
+            $seoTitle = $activeCategory['title'] . ($page > 1 ? ' - Hal ' . $page : '');
             $seoDesc  = $activeCategory['description'];
             $seoKeys  = $activeCategory['keywords'];
             $pageH1   = $activeCategory['h1'];
             $pageSub  = $activeCategory['description'];
         } else {
-            $seoTitle = 'BuyleTIX - Platform Ticketing & Tiket Event, Konser, Seminar Gratis' . $pageSuffix . ' | ' . $siteName;
+            $seoTitle = $page > 1
+                ? 'BuyleTIX - Tiket Event, Konser & Seminar | Hal ' . $page
+                : 'BuyleTIX - Beli Tiket Event, Konser & Seminar Online';
             $seoDesc  = 'BuyleTIX (Buyle TIX) adalah platform ticketing dan beli tiket event konser, musik, pameran, hingga seminar gratis secara online dengan E-Tiket QR instan & 0% potongan untuk EO.';
             $seoKeys  = 'buyletix, buyle tix, platform ticketing, platform tiket event, tiket konser, event konser seminar gratis, tiket musik, tiket pameran, e-tiket qr, beli tiket online';
             $pageH1   = 'BuyleTIX - Platform Ticketing & Tiket Event Konser, Pameran, Seminar';
@@ -352,7 +367,7 @@ class TixController extends Controller
             'title'       => $seoTitle,
             'description' => $seoDesc,
             'keywords'    => $seoKeys,
-            'og_image'    => $banners[0]['image'] ?? asset('images/buyle-og.png'),
+            'og_image'    => asset('images/tix-og.png'),
             'canonical'   => $canonical,
             'robots'      => ($search !== '' || $type) ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
         ];
@@ -545,7 +560,7 @@ class TixController extends Controller
             $eoPartners = $eoPartnerSlides->map(fn($s) => [
                 'name'     => $s->title,
                 'logo'     => $s->image ? asset('storage/' . ltrim($s->image, '/')) : null,
-                'url'      => $s->button_url ?: route('tix.info'),
+                'url'      => self::normalizePartnerUrl($s->button_url) ?: route('tix.info'),
                 'verified' => true,
             ])->values()->toArray();
         } else {
