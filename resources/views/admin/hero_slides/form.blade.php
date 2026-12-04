@@ -122,6 +122,9 @@
                             <option value="partner" {{ $defaultPos == 'partner' ? 'selected' : '' }}>
                                 🤝 Media Partner Buyle TIX (Logo Sponsor/Mitra)
                             </option>
+                            <option value="eo_partner" {{ $defaultPos == 'eo_partner' ? 'selected' : '' }}>
+                                🎪 Event Partner Buyle TIX (Logo EO/Instansi, maks 10)
+                            </option>
                             <option value="utama" {{ $defaultPos == 'utama' ? 'selected' : '' }}>
                                 ↗️ Banner Samping Kanan Atas (Home)
                             </option>
@@ -273,16 +276,23 @@
 
         function handlePositionChange(val) {
             const hint = document.getElementById('positionHint');
+            if (!hint) return;
             if (val === 'tix') {
                 hint.innerHTML = '🌟 <strong>Buyle TIX:</strong> Banner akan tampil di carousel 1920 x 600 di https://buyle.id/tix.';
             } else if (val === 'hero') {
                 hint.innerHTML = '🖼️ <strong>Hero Slider:</strong> Banner utama di slider tengah homepage.';
             } else if (val === 'partner') {
                 hint.innerHTML = '🤝 <strong>Media Partner TIX:</strong> Logo sponsor/mitra akan tampil di baris bawah hero banner /tix. Upload logo transparan (SVG/PNG). Judul/title = Nama Brand.';
+            } else if (val === 'eo_partner') {
+                hint.innerHTML = '🎪 <strong>Event Partner TIX (Maks 10):</strong> Logo Event Organizer/Instansi akan tampil di kolom Our Event Partner dengan animasi gerak ke kiri. Upload logo transparan (PNG/SVG). Judul = Nama EO/Instansi.';
             } else {
                 hint.innerHTML = '📌 <strong>Banner Samping:</strong> Banner tetap di samping kanan hero slider.';
             }
         }
+        document.addEventListener('DOMContentLoaded', function () {
+            const sel = document.getElementById('positionSelect');
+            if (sel) handlePositionChange(sel.value);
+        });
     </script>
 
 @endsection

@@ -24,7 +24,7 @@ class AdminHeroSlideController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'position'    => 'required|in:hero,utama,samping,tix,partner',
+            'position'    => 'required|in:hero,utama,samping,tix,partner,eo_partner',
             'title'       => 'required|max:200',
             'description' => 'nullable|max:500',
             'icon'        => 'nullable|max:50',
@@ -35,6 +35,12 @@ class AdminHeroSlideController extends Controller
             'order'       => 'integer|min:0',
             'is_active'   => 'boolean',
         ]);
+
+        if ($validated['position'] === 'eo_partner' && HeroSlide::where('position', 'eo_partner')->count() >= 10) {
+            return back()->withInput()->withErrors([
+                'position' => 'Maksimal 10 logo Event Partner Buyle TIX.',
+            ]);
+        }
 
         $validated['is_active'] = $request->boolean('is_active', true);
 
@@ -59,7 +65,7 @@ class AdminHeroSlideController extends Controller
     public function update(Request $request, HeroSlide $heroSlide)
     {
         $validated = $request->validate([
-            'position'    => 'required|in:hero,utama,samping,tix,partner',
+            'position'    => 'required|in:hero,utama,samping,tix,partner,eo_partner',
             'title'       => 'required|max:200',
             'description' => 'nullable|max:500',
             'icon'        => 'nullable|max:50',
@@ -70,6 +76,14 @@ class AdminHeroSlideController extends Controller
             'order'       => 'integer|min:0',
             'is_active'   => 'boolean',
         ]);
+
+        if ($validated['position'] === 'eo_partner'
+            && $heroSlide->position !== 'eo_partner'
+            && HeroSlide::where('position', 'eo_partner')->count() >= 10) {
+            return back()->withInput()->withErrors([
+                'position' => 'Maksimal 10 logo Event Partner Buyle TIX.',
+            ]);
+        }
 
         $validated['is_active'] = $request->boolean('is_active', true);
 

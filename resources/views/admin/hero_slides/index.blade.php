@@ -403,6 +403,102 @@
             @endif
         </div>
 
+        {{-- 1.6 KELOLA OUR EVENT PARTNER BUYLE TIX (MIN 2 DISARANKAN, MAKSIMAL 10 LOGO) --}}
+        @php
+            $eoPartnerSlides = $slides->where('position', 'eo_partner');
+            $eoCount = $eoPartnerSlides->count();
+        @endphp
+        <div class="banner-admin-card" id="eventPartnerCard">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+                <h3 class="banner-card-head-title" style="margin:0;">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    Event Partner Buyle TIX
+                    <span style="font-size:0.65rem; background:#dcfce7; color:#166534; padding:2px 8px; border-radius:99px; font-weight:700; margin-left:0.25rem;">
+                        {{ $eoCount }} / 10 Logo
+                    </span>
+                </h3>
+                @if($eoCount < 10)
+                    <a href="{{ route('admin.hero_slides.create') }}?position=eo_partner" class="btn-add-banner" style="font-size:0.78rem; padding:0.5rem 1rem;">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>+ Tambah Logo Event Partner</span>
+                    </a>
+                @else
+                    <span style="font-size:0.75rem; font-weight:700; color:#64748b; background:#f1f5f9; border:1px solid #e2e8f0; padding:0.45rem 0.9rem; border-radius:999px;">
+                        Maksimal 10 Logo Tercapai
+                    </span>
+                @endif
+            </div>
+            <p class="banner-card-desc">
+                Kelola logo Event Partner / instansi resmi yang tampil di kolom <strong>Our Event Partner</strong> di Buyle TIX (/tix) dengan animasi marquee gerak ke kiri. Wajib lebih dari 1 logo (maksimal 10 logo). Format PNG/SVG transparan direkomendasikan.
+            </p>
+
+            @if($eoCount < 2)
+                <div style="margin-bottom:0.85rem; padding:0.65rem 0.9rem; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:0.76rem; font-weight:600;">
+                    Minimal 2 logo Event Partner disarankan (maksimal 10) agar animasi marquee gerak ke kiri tampil bervariasi dan optimal.
+                </div>
+            @endif
+
+            @if($eoPartnerSlides->isEmpty())
+                <div style="text-align:center; padding:1.5rem; background:#f8fafc; border-radius:12px; border:1.5px dashed #e2e8f0;">
+                    <p style="margin:0; font-size:0.82rem; color:#94a3b8; font-weight:600;">Belum ada logo Event Partner manual. Klik "+ Tambah Logo Event Partner" untuk menambahkan (2–10 logo).</p>
+                </div>
+            @else
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
+                    @foreach($eoPartnerSlides->sortBy('order') as $eoPartner)
+                        <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 1rem; position:relative;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                                <span style="font-size:0.75rem; font-weight:800; color:#0f172a;">{{ $eoPartner->title }}</span>
+                                <div style="display:flex; gap:0.35rem; align-items:center;">
+                                    <span style="font-size:0.62rem; background:#e2e8f0; color:#475569; padding:2px 6px; border-radius:99px;">#{{ $eoPartner->order }}</span>
+                                    @if($eoPartner->is_active)
+                                        <span style="font-size:0.62rem; background:#dcfce7; color:#166534; padding:2px 6px; border-radius:99px; font-weight:700;">Aktif</span>
+                                    @else
+                                        <span style="font-size:0.62rem; background:#f1f5f9; color:#94a3b8; padding:2px 6px; border-radius:99px;">Nonaktif</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if($eoPartner->image)
+                                <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0.75rem; display:flex; align-items:center; justify-content:center; min-height:44px; margin-bottom:0.6rem;">
+                                    <img src="{{ asset('storage/'.$eoPartner->image) }}" alt="{{ $eoPartner->title }}" style="max-height:30px; max-width:140px; object-fit:contain; filter:brightness(0) invert(1);">
+                                </div>
+                            @else
+                                <div style="background:#f1f5f9; border-radius:8px; padding:0.5rem; display:flex; align-items:center; justify-content:center; min-height:44px; margin-bottom:0.6rem;">
+                                    <span style="font-size:0.72rem; color:#94a3b8; font-weight:700;">Belum Ada Logo</span>
+                                </div>
+                            @endif
+
+                            @if($eoPartner->button_url)
+                                <p style="font-size:0.65rem; color:#64748b; margin:0 0 0.6rem 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    🔗 {{ $eoPartner->button_url }}
+                                </p>
+                            @endif
+
+                            <div style="display:flex; gap:0.5rem;">
+                                <a href="{{ route('admin.hero_slides.edit', $eoPartner) }}" class="btn-action-edit" style="flex:1; justify-content:center; font-size:0.72rem; padding:0.35rem 0.5rem;">
+                                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                    Edit
+                                </a>
+                                <form action="{{ route('admin.hero_slides.destroy', $eoPartner) }}" method="POST" onsubmit="return confirm('Hapus logo Event Partner ini?');" style="margin:0; flex:1;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-action-delete" style="width:100%; justify-content:center; font-size:0.72rem; padding:0.35rem 0.5rem;">
+                                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
         {{-- 2. HEADER TOP ROW: TOTAL & TAMBAH BANNER --}}
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
             <div>
@@ -421,6 +517,7 @@
             $countHero = $slides->where('position', 'hero')->count();
             $countKanan = $slides->whereIn('position', ['utama', 'samping'])->count();
             $countPartner = $slides->where('position', 'partner')->count();
+            $countEoPartner = $slides->where('position', 'eo_partner')->count();
         @endphp
         <div class="banner-filter-tabs">
             <button type="button" class="banner-tab-btn active" onclick="filterBanners('all', this)">
@@ -444,6 +541,10 @@
                 <span>🤝 Media Partner TIX</span>
                 <span style="background:rgba(0,0,0,0.08); padding:1px 6px; border-radius:999px; font-size:0.7rem;">{{ $countPartner }}</span>
             </button>
+            <button type="button" class="banner-tab-btn" onclick="filterBanners('eo_partner', this)">
+                <span>🎪 Event Partner TIX</span>
+                <span style="background:rgba(0,0,0,0.08); padding:1px 6px; border-radius:999px; font-size:0.7rem;">{{ $countEoPartner }}</span>
+            </button>
         </div>
 
         {{-- 4. BANNER LIST --}}
@@ -461,23 +562,25 @@
                     @php
                         $pos = $slide->position ?? 'hero';
                         $isTix = ($pos === 'tix');
-                        $isPartner = ($pos === 'partner');
-                        $posGroup = $isTix ? 'tix' : ($pos === 'hero' ? 'hero' : ($isPartner ? 'partner' : 'kanan'));
+                        $isPartner = in_array($pos, ['partner', 'eo_partner'], true);
+                        $posGroup = $isTix ? 'tix' : ($pos === 'hero' ? 'hero' : (in_array($pos, ['partner', 'eo_partner'], true) ? $pos : 'kanan'));
                         $badgeClass = match($pos) {
-                            'tix'     => 'tix',
-                            'hero'    => 'hero',
-                            'utama'   => 'utama',
-                            'samping' => 'samping',
-                            'partner' => 'tix',
-                            default   => 'hero'
+                            'tix'        => 'tix',
+                            'hero'       => 'hero',
+                            'utama'      => 'utama',
+                            'samping'    => 'samping',
+                            'partner'    => 'tix',
+                            'eo_partner' => 'tix',
+                            default      => 'hero'
                         };
                         $posLabel = match($pos) {
-                            'tix'     => '🎟️ Buyle TIX (1920 x 600)',
-                            'hero'    => '🖼️ Hero Slider',
-                            'utama'   => '↗️ Kanan Atas',
-                            'samping' => '↘️ Kanan Bawah',
-                            'partner' => '🤝 Media Partner TIX',
-                            default   => ucfirst($pos)
+                            'tix'        => '🎟️ Buyle TIX (1920 x 600)',
+                            'hero'       => '🖼️ Hero Slider',
+                            'utama'      => '↗️ Kanan Atas',
+                            'samping'    => '↘️ Kanan Bawah',
+                            'partner'    => '🤝 Media Partner TIX',
+                            'eo_partner' => '🎪 Event Partner TIX',
+                            default      => ucfirst($pos)
                         };
                     @endphp
                     <div class="banner-item-row" data-pos-group="{{ $posGroup }}">

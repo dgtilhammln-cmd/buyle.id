@@ -599,6 +599,44 @@
             flex-wrap: wrap;
         }
 
+        /* Marquee smooth slow bergerak ke kiri untuk Our Event Partner */
+        .tix-eo-marquee-viewport {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+        }
+
+        .tix-eo-marquee-track {
+            display: flex;
+            align-items: center;
+            width: max-content;
+            gap: 1.5rem;
+            padding: 0.15rem 0;
+            animation: tixEoMarqueeLeft 28s linear infinite;
+            will-change: transform;
+        }
+
+        .tix-eo-marquee-viewport:hover .tix-eo-marquee-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes tixEoMarqueeLeft {
+            0% {
+                transform: translate3d(0, 0, 0);
+            }
+            100% {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tix-eo-marquee-track {
+                animation: none;
+            }
+        }
+
         .tix-eo-pill {
             display: inline-flex;
             align-items: center;
@@ -2103,32 +2141,56 @@
 
                         <div class="tix-partners-divider" aria-hidden="true"></div>
 
-                        {{-- KANAN: Our Event Partner --}}
+                        {{-- KANAN: Our Event Partner (Style seragam dengan Media Partner + Marquee gerak ke kiri smooth slow) --}}
                         <div class="tix-partners-side">
                             <span class="tix-partners-label">Our Event Partner</span>
-                            <div class="tix-partners-logos" style="gap: 0.65rem;">
-                                @forelse(($eoPartners ?? []) as $eo)
-                                    <a href="{{ $eo['url'] }}" class="tix-eo-pill" title="{{ $eo['name'] }}">
-                                        @if(!empty($eo['logo']))
-                                            <img src="{{ $eo['logo'] }}" alt="{{ $eo['name'] }}" class="tix-eo-avatar" loading="lazy">
-                                        @else
-                                            <span class="tix-eo-initial">{{ strtoupper(substr($eo['name'], 0, 1)) }}</span>
-                                        @endif
-                                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:160px;">{{ $eo['name'] }}</span>
-                                        @if(!empty($eo['verified']))
-                                            <svg width="13" height="13" fill="none" stroke="#1eb349" stroke-width="2.5" viewBox="0 0 24 24" aria-label="Verified">
-                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                                <polyline points="22 4 12 14.01 9 11.01" />
-                                            </svg>
-                                        @endif
+                            @php
+                                $eoList = collect($eoPartners ?? [])->take(10)->values();
+                                $eoBaseLoop = [];
+                                if ($eoList->isNotEmpty()) {
+                                    $targetMin = max(4, $eoList->count());
+                                    while (count($eoBaseLoop) < $targetMin) {
+                                        foreach ($eoList as $item) {
+                                            $eoBaseLoop[] = $item;
+                                            if (count($eoBaseLoop) >= 12 && count($eoBaseLoop) >= $eoList->count()) {
+                                                break;
+                                            }
+                                        }
+                                        if ($eoList->count() >= 4) break;
+                                    }
+                                }
+                            @endphp
+                            @if($eoList->isNotEmpty())
+                                <div class="tix-eo-marquee-viewport">
+                                    <div class="tix-eo-marquee-track">
+                                        @for($loopCopy = 0; $loopCopy < 2; $loopCopy++)
+                                            @foreach($eoBaseLoop as $eo)
+                                                @php
+                                                    $eoHref = $eo['url'] ?: '#';
+                                                    $isExt = $eoHref !== '#' && !\Illuminate\Support\Str::startsWith($eoHref, '/');
+                                                @endphp
+                                                <a href="{{ $eoHref }}"
+                                                    @if($isExt) target="_blank" rel="noopener noreferrer" @endif
+                                                    class="tix-partner-item" title="{{ $eo['name'] }}"
+                                                    @if($loopCopy === 1) aria-hidden="true" tabindex="-1" @endif>
+                                                    @if(!empty($eo['logo']))
+                                                        <img src="{{ $eo['logo'] }}" alt="{{ $loopCopy === 0 ? $eo['name'] : '' }}"
+                                                            class="tix-partner-logo-img" loading="lazy">
+                                                    @else
+                                                        <span class="tix-partner-text-brand">{{ $eo['name'] }}</span>
+                                                    @endif
+                                                </a>
+                                            @endforeach
+                                        @endfor
+                                    </div>
+                                </div>
+                            @else
+                                <div class="tix-partners-logos">
+                                    <a href="{{ route('tix.info') }}" class="tix-partner-item">
+                                        <span class="tix-partner-text-brand" style="font-size:0.85rem;">+ Jadi Event Partner &rarr;</span>
                                     </a>
-                                @empty
-                                    <a href="{{ route('tix.info') }}" class="tix-eo-pill">
-                                        <span class="tix-eo-initial">+</span>
-                                        <span>Jadi Partner EO Resmi BuyleTIX &rarr;</span>
-                                    </a>
-                                @endforelse
-                            </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>

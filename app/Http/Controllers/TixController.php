@@ -550,10 +550,11 @@ class TixController extends Controller
             ->sortBy('date_str')
             ->values();
 
-        // Official EO / Instansi Partners (HeroSlide position='eo_partner' atau EO aktif penyelenggara tiket)
+        // Official EO / Instansi Partners (HeroSlide position='eo_partner' maks 10, fallback EO aktif)
         $eoPartnerSlides = HeroSlide::where('position', 'eo_partner')
             ->where('is_active', true)
             ->ordered()
+            ->limit(10)
             ->get();
 
         if ($eoPartnerSlides->isNotEmpty()) {
@@ -574,7 +575,7 @@ class TixController extends Controller
                 })
                 ->with('user')
                 ->orderByDesc('is_verified')
-                ->limit(5)
+                ->limit(10)
                 ->get()
                 ->map(function ($cp) {
                     $av = $cp->user?->avatar ?: ($cp->avatar ?: ($cp->pos_logo ?: null));
