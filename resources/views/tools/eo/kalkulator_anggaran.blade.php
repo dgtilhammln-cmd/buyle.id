@@ -42,7 +42,7 @@
                     </a>
                 </li>
                 <li><span class="breadcrumb-separator">/</span></li>
-                <li><span>Tools</span></li>
+                <li><a href="{{ route('tools.index') }}"><span>Tools</span></a></li>
                 <li><span class="breadcrumb-separator">/</span></li>
                 <li class="active" aria-current="page"><span>Kalkulator Anggaran</span></li>
             </ol>
@@ -105,11 +105,14 @@
                         <input type="number" id="sponsorRevenue" class="eo-input" min="0" step="50000" value="8000000" oninput="recalcBudget()">
                     </div>
                     <div>
-                        <label class="eo-sub-label" for="feeMode">Biaya Gateway (3%)</label>
-                        <select id="feeMode" class="eo-select" onchange="recalcBudget()">
+                        <label class="eo-sub-label" for="feeMode">Biaya Layanan Tiket</label>
+                        <select id="feeMode" class="eo-select" onchange="toggleCustomFeeInput(); recalcBudget();">
                             <option value="buyer">Ditanggung Pembeli</option>
-                            <option value="eo">Ditanggung Panitia (3%)</option>
+                            <option value="eo">Ditanggung Panitia (Isi %)</option>
                         </select>
+                        <div id="customFeeWrap" style="display:none; margin-top:0.45rem;">
+                            <input type="number" id="customFeePct" class="eo-input" min="0" max="50" step="0.5" value="0" placeholder="Persen potongan (%)" oninput="recalcBudget()">
+                        </div>
                     </div>
                 </div>
 
@@ -236,8 +239,8 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-                    <h4>Simulasi Gateway 3% &amp; 0% Fee</h4>
-                    <p>Langsung mencerminkan struktur biaya transparan BuyleTIX tanpa potongan platform bagi EO.</p>
+                    <h4>Simulasi Biaya Tiket Fleksibel</h4>
+                    <p>Sesuaikan apakah biaya layanan transaksi ditanggung pembeli atau panitia agar hitungan margin tetap akurat.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
@@ -281,7 +284,7 @@ const RAB_STORAGE_KEY = 'buyle_eo_rab_v1';
 
 const RAB_PRESETS = {
     konser: {
-        target: 600, price: 115000, sponsor: 18000000, buffer: 12, feeMode: 'buyer',
+        target: 600, price: 115000, sponsor: 18000000, buffer: 12, feeMode: 'buyer', feePct: 0,
         items: [
             { name: 'Sewa Venue Lapangan / Hall', category: 'Venue & Izin', type: 'fixed', qty: 1, price: 15000000 },
             { name: 'Sound System, Lighting & Genset', category: 'Produksi', type: 'fixed', qty: 1, price: 14000000 },
@@ -293,7 +296,7 @@ const RAB_PRESETS = {
         ]
     },
     seminar: {
-        target: 250, price: 65000, sponsor: 4000000, buffer: 10, feeMode: 'buyer',
+        target: 250, price: 65000, sponsor: 4000000, buffer: 10, feeMode: 'buyer', feePct: 0,
         items: [
             { name: 'Sewa Auditorium / Ballroom', category: 'Venue & Izin', type: 'fixed', qty: 1, price: 4500000 },
             { name: 'Honor Pembicara & Moderator', category: 'Talent', type: 'fixed', qty: 3, price: 1200000 },
@@ -304,7 +307,7 @@ const RAB_PRESETS = {
         ]
     },
     expo: {
-        target: 1000, price: 35000, sponsor: 25000000, buffer: 10, feeMode: 'buyer',
+        target: 1000, price: 35000, sponsor: 25000000, buffer: 10, feeMode: 'buyer', feePct: 0,
         items: [
             { name: 'Sewa Hall Pameran (2 Hari)', category: 'Venue & Izin', type: 'fixed', qty: 2, price: 12000000 },
             { name: 'Partisi Booth & Instalasi Listrik', category: 'Produksi', type: 'fixed', qty: 20, price: 650000 },
@@ -314,7 +317,7 @@ const RAB_PRESETS = {
         ]
     },
     blank: {
-        target: 100, price: 50000, sponsor: 0, buffer: 10, feeMode: 'buyer',
+        target: 100, price: 50000, sponsor: 0, buffer: 10, feeMode: 'buyer', feePct: 0,
         items: [
             { name: 'Sewa Lokasi Event', category: 'Venue & Izin', type: 'fixed', qty: 1, price: 0 }
         ]
@@ -349,12 +352,19 @@ function applyBudgetPreset(key) {
     if (window.eoShowToast) window.eoShowToast('Preset RAB diterapkan');
 }
 
+function toggleCustomFeeInput() {
+    const mode = document.getElementById('feeMode').value;
+    document.getElementById('customFeeWrap').style.display = mode === 'eo' ? 'block' : 'none';
+}
+
 function syncInputsFromState() {
     document.getElementById('targetAttendees').value = rabState.target;
     document.getElementById('ticketPrice').value = rabState.price;
     document.getElementById('sponsorRevenue').value = rabState.sponsor;
     document.getElementById('bufferRange').value = rabState.buffer;
     document.getElementById('feeMode').value = rabState.feeMode || 'buyer';
+    document.getElementById('customFeePct').value = Number(rabState.feePct || 0);
+    toggleCustomFeeInput();
 }
 
 function addRabRow() {
@@ -428,12 +438,14 @@ function recalcBudget(refreshRowSubtotals = true) {
     const sponsor = Math.max(0, Number(document.getElementById('sponsorRevenue').value) || 0);
     const bufferPct = Math.max(0, Number(document.getElementById('bufferRange').value) || 0);
     const feeMode = document.getElementById('feeMode').value;
+    const feePct = Math.max(0, Math.min(50, Number(document.getElementById('customFeePct').value) || 0));
 
     rabState.target = target;
     rabState.price = ticketPrice;
     rabState.sponsor = sponsor;
     rabState.buffer = bufferPct;
     rabState.feeMode = feeMode;
+    rabState.feePct = feePct;
     document.getElementById('bufferPctText').textContent = bufferPct;
 
     let totalFixed = 0;
@@ -458,7 +470,7 @@ function recalcBudget(refreshRowSubtotals = true) {
     const bufferCost = baseCost * (bufferPct / 100);
     const totalCost = baseCost + bufferCost;
 
-    const gatewayCutPerTicket = feeMode === 'eo' ? ticketPrice * 0.03 : 0;
+    const gatewayCutPerTicket = feeMode === 'eo' ? ticketPrice * (feePct / 100) : 0;
     const netTicketPrice = Math.max(0, ticketPrice - gatewayCutPerTicket);
     const grossTicketRev = target * netTicketPrice;
     const totalRev = grossTicketRev + sponsor;

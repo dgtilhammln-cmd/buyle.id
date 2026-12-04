@@ -69,9 +69,10 @@
         border-color: #cbd5e1;
     }
     .eo-tool-pill.active {
-        background: linear-gradient(135deg, #1eb349, #16a34a);
+        background: linear-gradient(135deg, #475569, #1e293b);
         color: #ffffff;
-        box-shadow: 0 4px 12px rgba(30, 179, 73, 0.25);
+        border-color: #1e293b;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
     }
 
     /* Hero Section */

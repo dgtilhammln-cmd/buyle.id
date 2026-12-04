@@ -4,7 +4,7 @@
         <p>Buat halaman penjualan tiket, pembayaran QRIS &amp; Virtual Account otomatis, serta scan QR gate via browser HP panitia.</p>
     </div>
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-        <a href="{{ url('/tix/info#simulasi-biaya') }}" class="eo-btn-secondary">Simulasi Biaya 3%</a>
+        <a href="{{ url('/tix/info#simulasi-biaya') }}" class="eo-btn-secondary">Simulasi Biaya Tiket</a>
         <a href="{{ url('/tix/auth') }}" class="eo-btn-primary">Buat Event Gratis</a>
     </div>
 </div>

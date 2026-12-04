@@ -47,6 +47,7 @@ class SitemapController extends Controller
         }
 
         $eoToolRoutes = [
+            'tools.index',
             'tools.convert_file',
             'tools.kalkulator_anggaran',
             'tools.kapasitas_venue',

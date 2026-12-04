@@ -92,6 +92,7 @@ Route::middleware(['track.pageview'])->group(function () {
     Route::get('/s/{slug}/order/{id}/check-status', [\App\Http\Controllers\StorefrontController::class, 'checkOrderStatus'])->name('storefront.check-status');
     Route::post('/s/{slug}/order/{id}/switch-payment', [\App\Http\Controllers\StorefrontController::class, 'switchPaymentMethod'])->name('storefront.switch-payment');
     Route::get('/tentang-kami',   [AboutController::class,  'index'])->name('about');
+    Route::get('/tools', [\App\Http\Controllers\ToolController::class, 'index'])->name('tools.index');
     Route::get('/tools/convert-file', [\App\Http\Controllers\ToolController::class, 'convertFile'])->name('tools.convert_file');
     Route::get('/tools/kalkulator-anggaran', [\App\Http\Controllers\ToolController::class, 'kalkulatorAnggaran'])->name('tools.kalkulator_anggaran');
     Route::get('/tools/kapasitas-venue', [\App\Http\Controllers\ToolController::class, 'kapasitasVenue'])->name('tools.kapasitas_venue');

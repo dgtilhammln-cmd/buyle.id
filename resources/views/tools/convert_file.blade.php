@@ -18,7 +18,7 @@
                     </a>
                 </li>
                 <li><span class="breadcrumb-separator">/</span></li>
-                <li><span>Tools</span></li>
+                <li><a href="{{ route('tools.index') }}"><span>Tools</span></a></li>
                 <li><span class="breadcrumb-separator">/</span></li>
                 <li class="active" aria-current="page"><span>Convert File</span></li>
             </ol>

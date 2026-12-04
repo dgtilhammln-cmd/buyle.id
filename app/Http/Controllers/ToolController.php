@@ -7,6 +7,27 @@ use Illuminate\Http\Request;
 
 class ToolController extends Controller
 {
+    public function index()
+    {
+        $settings = Setting::getAllAsArray();
+        $siteName = $settings['site_name'] ?? 'buyle.id';
+
+        $seo = [
+            'title'       => 'Tools Gratis Event Organizer & Kreator Digital - ' . $siteName,
+            'description' => 'Pusat tools gratis untuk Event Organizer & kreator: Kalkulator RAB & BEP event, kapasitas venue, layout panggung 2D, rundown otomatis, bagan panitia, jadwal volunteer, hingga konversi foto.',
+            'keywords'    => 'tools event organizer, kalkulator rab event, kapasitas venue, layout venue, rundown acara, buyle tools',
+            'og_image'    => asset('images/tix-og.png'),
+            'canonical'   => route('tools.index'),
+        ];
+
+        $breadcrumbs = [
+            ['name' => 'Beranda', 'url' => route('home')],
+            ['name' => 'Tools', 'url' => route('tools.index')],
+        ];
+
+        return view('tools.index', compact('settings', 'seo', 'breadcrumbs'));
+    }
+
     public function convertFile()
     {
         $settings = Setting::getAllAsArray();
@@ -22,7 +43,7 @@ class ToolController extends Controller
 
         $breadcrumbs = [
             ['name' => 'Beranda', 'url' => route('home')],
-            ['name' => 'Tools', 'url' => 'javascript:void(0)'],
+            ['name' => 'Tools', 'url' => route('tools.index')],
             ['name' => 'Convert File', 'url' => route('tools.convert_file')],
         ];
 
@@ -113,7 +134,7 @@ class ToolController extends Controller
 
         $breadcrumbs = [
             ['name' => 'Beranda', 'url' => route('home')],
-            ['name' => 'Tools', 'url' => 'javascript:void(0)'],
+            ['name' => 'Tools', 'url' => route('tools.index')],
             ['name' => $meta['label'], 'url' => route($meta['route'])],
         ];
 

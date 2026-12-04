@@ -59,7 +59,7 @@
                     </a>
                 </li>
                 <li><span class="breadcrumb-separator">/</span></li>
-                <li><span>Tools</span></li>
+                <li><a href="{{ route('tools.index') }}"><span>Tools</span></a></li>
                 <li><span class="breadcrumb-separator">/</span></li>
                 <li class="active" aria-current="page"><span>Kapasitas Venue</span></li>
             </ol>
@@ -233,6 +233,30 @@
 </div>
 
 <script>
+const CAP_STORAGE_KEY = 'buyle_eo_kapasitas_v1';
+
+function saveCapState(data) {
+    try { localStorage.setItem(CAP_STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+function loadCapState() {
+    try {
+        const s = localStorage.getItem(CAP_STORAGE_KEY);
+        if (s) {
+            const d = JSON.parse(s);
+            if (d.length) document.getElementById('venueLength').value = d.length;
+            if (d.width) document.getElementById('venueWidth').value = d.width;
+            if (d.nonPct !== undefined) document.getElementById('nonAudienceRange').value = d.nonPct;
+            if (d.density) {
+                document.getElementById('densityCustom').value = d.density;
+                document.querySelectorAll('.cap-type-card').forEach(el => {
+                    el.classList.toggle('active', Number(el.dataset.density) === Number(d.density));
+                });
+            }
+        }
+    } catch (e) {}
+}
+
 function setLayoutPreset(density, btn) {
     document.querySelectorAll('.cap-type-card').forEach(el => el.classList.remove('active'));
     if (btn) btn.classList.add('active');
@@ -250,6 +274,7 @@ function recalcVenueCap() {
     const width  = Math.max(2, Number(document.getElementById('venueWidth').value) || 0);
     const nonPct = Math.min(80, Math.max(0, Number(document.getElementById('nonAudienceRange').value) || 0));
     const density = Math.max(0.4, Number(document.getElementById('densityCustom').value) || 0.85);
+    saveCapState({ length, width, nonPct, density });
 
     const grossArea = length * width;
     const nonAudienceArea = grossArea * (nonPct / 100);
@@ -300,6 +325,7 @@ function renderVenueSvg(length, width, nonPct) {
     document.getElementById('venueDimSubtitle').textContent = 'Dimensi Total: ' + length + 'm × ' + width + 'm (' + (length * width).toLocaleString('id-ID') + ' m²)';
 }
 
+loadCapState();
 recalcVenueCap();
 </script>
 @endsection
