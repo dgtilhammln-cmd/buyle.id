@@ -731,6 +731,7 @@ Route::get('/deploy-hostinger', function () {
         \Illuminate\Support\Facades\Artisan::call('storage:link');
         \Illuminate\Support\Facades\Artisan::call('optimize:clear');
         \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'TixHeroSlideSeeder', '--force' => true]);
+        \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'TixTopicClusterArticleSeeder', '--force' => true]);
         \Illuminate\Support\Facades\Artisan::call('bio:cache-video-thumbs');
         \Illuminate\Support\Facades\Artisan::call('hero:compress', ['--quality' => 76, '--max-width' => 1280]);
         $heroLog = \Illuminate\Support\Facades\Artisan::output();

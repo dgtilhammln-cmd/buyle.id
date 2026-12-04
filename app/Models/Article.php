@@ -101,16 +101,20 @@ class Article extends Model
 
     public function getImageUrlAttribute(): string
     {
-        return $this->image
-            ? asset('storage/' . $this->image)
-            : asset('images/article-default.jpg');
+        if ($this->image) {
+            return asset('storage/' . $this->image);
+        }
+        return file_exists(public_path('images/article-default.jpg'))
+            ? asset('images/article-default.jpg')
+            : asset('images/tix-og.png');
     }
 
     public function getOgImageUrlAttribute(): string
     {
-        return $this->og_image
-            ? asset('storage/' . $this->og_image)
-            : $this->image_url;
+        if ($this->og_image) {
+            return asset('storage/' . $this->og_image);
+        }
+        return $this->image_url;
     }
 
     public function getMetaTitleAttribute(): string
