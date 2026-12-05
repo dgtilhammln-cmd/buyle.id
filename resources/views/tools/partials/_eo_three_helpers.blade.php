@@ -83,6 +83,16 @@
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
     .eo-3d-reset-btn:hover { border-color: #18181b; background: #ffffff; }
+    .eo-3d-reset-btn.is-active {
+        background: #18181b;
+        color: #b4e33d;
+        border-color: #18181b;
+    }
+    .eo-3d-reset-btn.is-active-eye {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #93c5fd;
+    }
     .eo-3d-stage:fullscreen,
     .eo-3d-stage:-webkit-full-screen,
     .eo-3d-stage.is-fs-fallback {
@@ -161,10 +171,11 @@ window.loadBuyleThree = function (cb) {
     });
 };
 
-window.buyleCreateThreeStage = function (containerEl, camPos) {
+window.buyleCreateThreeStage = function (containerEl, camPos, opts) {
     var THREE = window.THREE;
     var w = Math.max(280, containerEl.clientWidth || 640);
     var h = Math.max(260, containerEl.clientHeight || 420);
+    var isHd = !!(opts && opts.hd);
 
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4f7fb);
@@ -173,11 +184,10 @@ window.buyleCreateThreeStage = function (containerEl, camPos) {
     var initPos = camPos || [24, 22, 28];
     camera.position.set(initPos[0], initPos[1], initPos[2]);
 
-    var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h);
+    var renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     // Clear previous canvas only (keep HUD)
     Array.from(containerEl.querySelectorAll('canvas')).forEach(function (c) { c.remove(); });
@@ -193,12 +203,42 @@ window.buyleCreateThreeStage = function (containerEl, camPos) {
     var hemi = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85);
     scene.add(hemi);
 
-    var dir = new THREE.DirectionalLight(0xffffff, 0.75);
+    var dir = new THREE.DirectionalLight(0xffffff, 0.78);
     dir.position.set(20, 35, 22);
     dir.castShadow = true;
-    dir.shadow.mapSize.width = 1024;
-    dir.shadow.mapSize.height = 1024;
+    dir.shadow.bias = -0.0005;
+    dir.shadow.camera.near = 2;
+    dir.shadow.camera.far = 160;
+    var sc = 45;
+    dir.shadow.camera.left = -sc;
+    dir.shadow.camera.right = sc;
+    dir.shadow.camera.top = sc;
+    dir.shadow.camera.bottom = -sc;
     scene.add(dir);
+
+    function applyHdQuality(hdFlag) {
+        isHd = !!hdFlag;
+        var dpr = window.devicePixelRatio || 1;
+        var cw = Math.max(280, containerEl.clientWidth || w);
+        var ch = Math.max(260, containerEl.clientHeight || h);
+        if (isHd) {
+            renderer.setPixelRatio(Math.min(Math.max(dpr * 2, 2), 3.0));
+            var maxS = Math.min(2048, (renderer.capabilities && renderer.capabilities.maxTextureSize) ? renderer.capabilities.maxTextureSize : 2048);
+            dir.shadow.mapSize.set(maxS, maxS);
+        } else {
+            renderer.setPixelRatio(Math.min(dpr, 1.5));
+            dir.shadow.mapSize.set(1024, 1024);
+        }
+        if (dir.shadow.map) {
+            dir.shadow.map.dispose();
+            dir.shadow.map = null;
+        }
+        renderer.shadowMap.needsUpdate = true;
+        renderer.setSize(cw, ch);
+        renderer.render(scene, camera);
+    }
+
+    applyHdQuality(isHd);
 
     var group = new THREE.Group();
     scene.add(group);
@@ -226,6 +266,14 @@ window.buyleCreateThreeStage = function (containerEl, camPos) {
         renderer: renderer,
         controls: controls,
         group: group,
+        isHd: function () { return isHd; },
+        getMaxAnisotropy: function () {
+            var cap = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? renderer.capabilities.getMaxAnisotropy() : 2;
+            return isHd ? Math.min(8, cap) : Math.min(2, cap);
+        },
+        setHdMode: function (hdFlag) {
+            applyHdQuality(hdFlag);
+        },
         resetCamera: function (pos, target) {
             var p = pos || initPos;
             camera.position.set(p[0], p[1], p[2]);
@@ -256,37 +304,42 @@ window.buyleCreateThreeStage = function (containerEl, camPos) {
 window.buyleMakeTextSprite = function (line1, line2, bgHex, txtHex, scaleX, scaleY) {
     var THREE = window.THREE;
     var canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 180;
+    canvas.width = 1024;
+    canvas.height = 320;
     var ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     ctx.fillStyle = bgHex || '#18181b';
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(12, 12, 488, 156, 26);
-    else ctx.rect(12, 12, 488, 156);
+    if (ctx.roundRect) ctx.roundRect(18, 18, 988, 284, 42);
+    else ctx.rect(18, 18, 988, 284);
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+    ctx.lineWidth = 6;
     ctx.stroke();
 
     ctx.fillStyle = txtHex || '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 34px Montserrat, sans-serif';
-    ctx.fillText(String(line1 || '').slice(0, 26), 256, line2 ? 68 : 90, 450);
+    ctx.font = 'bold 62px Montserrat, sans-serif';
+    ctx.fillText(String(line1 || '').slice(0, 26), 512, line2 ? 120 : 160, 910);
 
     if (line2) {
-        ctx.font = '600 24px Montserrat, sans-serif';
-        ctx.globalAlpha = 0.88;
-        ctx.fillText(String(line2 || '').slice(0, 34), 256, 118, 450);
+        ctx.font = '600 42px Montserrat, sans-serif';
+        ctx.globalAlpha = 0.9;
+        ctx.fillText(String(line2 || '').slice(0, 34), 512, 212, 910);
     }
 
     var tex = new THREE.CanvasTexture(canvas);
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
     var mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
     var sp = new THREE.Sprite(mat);
-    sp.scale.set(scaleX || 6.5, scaleY || 2.3, 1);
+    sp.scale.set(scaleX || 5.0, scaleY || 1.56, 1);
     return sp;
 };
 </script>

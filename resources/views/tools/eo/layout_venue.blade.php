@@ -413,15 +413,33 @@
                         <button type="button" id="povBtnThird" class="eo-btn-preset" onclick="set3dCamMode('third')">Karakter (3rd)</button>
                         <button type="button" id="povBtnFirst" class="eo-btn-preset" onclick="set3dCamMode('first')">Mata POV (1st)</button>
                     </div>
-                    <span id="lvPovKeyHint" style="font-size:0.7rem; color:#64748b; font-weight:600;">Seret objek • Klik kanan opsi</span>
+                    <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                        <button type="button" id="lvEyeBtn" class="eo-btn-preset active" onclick="toggleLvLabels()" title="Tampilkan / Sembunyikan Shape & Label 3D" style="display:inline-flex; align-items:center; gap:0.3rem;">
+                            <svg id="lvEyeSvg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span id="lvEyeTxt">Label Tampil</span>
+                        </button>
+                        <button type="button" id="lvHdBtn" class="eo-btn-preset" onclick="toggleLvHdMode()" title="Mode HD Ultra-Tajam (2x-3x Resolusi) vs Standar Ringan" style="display:inline-flex; align-items:center; gap:0.3rem;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M7 10v4M11 10v4M7 12h4M14 10h2a2 2 0 0 1 0 4h-2v-4z"/></svg>
+                            <span id="lvHdTxt">HD</span>
+                        </button>
+                        <span id="lvPovKeyHint" style="font-size:0.7rem; color:#64748b; font-weight:600;">Seret objek • Klik kanan opsi</span>
+                    </div>
                 </div>
 
                 <div id="lvCanvas" class="lv-canvas" style="aspect-ratio: 50 / 40;"></div>
                 <div id="lv3dStage" class="eo-3d-stage" style="display:none; height:540px;">
                     <div class="eo-3d-hud">
                         <span id="lv3dHudTip" class="eo-3d-tip">Seret objek • Klik kanan menu cepat • Putar kamera di lantai</span>
-                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap; pointer-events:auto;">
+                        <div style="display:flex; gap:0.38rem; flex-wrap:wrap; pointer-events:auto;">
                             <button type="button" id="lvSitBtn" class="eo-3d-reset-btn" style="display:none; background:#1eb349; color:#fff; border-color:#16a34a;" onclick="toggleSitNearestChair()">Duduk Kursi (F)</button>
+                            <button type="button" id="lvHudEyeBtn" class="eo-3d-reset-btn is-active-eye" onclick="toggleLvLabels()" title="Tampilkan / Sembunyikan Shape & Label" style="display:inline-flex; align-items:center; gap:0.28rem;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <span id="lvHudEyeTxt">Label</span>
+                            </button>
+                            <button type="button" id="lvHudHdBtn" class="eo-3d-reset-btn" onclick="toggleLvHdMode()" title="Mode HD Ultra-Tajam (2x-3x)" style="display:inline-flex; align-items:center; gap:0.25rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span id="lvHudHdTxt">HD</span>
+                            </button>
                             <button type="button" class="eo-3d-reset-btn" onclick="resetLayout3dCam()">Reset</button>
                             <button type="button" class="eo-3d-reset-btn eo-3d-fs-open" onclick="toggleLvFullscreen(true)">⛶ Layar Penuh</button>
                             <button type="button" class="eo-3d-fs-close" onclick="toggleLvFullscreen(false)">✕ Tutup (ESC)</button>
@@ -509,6 +527,23 @@
                             </div>
                         </div>
 
+                        {{-- Dynamic Barricade Color Picker (Grey / Black) --}}
+                        <div id="lvBarricadeConfig" style="display:none; margin-top:0.65rem; padding:0.6rem 0.75rem; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem;">
+                                <span class="eo-sub-label" style="margin:0; color:#0f172a;">Warna Barikade Mojo:</span>
+                                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                                    <button type="button" id="insBarGrey" class="eo-btn-preset" onclick="setBarricadeColor('grey')" style="display:inline-flex; align-items:center; gap:0.35rem;">
+                                        <span style="width:12px; height:12px; border-radius:4px; background:#cbd5e1; border:1px solid #64748b; display:inline-block;"></span>
+                                        <span>Abu-abu / Perak</span>
+                                    </button>
+                                    <button type="button" id="insBarBlack" class="eo-btn-preset" onclick="setBarricadeColor('black')" style="display:inline-flex; align-items:center; gap:0.35rem;">
+                                        <span style="width:12px; height:12px; border-radius:4px; background:#18181b; border:1px solid #09090b; display:inline-block;"></span>
+                                        <span>Hitam Matte</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.6rem;">
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="rotateSelectedEl(-45)">↺ -45°</button>
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="rotateSelectedEl(45)">↻ +45°</button>
@@ -529,6 +564,7 @@
         </div>
         <button type="button" class="lv-ctx-btn" onclick="ctxFocusEdit()"><span>Edit Nama &amp; Ukuran</span><span>✎</span></button>
         <button type="button" id="lvCtxSitBtn" class="lv-ctx-btn" style="display:none;" onclick="ctxSitInBlock()"><span>Duduk &amp; Cek POV Kursi</span><span>🪑</span></button>
+        <button type="button" id="lvCtxBarColorBtn" class="lv-ctx-btn" style="display:none;" onclick="ctxToggleBarColor()"><span>Ganti Warna (Abu / Hitam)</span><span>◐</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxRotate(45)"><span>Putar +45°</span><span>↻</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxRotate(90)"><span>Putar +90°</span><span>⟳</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxDuplicate()"><span>Duplikat</span><span>⧉</span></button>
@@ -581,7 +617,7 @@ const LV_TYPES = {
     pmi:       { label: 'Pos PMI / Medis',   wm: 5,  hm: 5,   bg: '#fee2e2', color: '#991b1b' },
     damkar:    { label: 'Unit Damkar',       wm: 8,  hm: 3.5, bg: '#dc2626', color: '#ffffff' },
     toilet:    { label: 'Toilet Portabel',   wm: 6,  hm: 2.5, bg: '#e0f2fe', color: '#0369a1' },
-    barikade:  { label: 'Barikade Besi',     wm: 14, hm: 1,   bg: '#94a3b8', color: '#ffffff' },
+    barikade:  { label: 'Barikade Mojo',     wm: 14, hm: 1.2, bg: '#18181b', color: '#ffffff', colorVariant: 'black' },
     exit:      { label: 'Pintu Darurat',     wm: 5,  hm: 2,   bg: '#ffedd5', color: '#c2410c' }
 };
 
@@ -663,6 +699,9 @@ let lv3dStage = null;
 let lv3dMeshes = [];
 let lv3dGroupMap = {};
 let lv3dChairs = []; // Interactive chairs list for sitting
+let lvShow3dLabels = true;
+let lvHdMode = (typeof localStorage !== 'undefined' && localStorage.getItem('buyle_eo_layout_hd') === '1');
+const lvBarricadeTexCache = {};
 
 // Street-View / Avatar Walk + Jump + Sitting State
 let lv3dCamMode = 'orbit'; // 'orbit' | 'third' | 'first'
@@ -785,6 +824,8 @@ function addLayoutEl(typeKey) {
         newItem.seatCols = t.seatCols || 10;
         newItem.seatRows = t.seatRows || 5;
         newItem.seatAisle = true;
+    } else if (typeKey === 'barikade') {
+        newItem.colorVariant = t.colorVariant || 'black';
     }
     lvState.items.push(newItem);
     selectedId = id;
@@ -825,6 +866,27 @@ function renderInspector() {
     } else {
         seatCfg.style.display = 'none';
     }
+
+    const barCfg = document.getElementById('lvBarricadeConfig');
+    if (barCfg) {
+        if (item.type === 'barikade') {
+            barCfg.style.display = 'block';
+            const v = item.colorVariant || 'black';
+            document.getElementById('insBarGrey').classList.toggle('active', v === 'grey');
+            document.getElementById('insBarBlack').classList.toggle('active', v === 'black');
+        } else {
+            barCfg.style.display = 'none';
+        }
+    }
+}
+
+function setBarricadeColor(variant) {
+    const item = lvState.items.find(el => el.id === selectedId && el.type === 'barikade');
+    if (!item) return;
+    item.colorVariant = (variant === 'grey') ? 'grey' : 'black';
+    document.getElementById('insBarGrey').classList.toggle('active', item.colorVariant === 'grey');
+    document.getElementById('insBarBlack').classList.toggle('active', item.colorVariant === 'black');
+    renderLayoutCanvas(false);
 }
 
 function updateSeatGrid() {
@@ -969,8 +1031,14 @@ function renderLayoutCanvasDomOnly() {
         div.style.width = ((item.wm / lvState.roomW) * 100) + '%';
         div.style.height = ((item.hm / lvState.roomH) * 100) + '%';
         div.style.transform = item.rot ? `rotate(${item.rot}deg)` : '';
-        div.style.background = meta.bg;
-        div.style.color = meta.color;
+        if (item.type === 'barikade') {
+            const bv = item.colorVariant || 'black';
+            div.style.background = bv === 'grey' ? '#94a3b8' : '#18181b';
+            div.style.color = '#ffffff';
+        } else {
+            div.style.background = meta.bg;
+            div.style.color = meta.color;
+        }
 
         const wTxt = Number(item.wm).toFixed(1).replace(/\.0$/, '');
         const hTxt = Number(item.hm).toFixed(1).replace(/\.0$/, '');
@@ -1050,6 +1118,8 @@ function showLvContextMenu(clientX, clientY, item) {
     document.getElementById('lvCtxTitle').textContent = item.label;
     document.getElementById('lvCtxSub').textContent = `${wTxt}×${hTxt}m · Rotasi ${item.rot || 0}°`;
     document.getElementById('lvCtxSitBtn').style.display = (item.type === 'seat') ? 'flex' : 'none';
+    const ctxBarBtn = document.getElementById('lvCtxBarColorBtn');
+    if (ctxBarBtn) ctxBarBtn.style.display = (item.type === 'barikade') ? 'flex' : 'none';
 
     menu.classList.add('show');
     const mw = menu.offsetWidth || 210, mh = menu.offsetHeight || 220;
@@ -1077,6 +1147,12 @@ function ctxSitInBlock() {
 }
 function ctxRotate(deg) { hideLvContextMenu(); rotateSelectedEl(deg); }
 function ctxDuplicate() { hideLvContextMenu(); duplicateSelectedEl(); }
+function ctxToggleBarColor() {
+    hideLvContextMenu();
+    const item = lvState.items.find(el => el.id === selectedId && el.type === 'barikade');
+    if (!item) return;
+    setBarricadeColor((item.colorVariant || 'black') === 'black' ? 'grey' : 'black');
+}
 function ctxDelete() { hideLvContextMenu(); deleteSelectedEl(); }
 
 document.addEventListener('click', function (e) {
@@ -1149,16 +1225,76 @@ function setLayoutMode(mode) {
             if (!lv3dStage) {
                 const container = document.getElementById('lv3dStage');
                 const d = Math.max(lvState.roomW, lvState.roomH);
-                lv3dStage = buyleCreateThreeStage(container, [d * 0.52, d * 0.55, d * 0.8]);
+                lv3dStage = buyleCreateThreeStage(container, [d * 0.52, d * 0.55, d * 0.8], { hd: lvHdMode });
                 attach3dInteractions(container);
                 initWalkControls(container);
+            } else {
+                lv3dStage.setHdMode(lvHdMode);
             }
+            syncLv3dToggles();
             renderLayout3d();
             if (lv3dCamMode === 'orbit') resetLayout3dCam();
         });
     } else {
         set3dCamMode('orbit');
     }
+}
+
+function syncLv3dToggles() {
+    const eyeBtn = document.getElementById('lvEyeBtn');
+    const eyeTxt = document.getElementById('lvEyeTxt');
+    const eyeSvg = document.getElementById('lvEyeSvg');
+    const hudEyeBtn = document.getElementById('lvHudEyeBtn');
+    const hudEyeTxt = document.getElementById('lvHudEyeTxt');
+    if (eyeBtn) eyeBtn.classList.toggle('active', lvShow3dLabels);
+    if (hudEyeBtn) hudEyeBtn.classList.toggle('is-active-eye', lvShow3dLabels);
+    if (eyeTxt) eyeTxt.textContent = lvShow3dLabels ? 'Label Tampil' : 'Label Sembunyi';
+    if (hudEyeTxt) hudEyeTxt.textContent = lvShow3dLabels ? 'Label' : 'Tersembunyi';
+    if (eyeSvg) {
+        eyeSvg.innerHTML = lvShow3dLabels
+            ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+            : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    }
+
+    const hdBtn = document.getElementById('lvHdBtn');
+    const hdTxt = document.getElementById('lvHdTxt');
+    const hudHdBtn = document.getElementById('lvHudHdBtn');
+    const hudHdTxt = document.getElementById('lvHudHdTxt');
+    if (hdBtn) hdBtn.classList.toggle('active', lvHdMode);
+    if (hudHdBtn) hudHdBtn.classList.toggle('is-active', lvHdMode);
+    if (hdTxt) hdTxt.textContent = lvHdMode ? 'HD Aktif' : 'Mode HD';
+    if (hudHdTxt) hudHdTxt.textContent = lvHdMode ? 'HD ON' : 'HD';
+}
+
+function toggleLvLabels() {
+    lvShow3dLabels = !lvShow3dLabels;
+    syncLv3dToggles();
+    if (!lv3dStage) return;
+    lv3dStage.group.traverse(o => {
+        if (o.isSprite && o.userData.isInfoSprite) {
+            o.visible = lvShow3dLabels && !(lv3dCamMode === 'first' && o.userData.hideInFirst);
+        }
+        if (o.userData && o.userData.isSelRing) {
+            o.visible = lvShow3dLabels && (o.userData.ownerItemId === selectedId);
+        }
+    });
+    lv3dStage.renderOnce();
+    if (window.eoShowToast) window.eoShowToast(lvShow3dLabels ? 'Label & shape info 3D ditampilkan' : 'Label & shape info 3D disembunyikan');
+}
+
+function toggleLvHdMode() {
+    lvHdMode = !lvHdMode;
+    try { localStorage.setItem('buyle_eo_layout_hd', lvHdMode ? '1' : '0'); } catch (e) {}
+    syncLv3dToggles();
+    Object.keys(lvBarricadeTexCache).forEach(k => {
+        if (lvBarricadeTexCache[k]) lvBarricadeTexCache[k].dispose();
+        delete lvBarricadeTexCache[k];
+    });
+    if (lv3dStage) {
+        lv3dStage.setHdMode(lvHdMode);
+        if (lvCurrentMode === '3d') renderLayout3d();
+    }
+    if (window.eoShowToast) window.eoShowToast(lvHdMode ? 'Mode HD Ultra-Tajam (2×-3×) aktif' : 'Mode Standar Ringan aktif');
 }
 
 function set3dCamMode(mode) {
@@ -1180,9 +1316,11 @@ function set3dCamMode(mode) {
     if (!lv3dStage) return;
     lv3dStage.controls.enabled = !isWalk;
 
-    // Hide huge ground sprites in first-person eye view so view is completely clear
+    // Respect both Eye show/hide toggle AND hide giant ground sprites in first-person eye view
     lv3dStage.group.traverse(o => {
-        if (o.isSprite && o.userData.hideInFirst) o.visible = (mode !== 'first');
+        if (o.isSprite && o.userData.isInfoSprite) {
+            o.visible = lvShow3dLabels && !(mode === 'first' && o.userData.hideInFirst);
+        }
     });
 
     if (isWalk) {
@@ -1548,7 +1686,7 @@ function attach3dInteractions(container) {
 function highlight3dSelection() {
     Object.keys(lv3dGroupMap).forEach(idStr => {
         const grp = lv3dGroupMap[idStr];
-        if (grp && grp.userData.selRing) grp.userData.selRing.visible = (Number(idStr) === Number(selectedId));
+        if (grp && grp.userData.selRing) grp.userData.selRing.visible = lvShow3dLabels && (Number(idStr) === Number(selectedId));
     });
 }
 
@@ -1656,17 +1794,21 @@ function buildJxJatimExpo3d(THREE, rw, rh) {
     permStage.position.set(ox + 5.75, 0.675, oz + 65);
     permStage.castShadow = true;
     jxGrp.add(permStage);
-    const psSprite = buyleMakeTextSprite('PERMANENT STAGE', '320 m² (Hall B)', '#1e3a8a', '#ffffff', 7.5, 2.2);
+    const psSprite = buyleMakeTextSprite('PERMANENT STAGE', '320 m² (Hall B)', '#1e3a8a', '#ffffff', 6.4, 1.9);
     psSprite.position.set(ox + 5.75, 3.2, oz + 65);
+    psSprite.userData.isInfoSprite = true;
+    psSprite.visible = lvShow3dLabels;
     jxGrp.add(psSprite);
 
     [[6.5, '#fef08a', 'MEETING ROOM SELATAN (270m²)'], [121.5, '#fef08a', 'MEETING ROOM UTARA (270m²)']].forEach(mr => {
         const box = new THREE.Mesh(new THREE.BoxGeometry(37, 4.2, 7), new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.7 }));
         box.position.set(ox + 26.5, 2.1, oz + mr[0]);
         jxGrp.add(box);
-        const sp = buyleMakeTextSprite(mr[2], '', '#fef08a', '#0f172a', 9.5, 2.1);
+        const sp = buyleMakeTextSprite(mr[2], '', '#fef08a', '#0f172a', 8.2, 1.9);
         sp.position.set(ox + 26.5, 5.4, oz + mr[0]);
         sp.userData.hideInFirst = true;
+        sp.userData.isInfoSprite = true;
+        sp.visible = lvShow3dLabels && lv3dCamMode !== 'first';
         jxGrp.add(sp);
     });
 
@@ -1684,9 +1826,11 @@ function buildJxJatimExpo3d(THREE, rw, rh) {
         ['HALL B', '1.600 m² (40×40m)', 65],
         ['HALL A', '1.440 m² (36×40m)', 101]
     ].forEach(h => {
-        const hSp = buyleMakeTextSprite(h[0], h[1], '#f1f5f9', '#475569', 8.5, 2.2);
+        const hSp = buyleMakeTextSprite(h[0], h[1], '#f1f5f9', '#475569', 7.2, 1.9);
         hSp.position.set(ox + 26.5, 2.2, oz + h[2]);
         hSp.userData.hideInFirst = true;
+        hSp.userData.isInfoSprite = true;
+        hSp.visible = lvShow3dLabels && lv3dCamMode !== 'first';
         jxGrp.add(hSp);
     });
 
@@ -1708,6 +1852,176 @@ function buildJxJatimExpo3d(THREE, rw, rh) {
         arch.position.set(0, 0, oz + z); jxGrp.add(arch);
     }
     lv3dStage.group.add(jxGrp);
+}
+
+function getPerforatedBarricadeTexture(THREE, variant, maxAniso) {
+    const key = variant + '_' + (maxAniso || 2);
+    if (lvBarricadeTexCache[key]) return lvBarricadeTexCache[key];
+
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 512, 512);
+
+    // Base metal sheet
+    ctx.fillStyle = variant === 'grey' ? '#d4d8df' : '#18181b';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Subtle metallic cross sheen
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    if (variant === 'grey') {
+        grad.addColorStop(0, 'rgba(255,255,255,0.28)');
+        grad.addColorStop(0.5, 'rgba(148,163,184,0.12)');
+        grad.addColorStop(1, 'rgba(226,232,240,0.28)');
+    } else {
+        grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.25)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Punch crisp square/round perforation holes like Mojo Crowd Barricade (Image 3)
+    const pad = 26, cols = 22, rows = 22;
+    const cellW = (512 - pad * 2) / cols;
+    const cellH = (512 - pad * 2) / rows;
+    ctx.globalCompositeOperation = 'destination-out';
+    for (let r = 0; r < rows; r++) {
+        // Leave solid middle structural band across horizontal middle
+        if (r === 10 || r === 11) continue;
+        for (let col = 0; col < cols; col++) {
+            // Leave solid vertical center structural rib
+            if (col === 10 || col === 11) continue;
+            const hx = pad + col * cellW + cellW * 0.22;
+            const hy = pad + r * cellH + cellH * 0.22;
+            ctx.fillRect(hx, hy, cellW * 0.56, cellH * 0.56);
+        }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = maxAniso || 4;
+    tex.needsUpdate = true;
+    lvBarricadeTexCache[key] = tex;
+    return tex;
+}
+
+function build3dMojoBarricade(THREE, iw, id, variant, maxAniso) {
+    const grp = new THREE.Group();
+    const isGrey = (variant === 'grey');
+    const span = Math.max(iw, id);
+    const panelCount = Math.max(1, Math.min(48, Math.round(span / 1.05)));
+    const pw = span / panelCount;
+
+    const frameMat = new THREE.MeshStandardMaterial({
+        color: isGrey ? 0xcbd5e1 : 0x111827,
+        roughness: isGrey ? 0.32 : 0.52,
+        metalness: isGrey ? 0.65 : 0.35
+    });
+    const deckMat = new THREE.MeshStandardMaterial({
+        color: isGrey ? 0xdbe2ea : 0x27272a,
+        roughness: isGrey ? 0.42 : 0.68,
+        metalness: isGrey ? 0.45 : 0.22,
+        polygonOffset: true, polygonOffsetFactor: -1
+    });
+    const pinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+    const meshTex = getPerforatedBarricadeTexture(THREE, variant, maxAniso);
+    const perfMat = new THREE.MeshStandardMaterial({
+        map: meshTex,
+        alphaTest: 0.42,
+        transparent: true,
+        side: THREE.DoubleSide,
+        roughness: isGrey ? 0.38 : 0.55,
+        metalness: isGrey ? 0.55 : 0.28
+    });
+
+    const wallH = 1.12;
+    const stepD = Math.min(0.62, Math.max(0.45, Math.min(iw, id) * 0.55));
+    const backD = Math.min(0.48, Math.max(0.35, Math.min(iw, id) * 0.42));
+
+    // Shared geometries across all panels for crisp 60fps performance
+    const stileGeo = new THREE.BoxGeometry(0.042, wallH, 0.045);
+    const midVGeo = new THREE.BoxGeometry(0.032, wallH - 0.06, 0.036);
+    const hBarGeo = new THREE.BoxGeometry(pw, 0.04, 0.045);
+    const topRailGeo = new THREE.CylinderGeometry(0.036, 0.036, pw, 12);
+    const panelGeo = new THREE.PlaneGeometry(pw - 0.04, wallH - 0.06);
+    const stepGeo = new THREE.BoxGeometry(pw - 0.015, 0.026, stepD);
+    const lipGeo = new THREE.BoxGeometry(pw - 0.015, 0.022, 0.07);
+    const sideArmGeo = new THREE.BoxGeometry(0.036, 0.032, stepD + backD);
+    const rearRailGeo = new THREE.BoxGeometry(pw, 0.036, 0.036);
+    const braceLen = Math.sqrt(0.66 * 0.66 + (backD - 0.05) * (backD - 0.05));
+    const braceGeo = new THREE.BoxGeometry(0.032, braceLen, 0.032);
+    const braceAngle = Math.atan2(backD - 0.05, 0.66);
+    const pinGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.07, 8);
+
+    const innerGrp = new THREE.Group();
+    for (let i = 0; i < panelCount; i++) {
+        const px = -span / 2 + (i + 0.5) * pw;
+        const unit = new THREE.Group();
+
+        // Perforated vertical screen
+        const scr = new THREE.Mesh(panelGeo, perfMat);
+        scr.position.set(0, wallH / 2 + 0.02, 0);
+        scr.castShadow = true;
+        unit.add(scr);
+
+        // Outer stiles & center mullion
+        const sL = new THREE.Mesh(stileGeo, frameMat); sL.position.set(-pw / 2 + 0.021, wallH / 2 + 0.02, 0); sL.castShadow = true;
+        const sR = new THREE.Mesh(stileGeo, frameMat); sR.position.set(pw / 2 - 0.021, wallH / 2 + 0.02, 0); sR.castShadow = true;
+        const mV = new THREE.Mesh(midVGeo, frameMat); mV.position.set(0, wallH / 2 + 0.02, 0);
+        unit.add(sL, sR, mV);
+
+        // Horizontal crossbars
+        const bBot = new THREE.Mesh(hBarGeo, frameMat); bBot.position.set(0, 0.04, 0);
+        const bMid = new THREE.Mesh(hBarGeo, frameMat); bMid.position.set(0, wallH * 0.52, 0);
+        unit.add(bBot, bMid);
+
+        // Top cylindrical rolled handrail
+        const topRail = new THREE.Mesh(topRailGeo, frameMat);
+        topRail.rotation.z = Math.PI / 2;
+        topRail.position.set(0, wallH + 0.035, 0);
+        topRail.castShadow = true;
+        unit.add(topRail);
+
+        // Chrome interlocking studs on side edge
+        const pinTop = new THREE.Mesh(pinGeo, pinMat);
+        pinTop.rotation.z = Math.PI / 2;
+        pinTop.position.set(-pw / 2 - 0.015, wallH + 0.03, 0);
+        unit.add(pinTop);
+
+        // Front crowd footplate + beveled front edge (facing +Z)
+        const step = new THREE.Mesh(stepGeo, deckMat);
+        step.position.set(0, 0.022, stepD / 2 + 0.02);
+        step.receiveShadow = true;
+        unit.add(step);
+
+        const lip = new THREE.Mesh(lipGeo, deckMat);
+        lip.position.set(0, 0.015, stepD + 0.045);
+        lip.rotation.x = 0.25;
+        unit.add(lip);
+
+        // Base side rails (front-to-back) & rear ground rail
+        const armL = new THREE.Mesh(sideArmGeo, frameMat); armL.position.set(-pw / 2 + 0.02, 0.018, (stepD - backD) / 2);
+        const armR = new THREE.Mesh(sideArmGeo, frameMat); armR.position.set(pw / 2 - 0.02, 0.018, (stepD - backD) / 2);
+        const rearBar = new THREE.Mesh(rearRailGeo, frameMat); rearBar.position.set(0, 0.018, -backD);
+        unit.add(armL, armR, rearBar);
+
+        // Rear diagonal A-frame support braces (left & center)
+        [-pw * 0.32, pw * 0.32].forEach(bx => {
+            const br = new THREE.Mesh(braceGeo, frameMat);
+            br.position.set(bx, 0.36, -backD * 0.48);
+            br.rotation.x = braceAngle;
+            br.castShadow = true;
+            unit.add(br);
+        });
+
+        unit.position.set(px, 0, 0);
+        innerGrp.add(unit);
+    }
+
+    if (id > iw) innerGrp.rotation.y = Math.PI / 2;
+    grp.add(innerGrp);
+    return grp;
 }
 
 let cachedChairSpawner = null;
@@ -1866,9 +2180,9 @@ function buildElement3dMesh(THREE, item, rw, rh, floorY, registerChairs = true) 
         topY = 2.6;
 
     } else if (item.type === 'barikade') {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(iw, 1.1, Math.max(0.25, id * 0.5)), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 }));
-        bar.position.set(0, 0.55, 0); objGroup.add(bar);
-        topY = 1.6;
+        const aniso = (lv3dStage && lv3dStage.getMaxAnisotropy) ? lv3dStage.getMaxAnisotropy() : 4;
+        objGroup.add(build3dMojoBarricade(THREE, iw, id, item.colorVariant || 'black', aniso));
+        topY = 1.65;
 
     } else if (item.type === 'standing') {
         // Anti z-fighting green festival carpet cleanly above base & JX hall floors
@@ -1949,7 +2263,9 @@ function renderLayout3d() {
             new THREE.MeshBasicMaterial({ color: 0x1eb349, transparent: true, opacity: 0.4, depthWrite: false })
         );
         selRing.position.set(0, 0.11, 0);
-        selRing.visible = (item.id === selectedId);
+        selRing.userData.isSelRing = true;
+        selRing.userData.ownerItemId = item.id;
+        selRing.visible = lvShow3dLabels && (item.id === selectedId);
         objGroup.add(selRing);
         objGroup.userData.selRing = selRing;
 
@@ -1964,10 +2280,12 @@ function renderLayout3d() {
         const wTxt = Number(item.wm).toFixed(1).replace(/\.0$/, '');
         const hTxt = Number(item.hm).toFixed(1).replace(/\.0$/, '');
         const subLbl = item.type === 'seat' ? `${(item.seatCols||10)*(item.seatRows||5)} kursi • ${wTxt}×${hTxt}m` : `${wTxt}×${hTxt}m`;
-        const sprite = buyleMakeTextSprite(item.label, subLbl, built.meta.bg, built.meta.color, Math.max(4.5, Math.min(8.0, item.wm * 0.7)), 1.85);
+        const sprW = Math.max(3.6, Math.min(5.2, item.wm * 0.55));
+        const sprite = buyleMakeTextSprite(item.label, subLbl, built.meta.bg, built.meta.color, sprW, 1.45);
         sprite.position.set(0, item.type === 'standing' ? 2.6 : built.topY + 0.9, 0);
         sprite.userData.hideInFirst = (item.type === 'standing');
-        if (lv3dCamMode === 'first' && item.type === 'standing') sprite.visible = false;
+        sprite.userData.isInfoSprite = true;
+        sprite.visible = lvShow3dLabels && !(lv3dCamMode === 'first' && item.type === 'standing');
         objGroup.add(sprite);
 
         lv3dStage.group.add(objGroup);
@@ -1986,7 +2304,7 @@ function downloadLayoutPng() {
         return;
     }
 
-    const outW = lvState.venue === 'jx_expo' ? 880 : 1280;
+    const outW = lvState.venue === 'jx_expo' ? (lvHdMode ? 1760 : 880) : (lvHdMode ? 2560 : 1280);
     const outH = Math.round(outW * (lvState.roomH / lvState.roomW));
     const c = document.createElement('canvas');
     c.width = outW; c.height = outH + 64;
@@ -2010,9 +2328,11 @@ function downloadLayoutPng() {
         ctx.save();
         ctx.translate(ix + iw / 2, iy + ih / 2);
         if (item.rot) ctx.rotate((Number(item.rot) * Math.PI) / 180);
-        ctx.fillStyle = meta.bg; ctx.fillRect(-iw / 2, -ih / 2, iw, ih);
+        const fillBg = item.type === 'barikade' ? ((item.colorVariant || 'black') === 'grey' ? '#94a3b8' : '#18181b') : meta.bg;
+        const fillFg = item.type === 'barikade' ? '#ffffff' : meta.color;
+        ctx.fillStyle = fillBg; ctx.fillRect(-iw / 2, -ih / 2, iw, ih);
         ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.6; ctx.strokeRect(-iw / 2, -ih / 2, iw, ih);
-        ctx.fillStyle = meta.color; ctx.font = 'bold 12px Montserrat, sans-serif';
+        ctx.fillStyle = fillFg; ctx.font = 'bold 12px Montserrat, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(item.label, 0, -7, Math.max(30, iw - 8));
         const wm = Number(item.wm).toFixed(1).replace(/\.0$/, '');
@@ -2034,6 +2354,7 @@ function escapeHtml(s) {
 }
 
 syncLvInputs();
+syncLv3dToggles();
 renderLayoutCanvas();
 </script>
 @endsection
