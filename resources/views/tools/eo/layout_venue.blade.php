@@ -255,7 +255,7 @@
         border-color: #fca5a5 !important;
     }
     .lv-canvas.is-locked .lv-item {
-        cursor: pointer;
+        cursor: not-allowed;
     }
 
     /* Blender / Meshy AI Orientation & Transform Gizmo (Bottom Right) */
@@ -465,7 +465,7 @@
                         </button>
                         <button type="button" id="lvLockBtn" class="eo-btn-preset lv-lock-btn" onclick="toggleLvLock()" title="Kunci elemen agar tidak tergeser saat klik/lihat" style="display:inline-flex; align-items:center; gap:0.3rem;">
                             <svg id="lvLockSvg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-                            <span id="lvLockTxt">Buka Kunci</span>
+                            <span id="lvLockTxt">Kunci Posisi</span>
                         </button>
                         <div class="eo-mode-switch" role="tablist" aria-label="Mode 2D atau 3D">
                             <button type="button" id="lvBtn2d" class="eo-mode-btn active" onclick="setLayoutMode('2d')">
@@ -634,7 +634,7 @@
                             </div>
                         </div>
 
-                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.6rem;">
+                        <div id="lvInspectActions" style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.6rem;">
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="rotateSelectedEl(-45)">↺ -45°</button>
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="rotateSelectedEl(45)">↻ +45°</button>
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="duplicateSelectedEl()">Duplikat</button>
@@ -1157,8 +1157,12 @@ function pasteCopiedEl() {
     if (window.eoShowToast) window.eoShowToast(`"${copy.label}" ditempel`);
 }
 
+let lvLastLockWarnTs = 0;
 function warnLvLocked() {
-    if (window.eoShowToast) window.eoShowToast('Denah terkunci (klik ikon Gembok untuk membuka edit)');
+    const now = Date.now();
+    if (now - lvLastLockWarnTs < 900) return;
+    lvLastLockWarnTs = now;
+    if (window.eoShowToast) window.eoShowToast('Denah terkunci (matikan ikon Gembok untuk geser/edit)');
 }
 
 function syncLvLockUi() {
@@ -1175,21 +1179,28 @@ function syncLvLockUi() {
 
     if (btn) btn.classList.toggle('locked', lvCanvasLocked);
     if (hudBtn) hudBtn.classList.toggle('locked', lvCanvasLocked);
-    if (txt) txt.textContent = lvCanvasLocked ? 'Terkunci' : 'Buka Kunci';
+    if (txt) txt.textContent = lvCanvasLocked ? 'Terkunci' : 'Kunci Posisi';
     if (hudTxt) hudTxt.textContent = lvCanvasLocked ? 'Terkunci' : 'Kunci';
     if (svg) svg.innerHTML = lvCanvasLocked ? lockPath : unlockPath;
     if (hudSvg) hudSvg.innerHTML = lvCanvasLocked ? lockPath : unlockPath;
     if (canvas) canvas.classList.toggle('is-locked', lvCanvasLocked);
 
-    ['insLabel', 'insWm', 'insHm', 'insXm', 'insYm', 'insRot', 'insSeatCols', 'insSeatRows', 'insSeatAisle'].forEach(id => {
+    ['insLabel', 'insWm', 'insHm', 'insXm', 'insYm', 'insRot', 'insSeatCols', 'insSeatRows', 'insSeatAisle', 'insBarGrey', 'insBarBlack', 'lvRoomW', 'lvRoomH'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.disabled = lvCanvasLocked;
+        if (el) el.disabled = lvCanvasLocked || (lvState.venue === 'jx_expo' && (id === 'lvRoomW' || id === 'lvRoomH'));
     });
+    const act = document.getElementById('lvInspectActions');
+    if (act) {
+        act.querySelectorAll('button').forEach(b => { b.disabled = lvCanvasLocked; b.style.opacity = lvCanvasLocked ? '0.5' : '1'; });
+    }
+    if (lv3dStage) lv3dStage.controls.enabled = (lv3dCamMode === 'orbit');
     syncGizmoActions();
 }
 
+let lvActive3dCancelDrag = null;
 function toggleLvLock() {
     lvCanvasLocked = !lvCanvasLocked;
+    if (lvCanvasLocked && lvActive3dCancelDrag) lvActive3dCancelDrag();
     try { localStorage.setItem('buyle_eo_layout_locked', lvCanvasLocked ? '1' : '0'); } catch (e) {}
     syncLvLockUi();
     if (window.eoShowToast) window.eoShowToast(lvCanvasLocked ? 'Gembok aktif: Elemen aman tidak bisa digeser/diubah' : 'Gembok dibuka: Elemen bisa diedit & digeser');
@@ -1332,6 +1343,7 @@ function attachDragHandlers(el, item) {
         let pushedHist = false;
 
         function onMove(ev) {
+            if (lvCanvasLocked) { onUp(); warnLvLocked(); return; }
             if (!pushedHist) { pushLvHistory(); pushedHist = true; }
             const dxM = ((ev.clientX - startX) / rect.width) * lvState.roomW;
             const dyM = ((ev.clientY - startY) / rect.height) * lvState.roomH;
@@ -1739,7 +1751,7 @@ function initWalkControls(container) {
     let looking = false, downPos = null, lastX = 0, lastY = 0;
     container.addEventListener('pointerdown', function (e) {
         if (lvCurrentMode !== '3d' || lv3dCamMode === 'orbit' || e.button !== 0) return;
-        if (e.target.closest('.lv-walk-pad') || e.target.closest('.eo-3d-hud')) return;
+        if (e.target.closest('.lv-walk-pad, .eo-3d-hud, .lv-3d-gizmo-wrap, .eo-3d-loading')) return;
         looking = true; downPos = { x: e.clientX, y: e.clientY }; lastX = e.clientX; lastY = e.clientY;
     });
     window.addEventListener('pointermove', function (e) {
@@ -1860,6 +1872,10 @@ function attach3dInteractions(container) {
     const THREE = window.THREE;
     let draggingItem = null;
     let dragOffset = { x: 0, z: 0 };
+    lvActive3dCancelDrag = function () {
+        draggingItem = null;
+        if (lv3dStage && lv3dCamMode === 'orbit') lv3dStage.controls.enabled = true;
+    };
 
     function raycastItems(clientX, clientY) {
         if (!lv3dStage || !lv3dMeshes.length) return null;
@@ -1879,25 +1895,50 @@ function attach3dInteractions(container) {
     }
 
     container.addEventListener('contextmenu', function (e) {
+        if (e.target.closest('.eo-3d-hud, .lv-walk-pad, .lv-3d-gizmo-wrap, .eo-3d-loading')) return;
         e.preventDefault();
         const hit = raycastItems(e.clientX, e.clientY);
         if (hit) showLvContextMenu(e.clientX, e.clientY, hit.item);
         else hideLvContextMenu();
     });
 
+    // Capture phase ensures OrbitControls never fires together with element dragging
     container.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 || lvCurrentMode !== '3d' || lv3dCamMode !== 'orbit') return;
+        if (e.target.closest('.eo-3d-hud, .lv-walk-pad, .lv-3d-gizmo-wrap, .eo-3d-loading')) return;
         hideLvContextMenu();
+
         const hit = raycastItems(e.clientX, e.clientY);
-        if (!hit) { lv3dStage.controls.enabled = true; return; }
+        if (!hit) {
+            draggingItem = null;
+            lv3dStage.controls.enabled = true;
+            return;
+        }
+
         selectedId = hit.item.id;
         highlight3dSelection();
         renderInspector();
         renderLayoutCanvasDomOnly();
 
         if (lvCanvasLocked) {
-            // Keep OrbitControls enabled so user can inspect freely without moving items!
+            // Locked: NEVER drag item; warn cleanly if user drags directly on non-floor element
+            draggingItem = null;
             lv3dStage.controls.enabled = true;
+            if (hit.item.type !== 'standing') {
+                const sx = e.clientX, sy = e.clientY;
+                const checkLockDrag = function (ev) {
+                    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 5) {
+                        warnLvLocked();
+                        container.removeEventListener('pointermove', checkLockDrag);
+                    }
+                };
+                const endLockDrag = function () {
+                    container.removeEventListener('pointermove', checkLockDrag);
+                    container.removeEventListener('pointerup', endLockDrag);
+                };
+                container.addEventListener('pointermove', checkLockDrag);
+                container.addEventListener('pointerup', endLockDrag);
+            }
             return;
         }
 
@@ -1915,9 +1956,16 @@ function attach3dInteractions(container) {
             dragOffset.z = grp.position.z - pt.z;
         }
         try { container.setPointerCapture(e.pointerId); } catch (err) {}
-    });
+    }, true);
 
     container.addEventListener('pointermove', function (e) {
+        if (lvCanvasLocked) {
+            if (draggingItem) {
+                draggingItem = null;
+                if (lv3dStage && lv3dCamMode === 'orbit') lv3dStage.controls.enabled = true;
+            }
+            return;
+        }
         if (!draggingItem || lvCurrentMode !== '3d' || !lv3dStage) return;
         const floorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
         const activePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
