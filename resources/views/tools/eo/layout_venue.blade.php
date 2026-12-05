@@ -35,26 +35,50 @@
     }
     .lv-venue-select:focus { border-color: #1eb349; outline: none; }
 
-    /* Compact Icon Palette Strip Above Canvas */
-    .lv-palette-strip {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.38rem;
+    /* Compact Categorized Icon Palette Strip Above Canvas */
+    .lv-palette-wrap {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         border-radius: 14px;
         padding: 0.55rem;
         margin-bottom: 0.85rem;
     }
+    .lv-palette-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem;
+        margin-bottom: 0.45rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .lv-pal-tab {
+        border: 1px solid transparent;
+        background: transparent;
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font-family: 'Montserrat', sans-serif;
+    }
+    .lv-pal-tab:hover { background: #e2e8f0; color: #0f172a; }
+    .lv-pal-tab.active { background: #18181b; color: #b4e33d; }
+    .lv-palette-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.34rem;
+    }
     .lv-add-btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.36rem;
+        gap: 0.34rem;
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 9px;
-        padding: 0.4rem 0.62rem;
-        font-size: 0.73rem;
+        padding: 0.34rem 0.58rem;
+        font-size: 0.71rem;
         font-weight: 700;
         color: #1e293b;
         cursor: pointer;
@@ -62,6 +86,7 @@
         transition: all 0.15s ease;
         white-space: nowrap;
     }
+    .lv-add-btn.lv-pal-hidden { display: none !important; }
     .lv-add-btn svg { color: #1eb349; flex-shrink: 0; }
     .lv-add-btn:hover { border-color: #1eb349; background: #f0fdf4; color: #15803d; }
 
@@ -391,64 +416,142 @@
                 </div>
             </div>
 
-            {{-- Crisp SVG Icon Element Palette Bar (Full Width Above Canvas) --}}
-            <div class="lv-palette-strip no-print" aria-label="Tambah elemen venue">
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('stage')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M4 20V8l8-4 8 4v12M8 14h8"/></svg>
-                    <span>Panggung</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('foh')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-                    <span>FOH Audio</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('backstage')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18L19 9H5l-2 11z"/><path d="M9 20v-6h6v6"/></svg>
-                    <span>Backstage</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('tenda')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 13h20L12 3z"/><path d="M4 13v8M20 13v8M12 3v18"/></svg>
-                    <span>Tenda Putih</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('seat')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v9h10V4"/><path d="M5 13h14v4H5z"/><path d="M7 17v4M17 17v4"/></svg>
-                    <span>Kursi Futura</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('standing')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 15.5a3.5 3.5 0 0 1 6 2.5v3"/></svg>
-                    <span>Area Festival</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('booth')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 14h6"/></svg>
-                    <span>Booth</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('gate')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15"/><path d="M9 10h6"/></svg>
-                    <span>Gate QR</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('mushola')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-3 2.5-5 5-5 8h10c0-3-2-5.5-5-8z"/><path d="M5 11v10h14V11"/></svg>
-                    <span>Mushola</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('pmi')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 7v10M7 12h10"/></svg>
-                    <span>Pos PMI</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('damkar')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><rect x="2" y="7" width="13" height="9" rx="1"/><path d="M15 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-                    <span>Damkar</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('toilet')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
-                    <span>Toilet</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('barikade')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M3 16h18M6 6v14M12 6v14M18 6v14"/></svg>
-                    <span>Barikade</span>
-                </button>
-                <button type="button" class="lv-add-btn" onclick="addLayoutEl('exit')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    <span>Pintu Exit</span>
-                </button>
+            {{-- Crisp Categorized SVG Icon Element Palette Bar --}}
+            <div class="lv-palette-wrap no-print" aria-label="Tambah elemen venue">
+                <div class="lv-palette-tabs">
+                    <span class="eo-sub-label" style="margin:0 0.25rem 0 0;">Elemen:</span>
+                    <button type="button" class="lv-pal-tab active" onclick="filterPaletteCat('all', this)">Semua</button>
+                    <button type="button" class="lv-pal-tab" onclick="filterPaletteCat('utama', this)">Panggung &amp; Zona</button>
+                    <button type="button" class="lv-pal-tab" onclick="filterPaletteCat('akses', this)">Tiket, Gate &amp; Parkir</button>
+                    <button type="button" class="lv-pal-tab" onclick="filterPaletteCat('safety', this)">Evakuasi &amp; Posko</button>
+                    <button type="button" class="lv-pal-tab" onclick="filterPaletteCat('fasilitas', this)">F&amp;B &amp; Fasilitas</button>
+                </div>
+                <div class="lv-palette-strip" id="lvPaletteStrip">
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('stage')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M4 20V8l8-4 8 4v12M8 14h8"/></svg>
+                        <span>Panggung</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('foh')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                        <span>FOH Audio</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('backstage')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18L19 9H5l-2 11z"/><path d="M9 20v-6h6v6"/></svg>
+                        <span>Backstage</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('greenroom')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2"><path d="M4 11V7a4 4 0 0 1 8 0v4"/><path d="M2 11h20v6H2z"/><path d="M6 17v3M18 17v3"/></svg>
+                        <span>Green Room</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('area_vip')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5"/></svg>
+                        <span>Area VIP</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('seat')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v9h10V4"/><path d="M5 13h14v4H5z"/><path d="M7 17v4M17 17v4"/></svg>
+                        <span>Kursi Futura</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('standing')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 15.5a3.5 3.5 0 0 1 6 2.5v3"/></svg>
+                        <span>Area Festival</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('difabel')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><circle cx="10" cy="4" r="2"/><path d="M10 8v5l4 2v5"/><circle cx="10" cy="17" r="4"/></svg>
+                        <span>Area Difabel</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="utama" onclick="addLayoutEl('barikade')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M3 16h18M6 6v14M12 6v14M18 6v14"/></svg>
+                        <span>Barikade</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="akses" onclick="addLayoutEl('loket')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 14h6"/></svg>
+                        <span>Loket Tiket</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="akses" onclick="addLayoutEl('gate')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15"/><path d="M9 10h6"/></svg>
+                        <span>Gate Masuk QR</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="akses" onclick="addLayoutEl('gate_vip')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2"><path d="M4 21V6l8-3 8 3v15"/><path d="M9 12l3 3 3-3"/></svg>
+                        <span>Gate VIP/Artis</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="akses" onclick="addLayoutEl('parkir')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+                        <span>Parkir</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="akses" onclick="addLayoutEl('informasi')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <span>Pos Informasi</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('posko')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 14h6"/></svg>
+                        <span>Posko Panitia</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('keamanan')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+                        <span>Pos Keamanan</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('titik_kumpul')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg>
+                        <span>Titik Kumpul</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('jalur_evakuasi')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        <span>Jalur Evakuasi</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('exit')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Pintu Exit</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('pmi')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 7v10M7 12h10"/></svg>
+                        <span>Pos PMI</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="safety" onclick="addLayoutEl('damkar')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><rect x="2" y="7" width="13" height="9" rx="1"/><path d="M15 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                        <span>Damkar</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('foodcourt')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2"><path d="M3 10h18M4 10v9h16v-9M6 4h12l2 6H4z"/></svg>
+                        <span>Food Court</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('merch')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+                        <span>Merchandise</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('tenda')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 13h20L12 3z"/><path d="M4 13v8M20 13v8M12 3v18"/></svg>
+                        <span>Tenda Putih</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('booth')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 14h6"/></svg>
+                        <span>Booth</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('mushola')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-3 2.5-5 5-5 8h10c0-3-2-5.5-5-8z"/><path d="M5 11v10h14V11"/></svg>
+                        <span>Mushola</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('toilet')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+                        <span>Toilet</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('atm')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        <span>ATM</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('charging')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span>Charging</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('smoking')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><rect x="2" y="13" width="16" height="4" rx="1"/><line x1="18" y1="13" x2="18" y2="17"/><path d="M16 9c0-2 2-2 2-4M19 9c0-2 2-2 2-4"/></svg>
+                        <span>Smoking Area</span>
+                    </button>
+                    <button type="button" class="lv-add-btn" data-cat="fasilitas" onclick="addLayoutEl('genset')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" stroke-width="2"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M12 10l-2 3h4l-2 3"/></svg>
+                        <span>Genset</span>
+                    </button>
+                </div>
             </div>
 
             {{-- Full-Width 2D / 3D Canvas Stage --}}
@@ -634,6 +737,36 @@
                             </div>
                         </div>
 
+                        {{-- Dynamic Stage LED Videotron Custom Photo (Auto WebP) & Size --}}
+                        <div id="lvStageLedConfig" style="display:none; margin-top:0.65rem; padding:0.65rem 0.8rem; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem; margin-bottom:0.5rem;">
+                                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                                    <span class="eo-sub-label" style="margin:0; color:#0f172a;">LED Videotron Panggung:</span>
+                                    <span id="insLedWebpBadge" class="eo-badge eo-badge-slate">Default EQ</span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                                    <input type="file" id="insLedFile" accept="image/*" style="display:none;" onchange="handleLedPhotoUpload(this)">
+                                    <button type="button" id="insLedUploadBtn" class="eo-btn-preset active" onclick="triggerLedUpload()" style="display:inline-flex; align-items:center; gap:0.3rem;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        <span>Upload Foto (Auto WebP)</span>
+                                    </button>
+                                    <button type="button" id="insLedResetBtn" class="eo-btn-preset" onclick="clearStageLedPhoto()" style="display:none;">Reset Default</button>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.7rem;">
+                                <img id="insLedPreviewImg" src="" alt="Preview LED WebP" style="display:none; width:64px; height:36px; object-fit:cover; border-radius:6px; border:1px solid #cbd5e1;">
+                                <label style="font-size:0.72rem; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:0.35rem;">Lebar LED (<span id="insLedScaleVal">58%</span>):
+                                    <input type="range" id="insLedScale" min="35" max="88" step="2" value="58" class="custom-range-slider" style="width:95px;" oninput="updateStageLedOpts('ledScale', this.value)">
+                                </label>
+                                <label style="font-size:0.72rem; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:0.35rem;">Tinggi LED (<span id="insLedHVal">62%</span>):
+                                    <input type="range" id="insLedHScale" min="35" max="85" step="2" value="62" class="custom-range-slider" style="width:95px;" oninput="updateStageLedOpts('ledHScale', this.value)">
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:0.32rem; font-size:0.72rem; font-weight:700; color:#334155; cursor:pointer;">
+                                    <input type="checkbox" id="insLedOnImag" checked onchange="updateStageLedOpts('ledOnImag', this.checked)"> Tampilkan di IMAG Samping
+                                </label>
+                            </div>
+                        </div>
+
                         <div id="lvInspectActions" style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.6rem;">
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="rotateSelectedEl(-45)">↺ -45°</button>
                             <button type="button" class="eo-btn-secondary" style="font-size:0.72rem; padding:0.38rem 0.75rem;" onclick="rotateSelectedEl(45)">↻ +45°</button>
@@ -654,6 +787,7 @@
         </div>
         <button type="button" class="lv-ctx-btn" onclick="ctxFocusEdit()"><span>Edit Nama &amp; Ukuran</span><span>✎</span></button>
         <button type="button" id="lvCtxSitBtn" class="lv-ctx-btn" style="display:none;" onclick="ctxSitInBlock()"><span>Duduk &amp; Cek POV Kursi</span><span>🪑</span></button>
+        <button type="button" id="lvCtxLedBtn" class="lv-ctx-btn" style="display:none;" onclick="ctxUploadStageLed()"><span>Upload Foto LED</span><span>🖼</span></button>
         <button type="button" id="lvCtxBarColorBtn" class="lv-ctx-btn" style="display:none;" onclick="ctxToggleBarColor()"><span>Ganti Warna (Abu / Hitam)</span><span>◐</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxRotate(45)"><span>Putar +45°</span><span>↻</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxRotate(90)"><span>Putar +90°</span><span>⟳</span></button>
@@ -696,20 +830,37 @@
 const LV_STORAGE_KEY = 'buyle_eo_layout_v4';
 
 const LV_TYPES = {
-    stage:     { label: 'Panggung Rigging',  wm: 14, hm: 8,   bg: '#18181b', color: '#ffffff' },
-    foh:       { label: 'FOH Audio/Light',   wm: 6,  hm: 4,   bg: '#475569', color: '#ffffff' },
-    backstage: { label: 'Tenda Backstage',   wm: 12, hm: 5,   bg: '#f1f5f9', color: '#0f172a' },
-    tenda:     { label: 'Tenda Sarnafil',    wm: 5,  hm: 5,   bg: '#ffffff', color: '#0f172a' },
-    standing:  { label: 'Area Festival',     wm: 26, hm: 15,  bg: '#dcfce7', color: '#166534' },
-    seat:      { label: 'Blok Kursi VIP',    wm: 7.5,hm: 5.2, bg: '#dbeafe', color: '#1e40af', seatCols: 10, seatRows: 5, seatAisle: true },
-    booth:     { label: 'Booth Sponsor',     wm: 4,  hm: 3,   bg: '#fef3c7', color: '#92400e' },
-    gate:      { label: 'Gate Check-In QR',  wm: 10, hm: 3,   bg: '#1eb349', color: '#ffffff' },
-    mushola:   { label: 'Mushola',           wm: 6,  hm: 5,   bg: '#d1fae5', color: '#065f46' },
-    pmi:       { label: 'Pos PMI / Medis',   wm: 5,  hm: 5,   bg: '#fee2e2', color: '#991b1b' },
-    damkar:    { label: 'Unit Damkar',       wm: 8,  hm: 3.5, bg: '#dc2626', color: '#ffffff' },
-    toilet:    { label: 'Toilet Portabel',   wm: 6,  hm: 2.5, bg: '#e0f2fe', color: '#0369a1' },
-    barikade:  { label: 'Barikade Mojo',     wm: 14, hm: 1.2, bg: '#18181b', color: '#ffffff', colorVariant: 'black' },
-    exit:      { label: 'Pintu Darurat',     wm: 5,  hm: 2,   bg: '#ffedd5', color: '#c2410c' }
+    stage:          { label: 'Panggung Rigging',     wm: 14, hm: 8,   bg: '#18181b', color: '#ffffff', ledScale: 58, ledHScale: 62, ledOnImag: true },
+    foh:            { label: 'FOH Audio/Light',      wm: 6,  hm: 4,   bg: '#475569', color: '#ffffff' },
+    backstage:      { label: 'Tenda Backstage',      wm: 12, hm: 5,   bg: '#f1f5f9', color: '#0f172a' },
+    greenroom:      { label: 'Green Room / Artis',   wm: 8,  hm: 4.5, bg: '#f3e8ff', color: '#6b21a8' },
+    area_vip:       { label: 'Area VIP Lounge',      wm: 10, hm: 6,   bg: '#fef3c7', color: '#92400e' },
+    tenda:          { label: 'Tenda Sarnafil',       wm: 5,  hm: 5,   bg: '#ffffff', color: '#0f172a' },
+    standing:       { label: 'Area Festival',        wm: 26, hm: 15,  bg: '#dcfce7', color: '#166534' },
+    seat:           { label: 'Blok Kursi VIP',       wm: 7.5,hm: 5.2, bg: '#dbeafe', color: '#1e40af', seatCols: 10, seatRows: 5, seatAisle: true },
+    difabel:        { label: 'Area Difabel',         wm: 6,  hm: 4,   bg: '#e0f2fe', color: '#0369a1' },
+    booth:          { label: 'Booth Sponsor',        wm: 4,  hm: 3,   bg: '#fef3c7', color: '#92400e' },
+    foodcourt:      { label: 'Food Court / F&B',     wm: 12, hm: 5,   bg: '#ffedd5', color: '#c2410c' },
+    merch:          { label: 'Booth Merchandise',    wm: 6,  hm: 4,   bg: '#ede9fe', color: '#5b21b6' },
+    loket:          { label: 'Loket Tiket',          wm: 8,  hm: 3.5, bg: '#ccfbf1', color: '#0f766e' },
+    gate:           { label: 'Gate Masuk QR',        wm: 10, hm: 3,   bg: '#1eb349', color: '#ffffff' },
+    gate_vip:       { label: 'Gate VIP / Artis',     wm: 8,  hm: 3,   bg: '#d97706', color: '#ffffff' },
+    parkir:         { label: 'Area Parkir',          wm: 16, hm: 10,  bg: '#e2e8f0', color: '#334155' },
+    titik_kumpul:   { label: 'Titik Kumpul Evakuasi',wm: 8,  hm: 8,   bg: '#bbf7d0', color: '#14532d' },
+    jalur_evakuasi: { label: 'Jalur Evakuasi',       wm: 12, hm: 3,   bg: '#22c55e', color: '#ffffff' },
+    posko:          { label: 'Posko Panitia',        wm: 8,  hm: 4.5, bg: '#dbeafe', color: '#1e3a8a' },
+    keamanan:       { label: 'Pos Keamanan',         wm: 5,  hm: 4,   bg: '#cbd5e1', color: '#0f172a' },
+    informasi:      { label: 'Pos Informasi',        wm: 5,  hm: 4,   bg: '#dbeafe', color: '#1d4ed8' },
+    mushola:        { label: 'Mushola',              wm: 6,  hm: 5,   bg: '#d1fae5', color: '#065f46' },
+    pmi:            { label: 'Pos PMI / Medis',      wm: 5,  hm: 5,   bg: '#fee2e2', color: '#991b1b' },
+    damkar:         { label: 'Unit Damkar',          wm: 8,  hm: 3.5, bg: '#dc2626', color: '#ffffff' },
+    toilet:         { label: 'Toilet Portabel',      wm: 6,  hm: 2.5, bg: '#e0f2fe', color: '#0369a1' },
+    barikade:       { label: 'Barikade Mojo',        wm: 14, hm: 1.2, bg: '#18181b', color: '#ffffff', colorVariant: 'black' },
+    atm:            { label: 'ATM Center',           wm: 5,  hm: 3,   bg: '#e0f2fe', color: '#075985' },
+    charging:       { label: 'Charging Station',     wm: 4,  hm: 3,   bg: '#dcfce7', color: '#15803d' },
+    smoking:        { label: 'Smoking Area',         wm: 5,  hm: 4,   bg: '#f1f5f9', color: '#475569' },
+    genset:         { label: 'Area Genset',          wm: 6,  hm: 3.5, bg: '#fef08a', color: '#854d0e' },
+    exit:           { label: 'Pintu Darurat',        wm: 5,  hm: 2,   bg: '#ffedd5', color: '#c2410c' }
 };
 
 const JX_DEFAULT_FLOORS = {
@@ -797,6 +948,18 @@ let lvUndoStack = [];
 let lvClipboardItem = null;
 const lvBarricadeTexCache = {};
 let lvStageLedTexCache = null;
+const lvStageCustomTexCache = {};
+let lvFohConsoleTexCache = null;
+const lvFacilityTexCache = {};
+
+function filterPaletteCat(cat, btnEl) {
+    document.querySelectorAll('.lv-pal-tab').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    document.querySelectorAll('#lvPaletteStrip .lv-add-btn').forEach(btn => {
+        const show = (cat === 'all' || btn.dataset.cat === cat);
+        btn.classList.toggle('lv-pal-hidden', !show);
+    });
+}
 
 // Street-View / Avatar Walk + Jump + Sitting State
 let lv3dCamMode = 'orbit'; // 'orbit' | 'third' | 'first'
@@ -929,6 +1092,10 @@ function addLayoutEl(typeKey) {
         newItem.seatAisle = true;
     } else if (typeKey === 'barikade') {
         newItem.colorVariant = t.colorVariant || 'black';
+    } else if (typeKey === 'stage') {
+        newItem.ledScale = t.ledScale || 58;
+        newItem.ledHScale = t.ledHScale || 62;
+        newItem.ledOnImag = true;
     }
     lvState.items.push(newItem);
     selectedId = id;
@@ -982,6 +1149,101 @@ function renderInspector() {
             barCfg.style.display = 'none';
         }
     }
+
+    const ledCfg = document.getElementById('lvStageLedConfig');
+    if (ledCfg) {
+        if (item.type === 'stage') {
+            ledCfg.style.display = 'block';
+            const hasPhoto = !!item.ledPhoto;
+            const prevImg = document.getElementById('insLedPreviewImg');
+            const badge = document.getElementById('insLedWebpBadge');
+            const rst = document.getElementById('insLedResetBtn');
+            if (prevImg) { prevImg.style.display = hasPhoto ? 'block' : 'none'; if (hasPhoto) prevImg.src = item.ledPhoto; }
+            if (badge) { badge.textContent = hasPhoto ? 'Custom WebP Aktif' : 'Default EQ'; badge.className = 'eo-badge ' + (hasPhoto ? 'eo-badge-green' : 'eo-badge-slate'); }
+            if (rst) rst.style.display = hasPhoto ? 'inline-block' : 'none';
+            const sc = Number(item.ledScale || 58), hs = Number(item.ledHScale || 62);
+            document.getElementById('insLedScale').value = sc;
+            document.getElementById('insLedScaleVal').textContent = sc + '%';
+            document.getElementById('insLedHScale').value = hs;
+            document.getElementById('insLedHVal').textContent = hs + '%';
+            document.getElementById('insLedOnImag').checked = (item.ledOnImag !== false);
+        } else {
+            ledCfg.style.display = 'none';
+        }
+    }
+}
+
+function triggerLedUpload() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    const inp = document.getElementById('insLedFile');
+    if (inp) { inp.value = ''; inp.click(); }
+}
+
+function handleLedPhotoUpload(input) {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    const file = input && input.files && input.files[0];
+    const item = lvState.items.find(el => el.id === selectedId && el.type === 'stage');
+    if (!file || !item) return;
+
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+            const maxW = 1024, maxH = 576;
+            let tw = img.width, th = img.height;
+            const ratio = Math.min(maxW / tw, maxH / th, 1);
+            tw = Math.max(64, Math.round(tw * ratio));
+            th = Math.max(64, Math.round(th * ratio));
+
+            const c = document.createElement('canvas');
+            c.width = tw; c.height = th;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, tw, th);
+
+            let webpUrl = c.toDataURL('image/webp', 0.84);
+            if (!webpUrl || webpUrl.indexOf('data:image/webp') !== 0) {
+                webpUrl = c.toDataURL('image/jpeg', 0.82);
+            }
+            pushLvHistory();
+            item.ledPhoto = webpUrl;
+            renderInspector();
+            renderLayoutCanvas(false);
+            if (window.eoShowToast) window.eoShowToast('Foto LED dikonversi ke WebP & diterapkan');
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearStageLedPhoto() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    const item = lvState.items.find(el => el.id === selectedId && el.type === 'stage');
+    if (!item) return;
+    pushLvHistory();
+    delete item.ledPhoto;
+    renderInspector();
+    renderLayoutCanvas(false);
+    if (window.eoShowToast) window.eoShowToast('Layar LED kembali ke animasi default');
+}
+
+function updateStageLedOpts(key, val) {
+    if (lvCanvasLocked) { warnLvLocked(); renderInspector(); return; }
+    const item = lvState.items.find(el => el.id === selectedId && el.type === 'stage');
+    if (!item) return;
+    const now = Date.now();
+    if (now - lastEditHistTs > 600) { pushLvHistory(); lastEditHistTs = now; }
+    if (key === 'ledScale') {
+        item.ledScale = Number(val) || 58;
+        document.getElementById('insLedScaleVal').textContent = item.ledScale + '%';
+    } else if (key === 'ledHScale') {
+        item.ledHScale = Number(val) || 62;
+        document.getElementById('insLedHVal').textContent = item.ledHScale + '%';
+    } else if (key === 'ledOnImag') {
+        item.ledOnImag = !!val;
+    }
+    renderLayoutCanvas(false);
 }
 
 function setBarricadeColor(variant) {
@@ -1185,7 +1447,7 @@ function syncLvLockUi() {
     if (hudSvg) hudSvg.innerHTML = lvCanvasLocked ? lockPath : unlockPath;
     if (canvas) canvas.classList.toggle('is-locked', lvCanvasLocked);
 
-    ['insLabel', 'insWm', 'insHm', 'insXm', 'insYm', 'insRot', 'insSeatCols', 'insSeatRows', 'insSeatAisle', 'insBarGrey', 'insBarBlack', 'lvRoomW', 'lvRoomH'].forEach(id => {
+    ['insLabel', 'insWm', 'insHm', 'insXm', 'insYm', 'insRot', 'insSeatCols', 'insSeatRows', 'insSeatAisle', 'insBarGrey', 'insBarBlack', 'insLedUploadBtn', 'insLedResetBtn', 'insLedScale', 'insLedHScale', 'insLedOnImag', 'lvRoomW', 'lvRoomH'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = lvCanvasLocked || (lvState.venue === 'jx_expo' && (id === 'lvRoomW' || id === 'lvRoomH'));
     });
@@ -1378,6 +1640,8 @@ function showLvContextMenu(clientX, clientY, item) {
     document.getElementById('lvCtxTitle').textContent = item.label;
     document.getElementById('lvCtxSub').textContent = `${wTxt}×${hTxt}m · Rotasi ${item.rot || 0}°`;
     document.getElementById('lvCtxSitBtn').style.display = (item.type === 'seat') ? 'flex' : 'none';
+    const ctxLedBtn = document.getElementById('lvCtxLedBtn');
+    if (ctxLedBtn) ctxLedBtn.style.display = (item.type === 'stage') ? 'flex' : 'none';
     const ctxBarBtn = document.getElementById('lvCtxBarColorBtn');
     if (ctxBarBtn) ctxBarBtn.style.display = (item.type === 'barikade') ? 'flex' : 'none';
 
@@ -1408,6 +1672,7 @@ function ctxSitInBlock() {
 function ctxRotate(deg) { hideLvContextMenu(); rotateSelectedEl(deg); }
 function ctxCopy() { hideLvContextMenu(); copySelectedEl(); }
 function ctxDuplicate() { hideLvContextMenu(); duplicateSelectedEl(); }
+function ctxUploadStageLed() { hideLvContextMenu(); triggerLedUpload(); }
 function ctxToggleBarColor() {
     hideLvContextMenu();
     const item = lvState.items.find(el => el.id === selectedId && el.type === 'barikade');
@@ -1569,6 +1834,8 @@ function toggleLvHdMode() {
         delete lvBarricadeTexCache[k];
     });
     if (lvStageLedTexCache) { lvStageLedTexCache.dispose(); lvStageLedTexCache = null; }
+    if (lvFohConsoleTexCache) { lvFohConsoleTexCache.dispose(); lvFohConsoleTexCache = null; }
+    Object.keys(lvFacilityTexCache).forEach(k => { if (lvFacilityTexCache[k]) lvFacilityTexCache[k].dispose(); delete lvFacilityTexCache[k]; });
     if (lv3dStage) {
         lv3dStage.setHdMode(lvHdMode);
         if (lvCurrentMode === '3d') renderLayout3d();
@@ -2315,12 +2582,88 @@ function buildJxJatimExpo3d(THREE, rw, rh) {
     hallFloor.receiveShadow = true;
     jxGrp.add(hallFloor);
 
-    const permStage = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.35, 36), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    permStage.position.set(ox + 5.75, 0.675, oz + 65);
-    permStage.castShadow = true;
-    jxGrp.add(permStage);
+    // HD Upgraded Permanent Stage Hall B (36m x 5.5m, facing +X into Hall B)
+    const permStageGrp = new THREE.Group();
+    const psAniso = (lv3dStage && lv3dStage.getMaxAnisotropy) ? lv3dStage.getMaxAnisotropy() : 4;
+    const psDeckMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.78 });
+    const psSkirtMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.9 });
+    const psTrimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.25 });
+    const psTrussMat = new THREE.MeshStandardMaterial({ color: 0xd4d8e0, metalness: 0.72, roughness: 0.28 });
+
+    const psDeck = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.22, 36), psDeckMat);
+    psDeck.position.set(0, 1.24, 0); psDeck.castShadow = true; psDeck.receiveShadow = true; permStageGrp.add(psDeck);
+    const psSkirt = new THREE.Mesh(new THREE.BoxGeometry(5.35, 1.13, 35.85), psSkirtMat);
+    psSkirt.position.set(0, 0.565, 0); psSkirt.castShadow = true; permStageGrp.add(psSkirt);
+    const psNosing = new THREE.Mesh(new THREE.BoxGeometry(5.56, 0.08, 36.06), psTrimMat);
+    psNosing.position.set(0, 1.18, 0); permStageGrp.add(psNosing);
+
+    // Dual wing stairs (north & south)
+    [-16.2, 16.2].forEach(sz => {
+        for (let s = 0; s < 4; s++) {
+            const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 1.4), psTrimMat);
+            st.position.set(3.25 - s * 0.2, 0.25 + s * 0.28, sz);
+            permStageGrp.add(st);
+        }
+    });
+
+    // Proscenium truss portal & rear wall
+    const psRigY = 7.4;
+    [[-2.4, -17], [2.4, -17], [-2.4, 17], [2.4, 17], [2.4, -7], [2.4, 7]].forEach(p => {
+        addBoxTrussSpan(THREE, permStageGrp, p[0], 1.35, p[1], p[0], psRigY, p[1], 0.44, psTrussMat, lvHdMode);
+    });
+    addBoxTrussSpan(THREE, permStageGrp, 2.4, psRigY, -17, 2.4, psRigY, 17, 0.44, psTrussMat, lvHdMode);
+    addBoxTrussSpan(THREE, permStageGrp, -2.4, psRigY, -17, -2.4, psRigY, 17, 0.44, psTrussMat, lvHdMode);
+    const psBackWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5.6, 35), psSkirtMat);
+    psBackWall.position.set(-2.55, 1.35 + 2.8, 0); permStageGrp.add(psBackWall);
+
+    // Hall B Giant Main LED Backdrop + Twin Wing IMAG Screens facing +X
+    const psCustomStage = (lvState.items || []).find(it => it.type === 'stage' && it.ledPhoto);
+    const psLedTex = psCustomStage ? getCustomWebpLedTexture(THREE, psCustomStage.ledPhoto, psAniso) : getStageLedTexture(THREE, psAniso);
+    const psLedMat = new THREE.MeshStandardMaterial({
+        map: psLedTex, emissive: 0xffffff, emissiveMap: psLedTex, emissiveIntensity: 0.72, roughness: 0.25
+    });
+    const psMainLedFrame = new THREE.Mesh(new THREE.BoxGeometry(0.24, 4.4, 14.4), psDeckMat);
+    psMainLedFrame.position.set(-2.15, 1.35 + 2.6, 0); permStageGrp.add(psMainLedFrame);
+    const psMainLed = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.0), psLedMat);
+    psMainLed.rotation.y = Math.PI / 2;
+    psMainLed.position.set(-2.01, 1.35 + 2.6, 0); permStageGrp.add(psMainLed);
+
+    [-11.5, 11.5].forEach(iz => {
+        const imF = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 4.4), psDeckMat);
+        imF.position.set(-1.6, 1.35 + 2.5, iz); permStageGrp.add(imF);
+        const imS = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.2), psLedMat);
+        imS.rotation.y = Math.PI / 2;
+        imS.position.set(-1.48, 1.35 + 2.5, iz); permStageGrp.add(imS);
+    });
+
+    // Flown Line Array PA speakers & subwoofers on front corners
+    const psCabGeo = new THREE.BoxGeometry(0.65, 0.35, 1.0);
+    const psSpkMat = new THREE.MeshStandardMaterial({ color: 0x27272a });
+    [-16.2, 16.2].forEach(pz2 => {
+        for (let a = 0; a < (lvHdMode ? 6 : 4); a++) {
+            const c = new THREE.Mesh(psCabGeo, psSpkMat);
+            c.position.set(2.5 + a * 0.04, psRigY - 0.55 - a * 0.38, pz2);
+            c.rotation.z = -a * 0.07;
+            permStageGrp.add(c);
+        }
+        const sub = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.2, 1.5), psSkirtMat);
+        sub.position.set(2.85, 0.6, pz2); permStageGrp.add(sub);
+    });
+
+    if (lvHdMode) {
+        for (let li = 0; li < 8; li++) {
+            const lz = -13 + (li / 7) * 26;
+            const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.32), psDeckMat);
+            lamp.position.set(2.2, psRigY - 0.35, lz);
+            permStageGrp.add(lamp);
+        }
+    }
+
+    permStageGrp.position.set(ox + 5.75, 0, oz + 65);
+    jxGrp.add(permStageGrp);
+
     const psSprite = buyleMakeTextSprite('PERMANENT STAGE', '320 m² (Hall B)', '#1e3a8a', '#ffffff', 6.4, 1.9);
-    psSprite.position.set(ox + 5.75, 3.2, oz + 65);
+    psSprite.position.set(ox + 5.75, 8.6, oz + 65);
     psSprite.userData.isInfoSprite = true;
     psSprite.visible = lvShow3dLabels;
     jxGrp.add(psSprite);
@@ -2551,6 +2894,223 @@ function build3dMojoBarricade(THREE, iw, id, variant, maxAniso) {
 
 let cachedChairSpawner = null;
 
+function getCustomWebpLedTexture(THREE, dataUrl, maxAniso) {
+    const key = dataUrl + '_' + (maxAniso || 4);
+    if (lvStageCustomTexCache[key]) return lvStageCustomTexCache[key];
+
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 288;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, 512, 288);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = maxAniso || 4;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+
+    const img = new Image();
+    img.onload = function () {
+        c.width = Math.min(1280, img.width || 1024);
+        c.height = Math.min(720, img.height || 576);
+        const cx = c.getContext('2d');
+        cx.imageSmoothingEnabled = true;
+        cx.imageSmoothingQuality = 'high';
+        cx.drawImage(img, 0, 0, c.width, c.height);
+        tex.needsUpdate = true;
+        if (lv3dStage) lv3dStage.renderOnce();
+    };
+    img.src = dataUrl;
+
+    lvStageCustomTexCache[key] = tex;
+    return tex;
+}
+
+function getFohConsoleTexture(THREE, maxAniso) {
+    if (lvFohConsoleTexCache) return lvFohConsoleTexCache;
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 512;
+    const ctx = c.getContext('2d');
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Top 2 tilted touchscreen monitor graphics inside mixer
+    [120, 550].forEach((sx, idx) => {
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(sx, 28, 350, 150);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+        ctx.strokeRect(sx, 28, 350, 150);
+        for (let b = 0; b < 16; b++) {
+            const h = 30 + ((b * 19 + idx * 41) % 95);
+            ctx.fillStyle = b % 4 === 0 ? '#b4e33d' : (b % 2 === 0 ? '#38bdf8' : '#22c55e');
+            ctx.fillRect(sx + 18 + b * 20, 165 - h, 12, h);
+        }
+    });
+
+    // 24 Channel Faders + Scribble Strips + Rotary EQ Pots
+    for (let ch = 0; ch < 24; ch++) {
+        const fx = 34 + ch * 40;
+        // Color scribble LCD strip
+        ctx.fillStyle = ch < 8 ? '#38bdf8' : (ch < 16 ? '#4ade80' : '#f59e0b');
+        ctx.fillRect(fx, 210, 28, 18);
+        // Encoder pots
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath(); ctx.arc(fx + 14, 248, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx + 14, 274, 8, 0, Math.PI * 2); ctx.fill();
+        // Fader slot & knob
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(fx + 10, 300, 8, 165);
+        const knobY = 320 + ((ch * 29) % 110);
+        ctx.fillStyle = ch >= 20 ? '#ef4444' : '#e2e8f0';
+        ctx.fillRect(fx + 3, knobY, 22, 16);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = maxAniso || 4;
+    tex.needsUpdate = true;
+    lvFohConsoleTexCache = tex;
+    return tex;
+}
+
+function getFacilityPatternTexture(THREE, kind, maxAniso) {
+    const key = kind + '_' + (maxAniso || 2);
+    if (lvFacilityTexCache[key]) return lvFacilityTexCache[key];
+
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+
+    if (kind === 'parkir') {
+        ctx.fillStyle = '#475569'; ctx.fillRect(0, 0, 512, 512);
+        // Crisp asphalt speckles
+        ctx.fillStyle = 'rgba(15,23,42,0.18)';
+        for (let i = 0; i < 450; i++) ctx.fillRect((i * 73) % 512, (i * 137) % 512, 3, 3);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 8;
+        for (let x = 64; x <= 448; x += 96) {
+            ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, 195); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, 317); ctx.lineTo(x, 492); ctx.stroke();
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 248, 512, 16);
+    } else if (kind === 'titik_kumpul') {
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 18;
+        ctx.strokeRect(18, 18, 476, 476);
+        ctx.beginPath(); ctx.arc(256, 256, 95, 0, Math.PI * 2); ctx.stroke();
+        // Four inward evacuation arrows
+        ctx.fillStyle = '#ffffff';
+        [[256, 55, 0], [457, 256, Math.PI / 2], [256, 457, Math.PI], [55, 256, -Math.PI / 2]].forEach(a => {
+            ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(a[2]);
+            ctx.beginPath(); ctx.moveTo(0, 75); ctx.lineTo(-28, 25); ctx.lineTo(-10, 25); ctx.lineTo(-10, -25); ctx.lineTo(10, -25); ctx.lineTo(10, 25); ctx.lineTo(28, 25); ctx.closePath(); ctx.fill();
+            ctx.restore();
+        });
+    } else if (kind === 'jalur_evakuasi') {
+        ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 12, 512, 22); ctx.fillRect(0, 478, 512, 22);
+        for (let cx = 65; cx <= 450; cx += 130) {
+            ctx.beginPath();
+            ctx.moveTo(cx + 45, 256); ctx.lineTo(cx - 25, 136); ctx.lineTo(cx + 15, 136);
+            ctx.lineTo(cx + 85, 256); ctx.lineTo(cx + 15, 376); ctx.lineTo(cx - 25, 376);
+            ctx.closePath(); ctx.fill();
+        }
+    } else if (kind === 'difabel') {
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 22;
+        ctx.strokeRect(20, 20, 472, 472);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(245, 130, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(235, 175); ctx.lineTo(235, 290); ctx.lineTo(340, 290); ctx.lineTo(375, 385); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(235, 225); ctx.lineTo(325, 225); ctx.stroke();
+        ctx.beginPath(); ctx.arc(225, 320, 88, 0.2 * Math.PI, 1.45 * Math.PI); ctx.stroke();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = maxAniso || 4;
+    tex.needsUpdate = true;
+    lvFacilityTexCache[key] = tex;
+    return tex;
+}
+
+function build3dFohBooth(THREE, iw, id, isHd, maxAniso) {
+    const grp = new THREE.Group();
+    const platH = 0.78;
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.45 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.75, roughness: 0.25 });
+    const hazardMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.7 });
+
+    // Modular elevated FOH riser platform + yellow safety hazard rim + rear access step
+    const base = new THREE.Mesh(new THREE.BoxGeometry(iw, platH - 0.1, id), metalMat);
+    base.position.set(0, (platH - 0.1) / 2, 0); base.castShadow = true; base.receiveShadow = true; grp.add(base);
+    const topDeck = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.04, 0.1, id + 0.04), deckMat);
+    topDeck.position.set(0, platH - 0.05, 0); topDeck.receiveShadow = true; grp.add(topDeck);
+    const hazStripe = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.08, 0.09, id + 0.08), hazardMat);
+    hazStripe.position.set(0, platH - 0.12, 0); grp.add(hazStripe);
+
+    // Rear access step
+    const step = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.4, iw * 0.35), 0.38, 0.55), trimMat);
+    step.position.set(0, 0.19, id / 2 + 0.27); grp.add(step);
+
+    // Perimeter pipe safety guardrails (Left, Right, Rear, and Open Front)
+    const railH = 0.95;
+    const postGeo = new THREE.CylinderGeometry(0.03, 0.03, railH, 8);
+    [[-iw/2 + 0.1, -id/2 + 0.1], [iw/2 - 0.1, -id/2 + 0.1], [-iw/2 + 0.1, id/2 - 0.1], [iw/2 - 0.1, id/2 - 0.1]].forEach(p => {
+        const post = new THREE.Mesh(postGeo, trimMat);
+        post.position.set(p[0], platH + railH / 2, p[1]); grp.add(post);
+    });
+    const rL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, id - 0.2), trimMat); rL.position.set(-iw/2 + 0.1, platH + railH, 0); grp.add(rL);
+    const rR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, id - 0.2), trimMat); rR.position.set(iw/2 - 0.1, platH + railH, 0); grp.add(rR);
+    const rB = new THREE.Mesh(new THREE.BoxGeometry(iw - 0.2, 0.04, 0.04), trimMat); rB.position.set(0, platH + railH, id/2 - 0.1); grp.add(rB);
+
+    // Sarnafil FOH White Canopy Tent overhead
+    const fohTent = build3dSarnafilTent(THREE, iw, id, 2.7, 1.35, 0xffffff, false);
+    fohTent.position.y = platH; grp.add(fohTent);
+
+    // Dual Sound & DMX Lighting Mixing Desk facing stage (-Z)
+    const deskW = Math.min(iw * 0.72, 4.4);
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(deskW, 0.88, 0.95), darkMat);
+    desk.position.set(0, platH + 0.44, -id * 0.12); desk.castShadow = true; grp.add(desk);
+
+    const mixTex = getFohConsoleTexture(THREE, maxAniso);
+    const mixMat = new THREE.MeshStandardMaterial({ map: mixTex, emissive: 0xffffff, emissiveMap: mixTex, emissiveIntensity: 0.42, roughness: 0.3 });
+    const audioConsole = new THREE.Mesh(new THREE.BoxGeometry(deskW * 0.56, 0.14, 0.75), mixMat);
+    audioConsole.position.set(-deskW * 0.18, platH + 0.94, -id * 0.12);
+    audioConsole.rotation.x = 0.22; grp.add(audioConsole);
+
+    // DMX Lighting Console right beside Audio Mixer
+    const dmxScreen = new THREE.Mesh(new THREE.BoxGeometry(deskW * 0.34, 0.26, 0.58), mixMat);
+    dmxScreen.position.set(deskW * 0.28, platH + 0.97, -id * 0.12);
+    dmxScreen.rotation.x = 0.28; grp.add(dmxScreen);
+
+    // Twin Studio Nearfield Monitors + Outboard Processing Flightcase + 2 Engineer Stools
+    const spkMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.4 });
+    [-deskW * 0.48, deskW * 0.48].forEach(sx => {
+        const spk = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.28), spkMat);
+        spk.position.set(sx, platH + 1.09, -id * 0.14); grp.add(spk);
+    });
+    const rack = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.65), metalMat);
+    rack.position.set(-deskW * 0.42, platH + 0.375, id * 0.18); grp.add(rack);
+
+    if (isHd) {
+        [-deskW * 0.2, deskW * 0.22].forEach(cx2 => {
+            const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 10), metalMat);
+            seat.position.set(cx2, platH + 0.62, id * 0.18); grp.add(seat);
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.16, 0.62, 8), trimMat);
+            stem.position.set(cx2, platH + 0.31, id * 0.18); grp.add(stem);
+        });
+        // Roof front follow-spot / work lamps
+        [-iw * 0.25, iw * 0.25].forEach(lx => {
+            const fSpot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.45, 8), darkMat);
+            fSpot.rotation.x = Math.PI / 2.4;
+            fSpot.position.set(lx, platH + 2.55, -id * 0.42); grp.add(fSpot);
+        });
+    }
+
+    return { grp, topY: platH + 4.35 };
+}
+
 function getStageLedTexture(THREE, maxAniso) {
     if (lvStageLedTexCache) return lvStageLedTexCache;
     const c = document.createElement('canvas');
@@ -2657,7 +3217,7 @@ function addBoxTrussSpan(THREE, parent, x1, y1, z1, x2, y2, z2, size, trussMat, 
     parent.add(grp);
 }
 
-function build3dRiggingStage(THREE, iw, id, isHd, maxAniso) {
+function build3dRiggingStage(THREE, iw, id, isHd, maxAniso, item) {
     const stg = new THREE.Group();
     const deckH = 1.4, rigH = Math.max(5.8, Math.min(8.2, iw * 0.45));
     const trussMat = new THREE.MeshStandardMaterial({ color: 0xd4d8e0, metalness: 0.72, roughness: 0.28 });
@@ -2703,7 +3263,7 @@ function build3dRiggingStage(THREE, iw, id, isHd, maxAniso) {
     addBoxTrussSpan(THREE, stg, px, roofY, -pz, px, roofY, pz, tSize, trussMat, isHd);   // Right truss
     addBoxTrussSpan(THREE, stg, -px, roofY - 0.05, 0, px, roofY - 0.05, 0, tSize * 0.8, trussMat, isHd); // Mid lighting truss
 
-    // Pitched / Peaked Concert Roof Canopy + Black Backstage Scrim Curtain
+    // Pitched / Peaked Concert Roof Canopy + Black Backstage Scrim Curtain (solid opaque divider)
     const ridgeH = 1.05;
     const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.6, 0.22, id + 0.5), roofMat);
     roofPanel.position.set(0, roofY + 0.35, 0); roofPanel.castShadow = true; stg.add(roofPanel);
@@ -2711,27 +3271,33 @@ function build3dRiggingStage(THREE, iw, id, isHd, maxAniso) {
     roofPeak.position.set(0, roofY + 0.65, 0); stg.add(roofPeak);
     const frontValance = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.6, 0.58, 0.12), skirtMat);
     frontValance.position.set(0, roofY + 0.18, pz + 0.28); stg.add(frontValance);
-    const backScrim = new THREE.Mesh(new THREE.BoxGeometry(iw - 0.8, rigH * 0.9, 0.08), skirtMat);
-    backScrim.position.set(0, deckH + rigH * 0.45, -pz + 0.12); stg.add(backScrim);
+    const backScrim = new THREE.Mesh(new THREE.BoxGeometry(iw - 0.7, rigH * 0.94, 0.12), skirtMat);
+    backScrim.position.set(0, deckH + rigH * 0.47, -pz + 0.08); stg.add(backScrim);
 
-    // Center Main LED Videotron + Twin Side IMAG LED Screens
-    const ledTex = getStageLedTexture(THREE, maxAniso);
+    // Center Main LED Videotron (supports custom auto-WebP upload & custom dimensions) + Wing IMAG
+    const customUrl = item && item.ledPhoto;
+    const ledTex = customUrl ? getCustomWebpLedTexture(THREE, customUrl, maxAniso) : getStageLedTexture(THREE, maxAniso);
     const ledMat = new THREE.MeshStandardMaterial({
-        map: ledTex, emissive: 0xffffff, emissiveMap: ledTex, emissiveIntensity: 0.72, roughness: 0.25
+        map: ledTex, emissive: 0xffffff, emissiveMap: ledTex, emissiveIntensity: customUrl ? 0.65 : 0.72, roughness: 0.25
     });
-    const ledW = iw * 0.56, ledH = rigH * 0.62;
-    const ledFrame = new THREE.Mesh(new THREE.BoxGeometry(ledW + 0.26, ledH + 0.26, 0.24), deckMat);
-    ledFrame.position.set(0, deckH + ledH * 0.5 + 0.65, -pz + 0.35); stg.add(ledFrame);
+    const ledPctW = Math.max(0.35, Math.min(0.88, Number((item && item.ledScale) || 58) / 100));
+    const ledPctH = Math.max(0.35, Math.min(0.85, Number((item && item.ledHScale) || 62) / 100));
+    const ledW = iw * ledPctW, ledH = rigH * ledPctH;
+    const ledFrame = new THREE.Mesh(new THREE.BoxGeometry(ledW + 0.26, ledH + 0.26, 0.22), deckMat);
+    ledFrame.position.set(0, deckH + ledH * 0.5 + 0.6, -pz + 0.32); stg.add(ledFrame);
     const ledScreen = new THREE.Mesh(new THREE.PlaneGeometry(ledW, ledH), ledMat);
-    ledScreen.position.set(0, deckH + ledH * 0.5 + 0.65, -pz + 0.49); stg.add(ledScreen);
+    ledScreen.position.set(0, deckH + ledH * 0.5 + 0.6, -pz + 0.45); stg.add(ledScreen);
 
     if (iw >= 9) {
         const imagW = Math.min(2.2, iw * 0.14), imagH = rigH * 0.5;
-        [-iw * 0.38, iw * 0.38].forEach(ix => {
+        const imagMat = (item && item.ledOnImag === false)
+            ? new THREE.MeshStandardMaterial({ map: getStageLedTexture(THREE, maxAniso), emissive: 0xffffff, emissiveMap: getStageLedTexture(THREE, maxAniso), emissiveIntensity: 0.72, roughness: 0.25 })
+            : ledMat;
+        [-iw * 0.39, iw * 0.39].forEach(ix => {
             const imFrame = new THREE.Mesh(new THREE.BoxGeometry(imagW + 0.16, imagH + 0.16, 0.18), deckMat);
-            imFrame.position.set(ix, deckH + imagH * 0.5 + 0.8, -pz * 0.3); stg.add(imFrame);
-            const imFace = new THREE.Mesh(new THREE.PlaneGeometry(imagW, imagH), ledMat);
-            imFace.position.set(ix, deckH + imagH * 0.5 + 0.8, -pz * 0.3 + 0.1); stg.add(imFace);
+            imFrame.position.set(ix, deckH + imagH * 0.5 + 0.8, -pz * 0.25); stg.add(imFrame);
+            const imFace = new THREE.Mesh(new THREE.PlaneGeometry(imagW, imagH), imagMat);
+            imFace.position.set(ix, deckH + imagH * 0.5 + 0.8, -pz * 0.25 + 0.1); stg.add(imFace);
         });
     }
 
@@ -2748,20 +3314,19 @@ function build3dRiggingStage(THREE, iw, id, isHd, maxAniso) {
             cab.castShadow = true;
             stg.add(cab);
         }
-        // Ground-stacked twin subwoofers beside stage front
         const sub = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 0.9), skirtMat);
         sub.position.set(lx, 0.575, pz + 0.15); sub.castShadow = true; stg.add(sub);
     });
 
-    // Overhead Moving-Head Stage Lights (+ HD Beams, Drum Riser & Floor Wedge Monitors)
+    // Overhead Moving-Head Stage Lights (kept forward of IMAG screens cleanly)
     const lightCount = isHd ? 7 : 5;
     const lampBodyGeo = new THREE.BoxGeometry(0.28, 0.34, 0.28);
     const lensMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.9 });
-    const coneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.08, depthWrite: false });
-    const beamConeGeo = new THREE.ConeGeometry(0.95, rigH * 0.82, 10, 1, true);
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.055, depthWrite: false });
+    const beamConeGeo = new THREE.ConeGeometry(0.75, rigH * 0.72, 10, 1, true);
 
     for (let li = 0; li < lightCount; li++) {
-        const lx = -px * 0.78 + (li / (lightCount - 1)) * (px * 1.56);
+        const lx = -px * 0.74 + (li / (lightCount - 1)) * (px * 1.48);
         const fix = new THREE.Mesh(lampBodyGeo, deckMat);
         fix.position.set(lx, roofY - 0.34, pz - 0.15);
         stg.add(fix);
@@ -2770,14 +3335,13 @@ function build3dRiggingStage(THREE, iw, id, isHd, maxAniso) {
         stg.add(lens);
         if (isHd) {
             const beam = new THREE.Mesh(beamConeGeo, coneMat);
-            beam.position.set(lx, deckH + rigH * 0.45, pz - 0.55);
-            beam.rotation.x = -0.18;
+            beam.position.set(lx, deckH + rigH * 0.5, pz - 0.45);
+            beam.rotation.x = -0.15;
             stg.add(beam);
         }
     }
 
     if (isHd) {
-        // Raised Center Drum / DJ Riser + Front Wedge Monitors + Mic Stands
         const riser = new THREE.Mesh(new THREE.BoxGeometry(Math.min(3.0, iw * 0.26), 0.42, Math.min(2.2, id * 0.32)), spkMat);
         riser.position.set(0, deckH + 0.21, -pz * 0.28); riser.castShadow = true; stg.add(riser);
         const wedgeGeo = new THREE.BoxGeometry(0.58, 0.28, 0.42);
@@ -2806,23 +3370,16 @@ function buildElement3dMesh(THREE, item, rw, rh, floorY, registerChairs = true) 
     let topY = 2.0;
     const objGroup = new THREE.Group();
 
+    const aniso = (lv3dStage && lv3dStage.getMaxAnisotropy) ? lv3dStage.getMaxAnisotropy() : 4;
     if (item.type === 'stage') {
-        const aniso = (lv3dStage && lv3dStage.getMaxAnisotropy) ? lv3dStage.getMaxAnisotropy() : 4;
-        const builtStage = build3dRiggingStage(THREE, iw, id, lvHdMode, aniso);
+        const builtStage = build3dRiggingStage(THREE, iw, id, lvHdMode, aniso, item);
         objGroup.add(builtStage.stg);
         topY = builtStage.topY;
 
     } else if (item.type === 'foh') {
-        const platH = 0.65;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, platH, id), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        deck.position.set(0, platH / 2, 0); deck.castShadow = true; objGroup.add(deck);
-        const fohTent = build3dSarnafilTent(THREE, iw, id, 2.6, 1.3, 0xffffff, false);
-        fohTent.position.y = platH; objGroup.add(fohTent);
-        const table = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.68, 0.9, id * 0.32), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-        table.position.set(0, platH + 0.45, -id * 0.15); objGroup.add(table);
-        const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.55, 0.25, id * 0.22), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
-        consoleBox.position.set(0, platH + 0.98, -id * 0.15); objGroup.add(consoleBox);
-        topY = platH + 4.2;
+        const builtFoh = build3dFohBooth(THREE, iw, id, lvHdMode, aniso);
+        objGroup.add(builtFoh.grp);
+        topY = builtFoh.topY;
 
     } else if (item.type === 'tenda') {
         objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.5, 1.6, 0xffffff, false));
@@ -2879,14 +3436,301 @@ function buildElement3dMesh(THREE, item, rw, rh, floorY, registerChairs = true) 
         counter.position.set(0, 0.48, id * 0.32); objGroup.add(counter);
         topY = 3.7;
 
-    } else if (item.type === 'gate') {
-        const gMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
-        const pilGeo = new THREE.BoxGeometry(0.75, 2.9, Math.min(1.2, id));
-        const p1 = new THREE.Mesh(pilGeo, gMat); p1.position.set(-iw/2 + 0.45, 1.45, 0);
-        const p2 = new THREE.Mesh(pilGeo, gMat); p2.position.set(iw/2 - 0.45, 1.45, 0);
-        const header = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.75, Math.min(1.2, id)), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-        header.position.set(0, 3.1, 0); objGroup.add(p1, p2, header);
+    } else if (item.type === 'gate' || item.type === 'gate_vip') {
+        const isVipGate = (item.type === 'gate_vip');
+        const gCol = isVipGate ? 0xd97706 : 0x16a34a;
+        const gMat = new THREE.MeshStandardMaterial({ color: gCol, roughness: 0.42, metalness: isVipGate ? 0.45 : 0.15 });
+        const trussM = new THREE.MeshStandardMaterial({ color: isVipGate ? 0xfbbf24 : 0xd4d8e0, metalness: 0.72, roughness: 0.28 });
+        const darkM = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.6 });
+        const pilGeo = new THREE.BoxGeometry(0.68, 3.0, Math.min(1.1, id));
+        const p1 = new THREE.Mesh(pilGeo, gMat); p1.position.set(-iw/2 + 0.4, 1.5, 0); p1.castShadow = true;
+        const p2 = new THREE.Mesh(pilGeo, gMat); p2.position.set(iw/2 - 0.4, 1.5, 0); p2.castShadow = true;
+        const header = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.78, Math.min(1.15, id)), darkM);
+        header.position.set(0, 3.2, 0); header.castShadow = true; objGroup.add(p1, p2, header);
+
+        // VIP Red Carpet OR Scanner Turnstile Pedestals
+        if (isVipGate) {
+            const vipCarpet = new THREE.Mesh(new THREE.BoxGeometry(iw - 1.2, 0.03, id + 2.2), new THREE.MeshStandardMaterial({ color: 0xb91c1c, polygonOffset: true, polygonOffsetFactor: -1 }));
+            vipCarpet.position.set(0, 0.065, 0); objGroup.add(vipCarpet);
+        }
+        const lanes = Math.max(2, Math.min(6, Math.floor((iw - 1.2) / 1.4)));
+        for (let l = 0; l < lanes; l++) {
+            const lx = -iw/2 + 1.0 + (lanes === 1 ? 0 : (l / (lanes - 1)) * (iw - 2.0));
+            const ped = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.02, 0.55), isVipGate ? trussM : darkM);
+            ped.position.set(lx, 0.51, 0); objGroup.add(ped);
+            if (lvHdMode) {
+                const scr = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.14), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: isVipGate ? 0xf59e0b : 0x22c55e, emissiveIntensity: 0.8 }));
+                scr.position.set(lx, 1.06, 0.15); objGroup.add(scr);
+            }
+        }
+        topY = 4.0;
+
+    } else if (item.type === 'loket') {
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.5 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(iw, 2.55, id * 0.72), trimMat);
+        body.position.set(0, 1.275, -id * 0.1); body.castShadow = true; objGroup.add(body);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.35, 0.38, id + 0.25), bodyMat);
+        roof.position.set(0, 2.74, 0); roof.castShadow = true; objGroup.add(roof);
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.1, 0.12, 0.52), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+        counter.position.set(0, 1.02, id * 0.26); objGroup.add(counter);
+
+        const winCount = Math.max(2, Math.min(6, Math.floor(iw / 1.45)));
+        for (let w = 0; w < winCount; w++) {
+            const wx = -iw/2 + 0.85 + (w / Math.max(1, winCount - 1)) * Math.max(0, iw - 1.7);
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.9, 0.08), glassMat);
+            win.position.set(wx, 1.62, id * 0.26); objGroup.add(win);
+            if (lvHdMode) {
+                const mon = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.6 }));
+                mon.position.set(wx, 1.22, id * 0.18); objGroup.add(mon);
+            }
+        }
+        topY = 3.5;
+
+    } else if (item.type === 'parkir') {
+        const pTex = getFacilityPatternTexture(THREE, 'parkir', aniso);
+        const slab = new THREE.Mesh(
+            new THREE.BoxGeometry(iw, 0.03, id),
+            new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 })
+        );
+        slab.position.set(0, 0.065, 0); slab.receiveShadow = true; objGroup.add(slab);
+        if (lvHdMode) {
+            const carCols = [0xe2e8f0, 0x334155, 0x1d4ed8, 0xdc2626, 0x0f172a];
+            const spots = Math.min(6, Math.max(2, Math.floor(iw / 3.2)));
+            for (let s = 0; s < spots; s++) {
+                if (s % 2 === 1 && spots > 3) continue; // realistic empty gaps
+                const sx = -iw/2 + 1.8 + s * (iw / spots);
+                const carCol = new THREE.MeshStandardMaterial({ color: carCols[s % carCols.length], roughness: 0.4 });
+                const chas = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.65, 3.6), carCol);
+                chas.position.set(sx, 0.45, -id * 0.26); chas.castShadow = true; objGroup.add(chas);
+                const cab = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 1.85), carCol);
+                cab.position.set(sx, 1.0, -id * 0.26); objGroup.add(cab);
+            }
+        }
+        topY = 1.6;
+
+    } else if (item.type === 'titik_kumpul') {
+        const tkTex = getFacilityPatternTexture(THREE, 'titik_kumpul', aniso);
+        const pad = new THREE.Mesh(
+            new THREE.BoxGeometry(iw, 0.03, id),
+            new THREE.MeshStandardMaterial({ map: tkTex, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 })
+        );
+        pad.position.set(0, 0.08, 0); pad.receiveShadow = true; objGroup.add(pad);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6 }));
+        pole.position.set(0, 1.7, 0); objGroup.add(pole);
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.12), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+        sign.position.set(0, 3.3, 0); sign.castShadow = true; objGroup.add(sign);
+        topY = 4.1;
+
+    } else if (item.type === 'jalur_evakuasi') {
+        const evTex = getFacilityPatternTexture(THREE, 'jalur_evakuasi', aniso);
+        const lane = new THREE.Mesh(
+            new THREE.BoxGeometry(iw, 0.03, id),
+            new THREE.MeshStandardMaterial({ map: evTex, roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -2 })
+        );
+        lane.position.set(0, 0.085, 0); lane.receiveShadow = true; objGroup.add(lane);
+        if (lvHdMode) {
+            const bolMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.35 });
+            const cnt = Math.max(2, Math.min(8, Math.floor(iw / 2.2)));
+            for (let b = 0; b < cnt; b++) {
+                const bx = -iw/2 + 0.6 + (b / Math.max(1, cnt - 1)) * Math.max(0, iw - 1.2);
+                const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.75, 8), bolMat);
+                b1.position.set(bx, 0.38, -id/2 + 0.15); objGroup.add(b1);
+                const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.75, 8), bolMat);
+                b2.position.set(bx, 0.38, id/2 - 0.15); objGroup.add(b2);
+            }
+        }
+        topY = 1.4;
+
+    } else if (item.type === 'posko') {
+        const wallM = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+        const trimM = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.45 });
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.94, 2.75, id * 0.9), wallM);
+        cab.position.set(0, 1.38, 0); cab.castShadow = true; cab.receiveShadow = true; objGroup.add(cab);
+        const fasc = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.2, 0.48, id + 0.2), trimM);
+        fasc.position.set(0, 2.85, 0); objGroup.add(fasc);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.62, 0.95, 0.1), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 }));
+        win.position.set(0, 1.55, id * 0.45 + 0.02); objGroup.add(win);
+        if (lvHdMode) {
+            const ac = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, 0.35), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+            ac.position.set(iw * 0.48, 2.0, 0); objGroup.add(ac);
+            const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.4, 6), trimM);
+            ant.position.set(-iw * 0.38, 3.6, 0); objGroup.add(ant);
+        }
+        topY = 3.7;
+
+    } else if (item.type === 'foodcourt') {
+        const stalls = Math.max(2, Math.min(5, Math.floor(iw / 2.8)));
+        const sw = (iw - 0.4) / stalls;
+        const awnCols = [0xea580c, 0xf59e0b, 0x16a34a, 0xdc2626, 0x0284c7];
+        for (let s = 0; s < stalls; s++) {
+            const sx = -iw/2 + 0.2 + (s + 0.5) * sw;
+            const body = new THREE.Mesh(new THREE.BoxGeometry(sw * 0.9, 2.35, id * 0.55), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+            body.position.set(sx, 1.18, -id * 0.18); body.castShadow = true; objGroup.add(body);
+            const awn = new THREE.Mesh(new THREE.BoxGeometry(sw * 0.96, 0.16, id * 0.45), new THREE.MeshStandardMaterial({ color: awnCols[s % awnCols.length] }));
+            awn.position.set(sx, 2.25, id * 0.08); awn.rotation.x = 0.24; objGroup.add(awn);
+            const cntr = new THREE.Mesh(new THREE.BoxGeometry(sw * 0.88, 0.92, 0.45), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+            cntr.position.set(sx, 0.46, id * 0.12); objGroup.add(cntr);
+            if (lvHdMode) {
+                const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.74, 10), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+                tbl.position.set(sx, 0.37, id * 0.38); objGroup.add(tbl);
+            }
+        }
+        topY = 3.1;
+
+    } else if (item.type === 'area_vip') {
+        const vipCarpet = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.18, id), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.85 }));
+        vipCarpet.position.set(0, 0.1, 0); vipCarpet.receiveShadow = true; objGroup.add(vipCarpet);
+        const goldM = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.25 });
+        const sofaM = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.08, 0.06, id + 0.08), goldM);
+        trim.position.set(0, 0.19, 0); objGroup.add(trim);
+        const lounges = Math.max(1, Math.min(4, Math.floor(iw / 3.4)));
+        for (let l = 0; l < lounges; l++) {
+            const lx = -iw/2 + (l + 0.5) * (iw / lounges);
+            const sf = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.75, 0.85), sofaM);
+            sf.position.set(lx, 0.56, -id * 0.18); sf.castShadow = true; objGroup.add(sf);
+            const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.38, 0.52, 12), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+            tbl.position.set(lx, 0.44, id * 0.16); objGroup.add(tbl);
+        }
+        if (lvHdMode) {
+            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.8, 1.3, 0xfef3c7, false));
+        }
+        topY = lvHdMode ? 4.4 : 2.2;
+
+    } else if (item.type === 'greenroom') {
+        const cabM = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.55 });
+        const woodM = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 });
+        const glassM = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.15 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(iw, 2.8, id * 0.86), cabM);
+        body.position.set(0, 1.45, -id * 0.05); body.castShadow = true; objGroup.add(body);
+        const porch = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.2, 0.18, id * 0.35), woodM);
+        porch.position.set(0, 0.09, id * 0.36); objGroup.add(porch);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.65, 1.15, 0.1), glassM);
+        win.position.set(0, 1.6, id * 0.38 + 0.02); objGroup.add(win);
+        if (lvHdMode) {
+            const roofAcc = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.9, 0.22, id * 0.72), new THREE.MeshStandardMaterial({ color: 0x9333ea }));
+            roofAcc.position.set(0, 2.95, -id * 0.05); objGroup.add(roofAcc);
+        }
+        topY = 3.5;
+
+    } else if (item.type === 'difabel') {
+        const dfTex = getFacilityPatternTexture(THREE, 'difabel', aniso);
+        const deck = new THREE.Mesh(
+            new THREE.BoxGeometry(iw, 0.32, id),
+            new THREE.MeshStandardMaterial({ map: dfTex, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -1 })
+        );
+        deck.position.set(0, 0.18, 0); deck.receiveShadow = true; deck.castShadow = true; objGroup.add(deck);
+        // Sloped ADA wheelchair ramp on back edge
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(Math.min(2.2, iw * 0.45), 0.16, 1.6), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        ramp.position.set(0, 0.14, id / 2 + 0.75); ramp.rotation.x = 0.18; objGroup.add(ramp);
+        // Front aluminum safety barrier rail
+        const railM = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7 });
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(iw - 0.1, 0.05, 0.05), railM);
+        topBar.position.set(0, 1.15, -id / 2 + 0.08); objGroup.add(topBar);
+        [-iw/2 + 0.15, 0, iw/2 - 0.15].forEach(px2 => {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), railM);
+            p.position.set(px2, 0.7, -id / 2 + 0.08); objGroup.add(p);
+        });
+        topY = 1.9;
+
+    } else if (item.type === 'atm') {
+        const blueM = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.4 });
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(iw, 2.55, id * 0.8), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+        cab.position.set(0, 1.28, -id * 0.08); cab.castShadow = true; objGroup.add(cab);
+        const header = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.15, 0.52, id + 0.15), blueM);
+        header.position.set(0, 2.75, 0); objGroup.add(header);
+        const units = Math.max(2, Math.min(4, Math.floor(iw / 1.2)));
+        for (let a = 0; a < units; a++) {
+            const ax = -iw/2 + 0.7 + (a / Math.max(1, units - 1)) * Math.max(0, iw - 1.4);
+            const mach = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.55, 0.35), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+            mach.position.set(ax, 1.05, id * 0.32); objGroup.add(mach);
+            const scr = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.06), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.8 }));
+            scr.position.set(ax, 1.45, id * 0.5); objGroup.add(scr);
+        }
+        topY = 3.4;
+
+    } else if (item.type === 'charging') {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.12, id), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+        deck.position.set(0, 0.08, 0); objGroup.add(deck);
+        const totem = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.4, iw * 0.42), 2.3, Math.min(1.2, id * 0.42)), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+        totem.position.set(0, 1.18, 0); totem.castShadow = true; objGroup.add(totem);
+        const ledBand = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.46, iw * 0.44), 0.24, Math.min(1.26, id * 0.44)), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.9 }));
+        ledBand.position.set(0, 2.25, 0); objGroup.add(ledBand);
+        if (lvHdMode) {
+            objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.55, 1.1, 0xf0fdf4, false));
+        }
+        topY = lvHdMode ? 3.8 : 2.8;
+
+    } else if (item.type === 'keamanan') {
+        const secMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+        const box = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.72, 2.4, id * 0.72), secMat);
+        box.position.set(0, 1.2, 0); box.castShadow = true; objGroup.add(box);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.74, 0.82, id * 0.74), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2 }));
+        glass.position.set(0, 1.65, 0); objGroup.add(glass);
+        const strobe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.25, 10), new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x3b82f6, emissiveIntensity: 0.95 }));
+        strobe.position.set(0, 2.55, 0); objGroup.add(strobe);
+        if (lvHdMode) {
+            const boom = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.85, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+            boom.position.set(iw * 0.35, 1.0, id * 0.42); objGroup.add(boom);
+        }
+        topY = 3.1;
+
+    } else if (item.type === 'informasi') {
+        const desk = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(iw, id) * 0.42, Math.min(iw, id) * 0.46, 1.05, 16), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+        desk.position.set(0, 0.54, 0); desk.castShadow = true; objGroup.add(desk);
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(iw, id) * 0.46, Math.min(iw, id) * 0.46, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        top.position.set(0, 1.08, 0); objGroup.add(top);
+        const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.2, 0.22), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+        pylon.position.set(0, 1.6, -id * 0.3); objGroup.add(pylon);
+        const iBadge = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.6 }));
+        iBadge.position.set(0, 3.35, -id * 0.3); objGroup.add(iBadge);
         topY = 3.9;
+
+    } else if (item.type === 'merch') {
+        objGroup.add(build3dSarnafilTent(THREE, iw, id, 2.45, 1.15, 0x18181b, false));
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.86, 0.96, 0.65), new THREE.MeshStandardMaterial({ color: 0x7c3aed }));
+        counter.position.set(0, 0.48, id * 0.3); objGroup.add(counter);
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.86, 2.2, 0.14), new THREE.MeshStandardMaterial({ color: 0x27272a }));
+        backWall.position.set(0, 1.1, -id * 0.32); objGroup.add(backWall);
+        if (lvHdMode) {
+            const teeCols = [0xffffff, 0x18181b, 0x1eb349, 0xf59e0b];
+            for (let t = 0; t < 4; t++) {
+                const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.72, 0.08), new THREE.MeshStandardMaterial({ color: teeCols[t] }));
+                shirt.position.set(-iw * 0.3 + t * (iw * 0.2), 1.55, -id * 0.23); objGroup.add(shirt);
+            }
+        }
+        topY = 3.9;
+
+    } else if (item.type === 'smoking') {
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.08, id), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        deck.position.set(0, 0.06, 0); objGroup.add(deck);
+        const woodM = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.75 });
+        const canop = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.12, id), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        canop.position.set(0, 2.55, 0); canop.castShadow = true; objGroup.add(canop);
+        [[-iw/2+0.15,-id/2+0.15],[iw/2-0.15,-id/2+0.15],[-iw/2+0.15,id/2-0.15],[iw/2-0.15,id/2-0.15]].forEach(p => {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.55, 0.12), woodM);
+            post.position.set(p[0], 1.28, p[1]); objGroup.add(post);
+        });
+        const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.95, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 }));
+        bin.position.set(0, 0.52, 0); objGroup.add(bin);
+        topY = 3.0;
+
+    } else if (item.type === 'genset') {
+        const gMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45, metalness: 0.25 });
+        const darkM = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+        const box = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.88, 2.15, id * 0.84), gMat);
+        box.position.set(0, 1.15, 0); box.castShadow = true; objGroup.add(box);
+        const louver = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.55, 1.1, id * 0.86), darkM);
+        louver.position.set(0, 1.15, 0); objGroup.add(louver);
+        const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.2, 8), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8 }));
+        exhaust.position.set(-iw * 0.3, 2.75, 0); objGroup.add(exhaust);
+        if (lvHdMode) {
+            const cableRamp = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 1.4), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+            cableRamp.position.set(iw * 0.42, 0.05, id * 0.5); objGroup.add(cableRamp);
+        }
+        topY = 3.5;
 
     } else if (item.type === 'seat') {
         if (!cachedChairSpawner) cachedChairSpawner = makeFuturaChairParts(THREE);
