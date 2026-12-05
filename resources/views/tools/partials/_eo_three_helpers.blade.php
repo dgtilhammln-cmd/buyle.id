@@ -83,6 +83,43 @@
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
     .eo-3d-reset-btn:hover { border-color: #18181b; background: #ffffff; }
+    .eo-3d-stage:fullscreen,
+    .eo-3d-stage:-webkit-full-screen,
+    .eo-3d-stage.is-fs-fallback {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 99999 !important;
+        border-radius: 0 !important;
+        border: none !important;
+    }
+    .eo-3d-fs-close {
+        display: none;
+        pointer-events: auto;
+        background: #dc2626;
+        color: #ffffff;
+        border: none;
+        border-radius: 999px;
+        padding: 0.34rem 0.85rem;
+        font-size: 0.74rem;
+        font-weight: 700;
+        font-family: 'Montserrat', sans-serif;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+    }
+    .eo-3d-stage:fullscreen .eo-3d-fs-close,
+    .eo-3d-stage:-webkit-full-screen .eo-3d-fs-close,
+    .eo-3d-stage.is-fs-fallback .eo-3d-fs-close {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+    .eo-3d-stage:fullscreen .eo-3d-fs-open,
+    .eo-3d-stage:-webkit-full-screen .eo-3d-fs-open,
+    .eo-3d-stage.is-fs-fallback .eo-3d-fs-open {
+        display: none;
+    }
     .eo-3d-loading {
         position: absolute;
         inset: 0;
@@ -132,7 +169,7 @@ window.buyleCreateThreeStage = function (containerEl, camPos) {
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0xf4f7fb);
 
-    var camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+    var camera = new THREE.PerspectiveCamera(48, w / h, 0.35, 900);
     var initPos = camPos || [24, 22, 28];
     camera.position.set(initPos[0], initPos[1], initPos[2]);
 
