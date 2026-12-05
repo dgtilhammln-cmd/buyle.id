@@ -248,6 +248,71 @@
     }
     .lv-walk-btn:active { background: #1eb349; }
 
+    /* Lock Badge & State */
+    .lv-lock-btn.locked {
+        background: #fef2f2 !important;
+        color: #dc2626 !important;
+        border-color: #fca5a5 !important;
+    }
+    .lv-canvas.is-locked .lv-item {
+        cursor: pointer;
+    }
+
+    /* Blender / Meshy AI Orientation & Transform Gizmo (Bottom Right) */
+    .lv-3d-gizmo-wrap {
+        position: absolute;
+        bottom: 0.75rem;
+        right: 0.75rem;
+        z-index: 9;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.45rem;
+        pointer-events: none;
+    }
+    .lv-gizmo-actions {
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 0.22rem 0.45rem;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+        pointer-events: auto;
+    }
+    .lv-gizmo-actions.show { display: inline-flex; }
+    .lv-gizmo-mini-btn {
+        border: none;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.22rem 0.48rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font-family: 'Montserrat', sans-serif;
+    }
+    .lv-gizmo-mini-btn:hover { background: #18181b; color: #b4e33d; }
+    .lv-3d-gizmo-ball {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        pointer-events: auto;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+    }
+    .lv-3d-gizmo-ball:active { cursor: grabbing; }
+    .lv-3d-gizmo-ball canvas {
+        width: 96px;
+        height: 96px;
+        display: block;
+        border-radius: 50%;
+    }
+
     .lv-floor-tabs {
         display: none;
         align-items: center;
@@ -393,15 +458,25 @@
                         <span id="lvDimBadge" class="eo-badge eo-badge-slate">50m × 40m (2.000 m&sup2;)</span>
                         <span id="lvCanvasHint" style="font-size:0.74rem; color:#64748b; font-weight:600;">Seret atau klik kanan elemen</span>
                     </div>
-                    <div class="eo-mode-switch no-print" role="tablist" aria-label="Mode 2D atau 3D">
-                        <button type="button" id="lvBtn2d" class="eo-mode-btn active" onclick="setLayoutMode('2d')">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-                            <span>Mode 2D</span>
+                    <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;" class="no-print">
+                        <button type="button" id="lvUndoBtn" class="eo-btn-preset" onclick="undoLayoutAction()" title="Undo perubahan terakhir (Ctrl+Z)" style="display:inline-flex; align-items:center; gap:0.28rem;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                            <span>Undo</span>
                         </button>
-                        <button type="button" id="lvBtn3d" class="eo-mode-btn" onclick="setLayoutMode('3d')">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                            <span>Mode 3D</span>
+                        <button type="button" id="lvLockBtn" class="eo-btn-preset lv-lock-btn" onclick="toggleLvLock()" title="Kunci elemen agar tidak tergeser saat klik/lihat" style="display:inline-flex; align-items:center; gap:0.3rem;">
+                            <svg id="lvLockSvg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                            <span id="lvLockTxt">Buka Kunci</span>
                         </button>
+                        <div class="eo-mode-switch" role="tablist" aria-label="Mode 2D atau 3D">
+                            <button type="button" id="lvBtn2d" class="eo-mode-btn active" onclick="setLayoutMode('2d')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                                <span>Mode 2D</span>
+                            </button>
+                            <button type="button" id="lvBtn3d" class="eo-mode-btn" onclick="setLayoutMode('3d')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                <span>Mode 3D</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -432,6 +507,10 @@
                         <span id="lv3dHudTip" class="eo-3d-tip">Seret objek • Klik kanan menu cepat • Putar kamera di lantai</span>
                         <div style="display:flex; gap:0.38rem; flex-wrap:wrap; pointer-events:auto;">
                             <button type="button" id="lvSitBtn" class="eo-3d-reset-btn" style="display:none; background:#1eb349; color:#fff; border-color:#16a34a;" onclick="toggleSitNearestChair()">Duduk Kursi (F)</button>
+                            <button type="button" id="lvHudLockBtn" class="eo-3d-reset-btn lv-lock-btn" onclick="toggleLvLock()" title="Kunci elemen agar aman tidak tergeser" style="display:inline-flex; align-items:center; gap:0.25rem;">
+                                <svg id="lvHudLockSvg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                                <span id="lvHudLockTxt">Kunci</span>
+                            </button>
                             <button type="button" id="lvHudEyeBtn" class="eo-3d-reset-btn is-active-eye" onclick="toggleLvLabels()" title="Tampilkan / Sembunyikan Shape & Label" style="display:inline-flex; align-items:center; gap:0.28rem;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 <span id="lvHudEyeTxt">Label</span>
@@ -452,6 +531,17 @@
                         <button type="button" class="lv-walk-btn" data-dir="left" title="Kiri (A)">◀</button>
                         <button type="button" class="lv-walk-btn" data-dir="back" title="Mundur (S)">▼</button>
                         <button type="button" class="lv-walk-btn" data-dir="right" title="Kanan (D)">▶</button>
+                    </div>
+                    <div id="lv3dGizmoWrap" class="lv-3d-gizmo-wrap" aria-label="Orientasi & Rotasi 3D">
+                        <div id="lvGizmoActions" class="lv-gizmo-actions">
+                            <span id="lvGizmoSelName" style="font-size:0.66rem; font-weight:800; color:#475569; max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Elemen</span>
+                            <button type="button" class="lv-gizmo-mini-btn" onclick="rotateSelectedEl(-15)" title="Putar -15°">↺15°</button>
+                            <button type="button" class="lv-gizmo-mini-btn" onclick="rotateSelectedEl(15)" title="Putar +15°">↻15°</button>
+                            <button type="button" class="lv-gizmo-mini-btn" onclick="rotateSelectedEl(90)" title="Putar +90°">90°</button>
+                        </div>
+                        <div id="lv3dGizmoBall" class="lv-3d-gizmo-ball" title="Seret untuk putar pandangan • Klik X / Y / Z untuk snap sudut">
+                            <canvas id="lv3dGizmo" width="192" height="192"></canvas>
+                        </div>
                     </div>
                     <div id="lv3dLoading" class="eo-3d-loading" style="display:none;">Memuat Simulasi Venue 3D...</div>
                 </div>
@@ -567,6 +657,7 @@
         <button type="button" id="lvCtxBarColorBtn" class="lv-ctx-btn" style="display:none;" onclick="ctxToggleBarColor()"><span>Ganti Warna (Abu / Hitam)</span><span>◐</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxRotate(45)"><span>Putar +45°</span><span>↻</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxRotate(90)"><span>Putar +90°</span><span>⟳</span></button>
+        <button type="button" class="lv-ctx-btn" onclick="ctxCopy()"><span>Salin (Ctrl+C)</span><span>⎘</span></button>
         <button type="button" class="lv-ctx-btn" onclick="ctxDuplicate()"><span>Duplikat</span><span>⧉</span></button>
         <button type="button" class="lv-ctx-btn danger" onclick="ctxDelete()"><span>Hapus</span><span>✕</span></button>
     </div>
@@ -701,7 +792,11 @@ let lv3dGroupMap = {};
 let lv3dChairs = []; // Interactive chairs list for sitting
 let lvShow3dLabels = true;
 let lvHdMode = (typeof localStorage !== 'undefined' && localStorage.getItem('buyle_eo_layout_hd') === '1');
+let lvCanvasLocked = (typeof localStorage !== 'undefined' && localStorage.getItem('buyle_eo_layout_locked') === '1');
+let lvUndoStack = [];
+let lvClipboardItem = null;
 const lvBarricadeTexCache = {};
+let lvStageLedTexCache = null;
 
 // Street-View / Avatar Walk + Jump + Sitting State
 let lv3dCamMode = 'orbit'; // 'orbit' | 'third' | 'first'
@@ -730,14 +825,16 @@ function saveLvState() {
 }
 
 function onVenueChange(val) {
+    pushLvHistory();
     if (val === 'jx_expo') {
-        loadLayoutPreset('jx_expo');
+        loadLayoutPreset('jx_expo', true);
     } else {
-        loadLayoutPreset('konser');
+        loadLayoutPreset('konser', true);
     }
 }
 
-function loadLayoutPreset(key) {
+function loadLayoutPreset(key, skipHistory) {
+    if (!skipHistory) pushLvHistory();
     lvState = JSON.parse(JSON.stringify(LV_PRESETS[key] || LV_PRESETS.konser));
     selectedId = null;
     syncLvInputs();
@@ -763,6 +860,8 @@ function switchJxFloor(floorNum) {
 }
 
 function clearLayoutItems() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    pushLvHistory();
     lvState.items = [];
     selectedId = null;
     renderLayoutCanvas();
@@ -795,7 +894,9 @@ function syncLvInputs() {
 }
 
 function updateRoomSize() {
+    if (lvCanvasLocked) { warnLvLocked(); syncLvInputs(); return; }
     if (lvState.venue === 'jx_expo') return;
+    pushLvHistory();
     lvState.roomW = Math.max(6, Math.min(200, Number(document.getElementById('lvRoomW').value) || 50));
     lvState.roomH = Math.max(6, Math.min(200, Number(document.getElementById('lvRoomH').value) || 40));
     lvState.items.forEach(item => {
@@ -809,8 +910,10 @@ function updateRoomSize() {
 }
 
 function addLayoutEl(typeKey) {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
     const t = LV_TYPES[typeKey];
     if (!t) return;
+    pushLvHistory();
     const wm = Math.min(t.wm, lvState.roomW);
     const hm = Math.min(t.hm, lvState.roomH);
     const id = Date.now() + Math.floor(Math.random() * 100);
@@ -836,6 +939,7 @@ function renderInspector() {
     const item = lvState.items.find(el => el.id === selectedId);
     const emptyMsg = document.getElementById('lvEmptyInspect');
     const form = document.getElementById('lvInspectForm');
+    syncGizmoActions();
     if (!item) {
         emptyMsg.style.display = 'block';
         form.style.display = 'none';
@@ -881,8 +985,10 @@ function renderInspector() {
 }
 
 function setBarricadeColor(variant) {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
     const item = lvState.items.find(el => el.id === selectedId && el.type === 'barikade');
     if (!item) return;
+    pushLvHistory();
     item.colorVariant = (variant === 'grey') ? 'grey' : 'black';
     document.getElementById('insBarGrey').classList.toggle('active', item.colorVariant === 'grey');
     document.getElementById('insBarBlack').classList.toggle('active', item.colorVariant === 'black');
@@ -890,8 +996,10 @@ function setBarricadeColor(variant) {
 }
 
 function updateSeatGrid() {
+    if (lvCanvasLocked) { warnLvLocked(); renderInspector(); return; }
     const item = lvState.items.find(el => el.id === selectedId && el.type === 'seat');
     if (!item) return;
+    pushLvHistory();
     const cols = Math.max(1, Math.min(60, parseInt(document.getElementById('insSeatCols').value, 10) || 1));
     const rows = Math.max(1, Math.min(50, parseInt(document.getElementById('insSeatRows').value, 10) || 1));
     const aisle = !!document.getElementById('insSeatAisle').checked;
@@ -912,9 +1020,13 @@ function updateSeatGrid() {
     renderLayoutCanvas(false);
 }
 
+let lastEditHistTs = 0;
 function updateSelectedEl(field, val) {
+    if (lvCanvasLocked) { warnLvLocked(); renderInspector(); return; }
     const item = lvState.items.find(el => el.id === selectedId);
     if (!item) return;
+    const now = Date.now();
+    if (now - lastEditHistTs > 600) { pushLvHistory(); lastEditHistTs = now; }
     if (field === 'label') {
         item.label = val;
     } else if (field === 'wm') {
@@ -941,17 +1053,21 @@ function updateSelectedEl(field, val) {
 }
 
 function rotateSelectedEl(deltaDeg = 90) {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
     const item = lvState.items.find(el => el.id === selectedId);
     if (!item) return;
+    pushLvHistory();
     item.rot = (((Number(item.rot || 0) + deltaDeg) % 360) + 360) % 360;
     renderLayoutCanvas();
 }
 
 function duplicateSelectedEl() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
     const item = lvState.items.find(el => el.id === selectedId);
     if (!item) return;
+    pushLvHistory();
     const copy = Object.assign({}, item, {
-        id: Date.now(),
+        id: Date.now() + Math.floor(Math.random() * 100),
         xm: Math.min(lvState.roomW - item.wm, item.xm + 2),
         ym: Math.min(lvState.roomH - item.hm, item.ym + 2)
     });
@@ -961,9 +1077,122 @@ function duplicateSelectedEl() {
 }
 
 function deleteSelectedEl() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    if (!lvState.items.some(el => el.id === selectedId)) return;
+    pushLvHistory();
     lvState.items = lvState.items.filter(el => el.id !== selectedId);
     selectedId = null;
     renderLayoutCanvas();
+}
+
+// Undo Stack, Clipboard (Ctrl+C / Ctrl+V / Ctrl+X / Ctrl+Z) & Padlock Guard
+function pushLvHistory() {
+    try {
+        const snap = JSON.stringify({
+            venue: lvState.venue,
+            floor: lvState.floor || 1,
+            roomW: lvState.roomW,
+            roomH: lvState.roomH,
+            items: lvState.items,
+            jxFloors: lvState.jxFloors || null
+        });
+        if (lvUndoStack.length && lvUndoStack[lvUndoStack.length - 1] === snap) return;
+        lvUndoStack.push(snap);
+        if (lvUndoStack.length > 40) lvUndoStack.shift();
+    } catch (e) {}
+}
+
+function undoLayoutAction() {
+    if (!lvUndoStack.length) {
+        if (window.eoShowToast) window.eoShowToast('Tidak ada riwayat untuk di-Undo');
+        return;
+    }
+    try {
+        const prev = JSON.parse(lvUndoStack.pop());
+        lvState = prev;
+        if (selectedId && !lvState.items.some(el => el.id === selectedId)) selectedId = null;
+        syncLvInputs();
+        renderLayoutCanvas(true);
+        if (window.eoShowToast) window.eoShowToast('Perubahan dibatalkan (Undo)');
+    } catch (e) {}
+}
+
+function copySelectedEl() {
+    const item = lvState.items.find(el => el.id === selectedId);
+    if (!item) {
+        if (window.eoShowToast) window.eoShowToast('Pilih elemen dulu untuk disalin');
+        return;
+    }
+    lvClipboardItem = JSON.parse(JSON.stringify(item));
+    if (window.eoShowToast) window.eoShowToast(`"${item.label}" disalin (Ctrl+V tempel)`);
+}
+
+function cutSelectedEl() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    const item = lvState.items.find(el => el.id === selectedId);
+    if (!item) return;
+    lvClipboardItem = JSON.parse(JSON.stringify(item));
+    pushLvHistory();
+    lvState.items = lvState.items.filter(el => el.id !== selectedId);
+    selectedId = null;
+    renderLayoutCanvas();
+    if (window.eoShowToast) window.eoShowToast(`"${lvClipboardItem.label}" di-cut (Ctrl+V tempel)`);
+}
+
+function pasteCopiedEl() {
+    if (lvCanvasLocked) { warnLvLocked(); return; }
+    if (!lvClipboardItem) {
+        if (window.eoShowToast) window.eoShowToast('Clipboard kosong (pilih elemen & tekan Ctrl+C)');
+        return;
+    }
+    pushLvHistory();
+    const copy = JSON.parse(JSON.stringify(lvClipboardItem));
+    copy.id = Date.now() + Math.floor(Math.random() * 1000);
+    copy.xm = Math.max(0, Math.min(lvState.roomW - copy.wm, Number((copy.xm + 1.5).toFixed(1))));
+    copy.ym = Math.max(0, Math.min(lvState.roomH - copy.hm, Number((copy.ym + 1.5).toFixed(1))));
+    lvClipboardItem = JSON.parse(JSON.stringify(copy));
+    lvState.items.push(copy);
+    selectedId = copy.id;
+    renderLayoutCanvas();
+    if (window.eoShowToast) window.eoShowToast(`"${copy.label}" ditempel`);
+}
+
+function warnLvLocked() {
+    if (window.eoShowToast) window.eoShowToast('Denah terkunci (klik ikon Gembok untuk membuka edit)');
+}
+
+function syncLvLockUi() {
+    const btn = document.getElementById('lvLockBtn');
+    const txt = document.getElementById('lvLockTxt');
+    const svg = document.getElementById('lvLockSvg');
+    const hudBtn = document.getElementById('lvHudLockBtn');
+    const hudTxt = document.getElementById('lvHudLockTxt');
+    const hudSvg = document.getElementById('lvHudLockSvg');
+    const canvas = document.getElementById('lvCanvas');
+
+    const lockPath = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+    const unlockPath = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+
+    if (btn) btn.classList.toggle('locked', lvCanvasLocked);
+    if (hudBtn) hudBtn.classList.toggle('locked', lvCanvasLocked);
+    if (txt) txt.textContent = lvCanvasLocked ? 'Terkunci' : 'Buka Kunci';
+    if (hudTxt) hudTxt.textContent = lvCanvasLocked ? 'Terkunci' : 'Kunci';
+    if (svg) svg.innerHTML = lvCanvasLocked ? lockPath : unlockPath;
+    if (hudSvg) hudSvg.innerHTML = lvCanvasLocked ? lockPath : unlockPath;
+    if (canvas) canvas.classList.toggle('is-locked', lvCanvasLocked);
+
+    ['insLabel', 'insWm', 'insHm', 'insXm', 'insYm', 'insRot', 'insSeatCols', 'insSeatRows', 'insSeatAisle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = lvCanvasLocked;
+    });
+    syncGizmoActions();
+}
+
+function toggleLvLock() {
+    lvCanvasLocked = !lvCanvasLocked;
+    try { localStorage.setItem('buyle_eo_layout_locked', lvCanvasLocked ? '1' : '0'); } catch (e) {}
+    syncLvLockUi();
+    if (window.eoShowToast) window.eoShowToast(lvCanvasLocked ? 'Gembok aktif: Elemen aman tidak bisa digeser/diubah' : 'Gembok dibuka: Elemen bisa diedit & digeser');
 }
 
 function getJxBlueprintSvg(floorNum) {
@@ -1074,17 +1303,36 @@ function attachDragHandlers(el, item) {
         e.stopPropagation();
         hideLvContextMenu();
         selectedId = item.id;
-        el.setPointerCapture(e.pointerId);
-        const canvas = document.getElementById('lvCanvas');
-        const rect = canvas.getBoundingClientRect();
-        const startX = e.clientX, startY = e.clientY;
-        const origXm = item.xm, origYm = item.ym;
 
         document.querySelectorAll('.lv-item').forEach(node => node.classList.remove('selected'));
         el.classList.add('selected');
         renderInspector();
 
+        if (lvCanvasLocked) {
+            let warned = false;
+            const onLockedMove = function () {
+                if (!warned) { warned = true; warnLvLocked(); }
+            };
+            const onLockedUp = function () {
+                el.removeEventListener('pointermove', onLockedMove);
+                el.removeEventListener('pointerup', onLockedUp);
+                el.removeEventListener('pointercancel', onLockedUp);
+            };
+            el.addEventListener('pointermove', onLockedMove);
+            el.addEventListener('pointerup', onLockedUp);
+            el.addEventListener('pointercancel', onLockedUp);
+            return;
+        }
+
+        el.setPointerCapture(e.pointerId);
+        const canvas = document.getElementById('lvCanvas');
+        const rect = canvas.getBoundingClientRect();
+        const startX = e.clientX, startY = e.clientY;
+        const origXm = item.xm, origYm = item.ym;
+        let pushedHist = false;
+
         function onMove(ev) {
+            if (!pushedHist) { pushLvHistory(); pushedHist = true; }
             const dxM = ((ev.clientX - startX) / rect.width) * lvState.roomW;
             const dyM = ((ev.clientY - startY) / rect.height) * lvState.roomH;
             item.xm = Math.max(0, Math.min(lvState.roomW - item.wm, Math.round((origXm + dxM) * 2) / 2));
@@ -1146,6 +1394,7 @@ function ctxSitInBlock() {
     }
 }
 function ctxRotate(deg) { hideLvContextMenu(); rotateSelectedEl(deg); }
+function ctxCopy() { hideLvContextMenu(); copySelectedEl(); }
 function ctxDuplicate() { hideLvContextMenu(); duplicateSelectedEl(); }
 function ctxToggleBarColor() {
     hideLvContextMenu();
@@ -1202,6 +1451,20 @@ document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
         const stage = document.getElementById('lv3dStage');
         if (stage && stage.classList.contains('is-fs-fallback')) toggleLvFullscreen(false);
+        hideLvContextMenu();
+        return;
+    }
+
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    const isTyping = (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || (document.activeElement && document.activeElement.isContentEditable));
+    if (isTyping) return;
+
+    if (e.ctrlKey || e.metaKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'c') { e.preventDefault(); copySelectedEl(); }
+        else if (k === 'x') { e.preventDefault(); cutSelectedEl(); }
+        else if (k === 'v') { e.preventDefault(); pasteCopiedEl(); }
+        else if (k === 'z') { e.preventDefault(); undoLayoutAction(); }
     }
 });
 
@@ -1228,10 +1491,13 @@ function setLayoutMode(mode) {
                 lv3dStage = buyleCreateThreeStage(container, [d * 0.52, d * 0.55, d * 0.8], { hd: lvHdMode });
                 attach3dInteractions(container);
                 initWalkControls(container);
+                init3dGizmo();
             } else {
                 lv3dStage.setHdMode(lvHdMode);
             }
             syncLv3dToggles();
+            syncGizmoActions();
+            startGizmoLoop();
             renderLayout3d();
             if (lv3dCamMode === 'orbit') resetLayout3dCam();
         });
@@ -1290,6 +1556,7 @@ function toggleLvHdMode() {
         if (lvBarricadeTexCache[k]) lvBarricadeTexCache[k].dispose();
         delete lvBarricadeTexCache[k];
     });
+    if (lvStageLedTexCache) { lvStageLedTexCache.dispose(); lvStageLedTexCache = null; }
     if (lv3dStage) {
         lv3dStage.setHdMode(lvHdMode);
         if (lvCurrentMode === '3d') renderLayout3d();
@@ -1315,6 +1582,7 @@ function set3dCamMode(mode) {
 
     if (!lv3dStage) return;
     lv3dStage.controls.enabled = !isWalk;
+    syncGizmoActions();
 
     // Respect both Eye show/hide toggle AND hide giant ground sprites in first-person eye view
     lv3dStage.group.traverse(o => {
@@ -1623,11 +1891,19 @@ function attach3dInteractions(container) {
         const hit = raycastItems(e.clientX, e.clientY);
         if (!hit) { lv3dStage.controls.enabled = true; return; }
         selectedId = hit.item.id;
-        draggingItem = hit.item;
-        lv3dStage.controls.enabled = false;
         highlight3dSelection();
         renderInspector();
         renderLayoutCanvasDomOnly();
+
+        if (lvCanvasLocked) {
+            // Keep OrbitControls enabled so user can inspect freely without moving items!
+            lv3dStage.controls.enabled = true;
+            return;
+        }
+
+        pushLvHistory();
+        draggingItem = hit.item;
+        lv3dStage.controls.enabled = false;
 
         const floorY = (lvState.venue === 'jx_expo' && (lvState.floor || 1) === 2) ? 5.2 : 0;
         const activePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
@@ -1699,6 +1975,207 @@ function resetLayout3dCam() {
     } else {
         lv3dStage.resetCamera([d * 0.52, d * 0.6, d * 0.85], [0, 1, 0]);
     }
+}
+
+// Blender / Meshy AI 3D Orientation Orb Gizmo (Bottom-Right Corner)
+let lvGizmoLoopId = null;
+let lvGizmoAxisPoints = [];
+let lvGizmoLastKey = '';
+
+function syncGizmoActions() {
+    const bar = document.getElementById('lvGizmoActions');
+    if (!bar) return;
+    const item = lvState.items.find(el => el.id === selectedId);
+    if (item && lvCurrentMode === '3d' && lv3dCamMode === 'orbit' && !lvCanvasLocked) {
+        bar.classList.add('show');
+        const lbl = document.getElementById('lvGizmoSelName');
+        if (lbl) lbl.textContent = item.label;
+    } else {
+        bar.classList.remove('show');
+    }
+}
+
+function snapCameraToAxis(vx, vy, vz) {
+    if (!lv3dStage || !window.THREE) return;
+    if (lv3dCamMode !== 'orbit') {
+        // Adjust Street View facing azimuth cleanly!
+        lvWalk.yaw = Math.atan2(-vx, -vz);
+        lvWalk.pitch = vy > 0.5 ? -0.55 : -0.05;
+        return;
+    }
+    const cam = lv3dStage.camera;
+    const target = lv3dStage.controls.target;
+    const dist = Math.max(12, cam.position.distanceTo(target));
+    // Avoid OrbitControls exact pole gimbal lock when snapping top-down
+    const az = (Math.abs(vy) > 0.9) ? 0.001 : 0;
+    cam.position.set(target.x + vx * dist, target.y + vy * dist, target.z + vz * dist + az);
+    lv3dStage.controls.update();
+}
+
+function draw3dGizmo(forceDraw) {
+    const canvas = document.getElementById('lv3dGizmo');
+    if (!canvas || !lv3dStage || !window.THREE) return;
+    const cam = lv3dStage.camera;
+    const key = cam.quaternion.x.toFixed(3) + ',' + cam.quaternion.y.toFixed(3) + ',' + cam.quaternion.z.toFixed(3) + ',' + cam.quaternion.w.toFixed(3);
+    if (!forceDraw && key === lvGizmoLastKey) return;
+    lvGizmoLastKey = key;
+
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const cx = W / 2, cy = H / 2, R = 74;
+    ctx.clearRect(0, 0, W, H);
+
+    // Soft glass backdrop circle matching Blender/Meshy style
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R + 8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.stroke();
+
+    const invQ = cam.quaternion.clone().invert();
+    const project = (x, y, z) => {
+        const v = new window.THREE.Vector3(x, y, z).applyQuaternion(invQ);
+        return { sx: cx + v.x * R * 0.78, sy: cy - v.y * R * 0.78, z: v.z };
+    };
+
+    // Draw RGB orbital equator rings
+    const drawRing = (ptsFn, color) => {
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            const p = ptsFn(a);
+            const pr = project(p[0], p[1], p[2]);
+            if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+            else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+    };
+    drawRing(a => [Math.cos(a), Math.sin(a), 0], 'rgba(59, 130, 246, 0.65)'); // Z plane blue
+    drawRing(a => [0, Math.cos(a), Math.sin(a)], 'rgba(239, 68, 68, 0.75)');  // X plane red
+    drawRing(a => [Math.cos(a), 0, Math.sin(a)], 'rgba(34, 197, 94, 0.7)');   // Y equator green
+
+    const axes = [
+        { label: 'X',  v: [1, 0, 0],  col: '#ef4444', pos: true },
+        { label: '-X', v: [-1, 0, 0], col: '#fca5a5', pos: false },
+        { label: 'Y',  v: [0, 1, 0],  col: '#16a34a', pos: true },
+        { label: '-Y', v: [0, -1, 0], col: '#86efac', pos: false },
+        { label: 'Z',  v: [0, 0, 1],  col: '#2563eb', pos: true },
+        { label: '-Z', v: [0, 0, -1], col: '#93c5fd', pos: false }
+    ].map(ax => {
+        const p = project(ax.v[0], ax.v[1], ax.v[2]);
+        return Object.assign({}, ax, p);
+    }).sort((a, b) => a.z - b.z);
+
+    lvGizmoAxisPoints = axes;
+
+    // Axis sticks + end handle spheres
+    axes.forEach(ax => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(ax.sx, ax.sy);
+        ctx.strokeStyle = ax.pos ? ax.col : 'rgba(148,163,184,0.45)';
+        ctx.lineWidth = ax.pos ? 3.2 : 1.8;
+        ctx.stroke();
+
+        const dotR = ax.pos ? (ax.z >= 0 ? 15 : 12) : 9;
+        ctx.beginPath();
+        ctx.arc(ax.sx, ax.sy, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = ax.col;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        if (ax.pos) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 15px Montserrat, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(ax.label, ax.sx, ax.sy + 0.5);
+        }
+    });
+
+    // Center pivot dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fill();
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+}
+
+function startGizmoLoop() {
+    if (lvGizmoLoopId) return;
+    function tick() {
+        if (lvCurrentMode !== '3d' || !lv3dStage) { lvGizmoLoopId = null; return; }
+        draw3dGizmo(false);
+        lvGizmoLoopId = requestAnimationFrame(tick);
+    }
+    lvGizmoLoopId = requestAnimationFrame(tick);
+}
+
+function init3dGizmo() {
+    const ball = document.getElementById('lv3dGizmoBall');
+    const canvas = document.getElementById('lv3dGizmo');
+    if (!ball || !canvas) return;
+    let dragging = false, moved = false, lastX = 0, lastY = 0;
+
+    ball.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true; moved = false;
+        lastX = e.clientX; lastY = e.clientY;
+        try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    ball.addEventListener('pointermove', function (e) {
+        if (!dragging || !lv3dStage) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 2) moved = true;
+        lastX = e.clientX; lastY = e.clientY;
+
+        if (lv3dCamMode !== 'orbit') {
+            lvWalk.yaw -= dx * 0.012;
+            lvWalk.pitch = Math.max(-0.9, Math.min(0.8, lvWalk.pitch - dy * 0.009));
+            return;
+        }
+        const cam = lv3dStage.camera;
+        const target = lv3dStage.controls.target;
+        const offset = cam.position.clone().sub(target);
+        const sph = new window.THREE.Spherical().setFromVector3(offset);
+        sph.theta -= dx * 0.014;
+        sph.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, sph.phi - dy * 0.012));
+        offset.setFromSpherical(sph);
+        cam.position.copy(target).add(offset);
+        lv3dStage.controls.update();
+    });
+
+    function onEnd(e) {
+        if (!dragging) return;
+        dragging = false;
+        try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (!moved) {
+            const rect = canvas.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+            const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
+            let best = null, bestDist = 26;
+            lvGizmoAxisPoints.forEach(ax => {
+                const d = Math.hypot(px - ax.sx, py - ax.sy);
+                if (d < bestDist) { bestDist = d; best = ax; }
+            });
+            if (best) snapCameraToAxis(best.v[0], best.v[1], best.v[2]);
+        }
+    }
+    ball.addEventListener('pointerup', onEnd);
+    ball.addEventListener('pointercancel', onEnd);
+    draw3dGizmo(true);
 }
 
 function build3dSarnafilTent(THREE, w, d, wallH, roofH, roofColor, hasWalls, wallColor) {
@@ -2026,6 +2503,252 @@ function build3dMojoBarricade(THREE, iw, id, variant, maxAniso) {
 
 let cachedChairSpawner = null;
 
+function getStageLedTexture(THREE, maxAniso) {
+    if (lvStageLedTexCache) return lvStageLedTexCache;
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 512;
+    const ctx = c.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1024, 512);
+    bg.addColorStop(0, '#09090b');
+    bg.addColorStop(0.5, '#0f172a');
+    bg.addColorStop(1, '#09090b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Stage light rays & graphic eq visual
+    const rays = ctx.createRadialGradient(512, 260, 20, 512, 260, 480);
+    rays.addColorStop(0, 'rgba(30, 179, 73, 0.55)');
+    rays.addColorStop(0.45, 'rgba(56, 189, 248, 0.28)');
+    rays.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = rays;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    const bars = 28;
+    for (let i = 0; i < bars; i++) {
+        const bw = 24;
+        const bx = 90 + i * 31;
+        const bh = 80 + Math.sin(i * 0.55) * 65 + ((i % 3) * 38);
+        const grad = ctx.createLinearGradient(0, 450 - bh, 0, 450);
+        grad.addColorStop(0, '#b4e33d');
+        grad.addColorStop(0.55, '#1eb349');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx, 450 - bh, bw, bh);
+    }
+
+    // Subtle LED pixel cabinet seam lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    for (let gx = 128; gx < 1024; gx += 128) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 512); ctx.stroke(); }
+    for (let gy = 128; gy < 512; gy += 128) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1024, gy); ctx.stroke(); }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = maxAniso || 4;
+    tex.needsUpdate = true;
+    lvStageLedTexCache = tex;
+    return tex;
+}
+
+function addBoxTrussSpan(THREE, parent, x1, y1, z1, x2, y2, z2, size, trussMat, isHd) {
+    const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 0.05) return;
+
+    const grp = new THREE.Group();
+    grp.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+    const dir = new THREE.Vector3(dx, dy, dz).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    grp.quaternion.copy(q);
+
+    if (!isHd) {
+        const core = new THREE.Mesh(new THREE.BoxGeometry(size, len, size), trussMat);
+        core.castShadow = true;
+        grp.add(core);
+        parent.add(grp);
+        return;
+    }
+
+    // Extra-detail 4-chord open lattice aluminum box truss + cross braces
+    const chordR = Math.max(0.024, size * 0.09);
+    const half = size * 0.42;
+    const chordGeo = new THREE.CylinderGeometry(chordR, chordR, len, 6);
+    [[-half, -half], [half, -half], [-half, half], [half, half]].forEach(c => {
+        const post = new THREE.Mesh(chordGeo, trussMat);
+        post.position.set(c[0], 0, c[1]);
+        post.castShadow = true;
+        grp.add(post);
+    });
+
+    const bays = Math.max(2, Math.min(20, Math.round(len / (size * 1.15))));
+    const bayH = len / bays;
+    const rungGeo = new THREE.BoxGeometry(size * 0.88, chordR * 1.3, chordR * 1.3);
+    const diagLen = Math.hypot(size * 0.84, bayH);
+    const diagGeo = new THREE.BoxGeometry(chordR * 1.1, diagLen, chordR * 1.1);
+    const diagAng = Math.atan2(size * 0.84, bayH);
+
+    for (let i = 0; i <= bays; i++) {
+        const yPos = -len / 2 + i * bayH;
+        const rF = new THREE.Mesh(rungGeo, trussMat); rF.position.set(0, yPos, half);
+        const rB = new THREE.Mesh(rungGeo, trussMat); rB.position.set(0, yPos, -half);
+        grp.add(rF, rB);
+        const rL = new THREE.Mesh(rungGeo, trussMat); rL.rotation.y = Math.PI / 2; rL.position.set(-half, yPos, 0);
+        const rR = new THREE.Mesh(rungGeo, trussMat); rR.rotation.y = Math.PI / 2; rR.position.set(half, yPos, 0);
+        grp.add(rL, rR);
+
+        if (i < bays) {
+            const yc = yPos + bayH / 2;
+            const flip = (i % 2 === 0) ? 1 : -1;
+            const dF = new THREE.Mesh(diagGeo, trussMat); dF.position.set(0, yc, half); dF.rotation.z = flip * diagAng;
+            const dB = new THREE.Mesh(diagGeo, trussMat); dB.position.set(0, yc, -half); dB.rotation.z = -flip * diagAng;
+            const dL = new THREE.Mesh(diagGeo, trussMat); dL.position.set(-half, yc, 0); dL.rotation.x = flip * diagAng;
+            const dR = new THREE.Mesh(diagGeo, trussMat); dR.position.set(half, yc, 0); dR.rotation.x = -flip * diagAng;
+            grp.add(dF, dB, dL, dR);
+        }
+    }
+    parent.add(grp);
+}
+
+function build3dRiggingStage(THREE, iw, id, isHd, maxAniso) {
+    const stg = new THREE.Group();
+    const deckH = 1.4, rigH = Math.max(5.8, Math.min(8.2, iw * 0.45));
+    const trussMat = new THREE.MeshStandardMaterial({ color: 0xd4d8e0, metalness: 0.72, roughness: 0.28 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.78 });
+    const skirtMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.9 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.25 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, side: THREE.DoubleSide });
+    const spkMat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.55 });
+
+    // Main deck + pleated lower stage skirt + brushed aluminum front nosing trim
+    const deckTop = new THREE.Mesh(new THREE.BoxGeometry(iw, 0.22, id), deckMat);
+    deckTop.position.set(0, deckH - 0.11, 0); deckTop.castShadow = true; deckTop.receiveShadow = true; stg.add(deckTop);
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(iw - 0.14, deckH - 0.22, id - 0.14), skirtMat);
+    skirt.position.set(0, (deckH - 0.22) / 2, 0); skirt.castShadow = true; stg.add(skirt);
+    const nosing = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.04, 0.08, id + 0.04), trimMat);
+    nosing.position.set(0, deckH - 0.19, 0); stg.add(nosing);
+
+    // Side access staircase with silver safety handrails
+    for (let s = 0; s < 5; s++) {
+        const stepH = deckH * ((s + 1) / 5);
+        const st = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.16, 0.36), trimMat);
+        st.position.set(iw / 2 + 0.68, stepH - 0.08, id * 0.3 - s * 0.38); stg.add(st);
+    }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 2.0), trimMat);
+    rail.position.set(iw / 2 + 1.28, deckH * 0.85, id * 0.08);
+    rail.rotation.x = 0.62; stg.add(rail);
+
+    // 4 Corner Box Truss Towers + Overhang Front Wing Towers
+    const px = iw / 2 - 0.32, pz = id / 2 - 0.32;
+    const tSize = isHd ? 0.48 : 0.42;
+    const roofY = deckH + rigH;
+    [[-px, -pz], [px, -pz], [-px, pz], [px, pz]].forEach(p => {
+        addBoxTrussSpan(THREE, stg, p[0], deckH, p[1], p[0], roofY + 0.25, p[1], tSize, trussMat, isHd);
+        // Base aluminum stabilizer outrigger pad
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.75), trimMat);
+        pad.position.set(p[0], deckH + 0.04, p[1]); stg.add(pad);
+    });
+
+    // Overhead Truss Perimeter + Interior Lighting Truss Bridges
+    addBoxTrussSpan(THREE, stg, -px, roofY, pz, px, roofY, pz, tSize, trussMat, isHd);   // Front truss
+    addBoxTrussSpan(THREE, stg, -px, roofY, -pz, px, roofY, -pz, tSize, trussMat, isHd); // Back truss
+    addBoxTrussSpan(THREE, stg, -px, roofY, -pz, -px, roofY, pz, tSize, trussMat, isHd); // Left truss
+    addBoxTrussSpan(THREE, stg, px, roofY, -pz, px, roofY, pz, tSize, trussMat, isHd);   // Right truss
+    addBoxTrussSpan(THREE, stg, -px, roofY - 0.05, 0, px, roofY - 0.05, 0, tSize * 0.8, trussMat, isHd); // Mid lighting truss
+
+    // Pitched / Peaked Concert Roof Canopy + Black Backstage Scrim Curtain
+    const ridgeH = 1.05;
+    const roofPanel = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.6, 0.22, id + 0.5), roofMat);
+    roofPanel.position.set(0, roofY + 0.35, 0); roofPanel.castShadow = true; stg.add(roofPanel);
+    const roofPeak = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.2, ridgeH * 0.55, id * 0.55), roofMat);
+    roofPeak.position.set(0, roofY + 0.65, 0); stg.add(roofPeak);
+    const frontValance = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.6, 0.58, 0.12), skirtMat);
+    frontValance.position.set(0, roofY + 0.18, pz + 0.28); stg.add(frontValance);
+    const backScrim = new THREE.Mesh(new THREE.BoxGeometry(iw - 0.8, rigH * 0.9, 0.08), skirtMat);
+    backScrim.position.set(0, deckH + rigH * 0.45, -pz + 0.12); stg.add(backScrim);
+
+    // Center Main LED Videotron + Twin Side IMAG LED Screens
+    const ledTex = getStageLedTexture(THREE, maxAniso);
+    const ledMat = new THREE.MeshStandardMaterial({
+        map: ledTex, emissive: 0xffffff, emissiveMap: ledTex, emissiveIntensity: 0.72, roughness: 0.25
+    });
+    const ledW = iw * 0.56, ledH = rigH * 0.62;
+    const ledFrame = new THREE.Mesh(new THREE.BoxGeometry(ledW + 0.26, ledH + 0.26, 0.24), deckMat);
+    ledFrame.position.set(0, deckH + ledH * 0.5 + 0.65, -pz + 0.35); stg.add(ledFrame);
+    const ledScreen = new THREE.Mesh(new THREE.PlaneGeometry(ledW, ledH), ledMat);
+    ledScreen.position.set(0, deckH + ledH * 0.5 + 0.65, -pz + 0.49); stg.add(ledScreen);
+
+    if (iw >= 9) {
+        const imagW = Math.min(2.2, iw * 0.14), imagH = rigH * 0.5;
+        [-iw * 0.38, iw * 0.38].forEach(ix => {
+            const imFrame = new THREE.Mesh(new THREE.BoxGeometry(imagW + 0.16, imagH + 0.16, 0.18), deckMat);
+            imFrame.position.set(ix, deckH + imagH * 0.5 + 0.8, -pz * 0.3); stg.add(imFrame);
+            const imFace = new THREE.Mesh(new THREE.PlaneGeometry(imagW, imagH), ledMat);
+            imFace.position.set(ix, deckH + imagH * 0.5 + 0.8, -pz * 0.3 + 0.1); stg.add(imFace);
+        });
+    }
+
+    // Flown Curved PA Line-Array Speaker Hangs + Ground Subwoofer Stacks
+    const arrayCount = isHd ? 6 : 4;
+    const cabGeo = new THREE.BoxGeometry(0.95, 0.34, 0.62);
+    [-px - 0.1, px + 0.1].forEach(lx => {
+        const bumper = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.8), trussMat);
+        bumper.position.set(lx, roofY - 0.35, pz - 0.2); stg.add(bumper);
+        for (let a = 0; a < arrayCount; a++) {
+            const cab = new THREE.Mesh(cabGeo, spkMat);
+            cab.position.set(lx, roofY - 0.62 - a * 0.36, pz - 0.15 + a * 0.04);
+            cab.rotation.x = a * 0.08;
+            cab.castShadow = true;
+            stg.add(cab);
+        }
+        // Ground-stacked twin subwoofers beside stage front
+        const sub = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 0.9), skirtMat);
+        sub.position.set(lx, 0.575, pz + 0.15); sub.castShadow = true; stg.add(sub);
+    });
+
+    // Overhead Moving-Head Stage Lights (+ HD Beams, Drum Riser & Floor Wedge Monitors)
+    const lightCount = isHd ? 7 : 5;
+    const lampBodyGeo = new THREE.BoxGeometry(0.28, 0.34, 0.28);
+    const lensMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.9 });
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.08, depthWrite: false });
+    const beamConeGeo = new THREE.ConeGeometry(0.95, rigH * 0.82, 10, 1, true);
+
+    for (let li = 0; li < lightCount; li++) {
+        const lx = -px * 0.78 + (li / (lightCount - 1)) * (px * 1.56);
+        const fix = new THREE.Mesh(lampBodyGeo, deckMat);
+        fix.position.set(lx, roofY - 0.34, pz - 0.15);
+        stg.add(fix);
+        const lens = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), lensMat);
+        lens.position.set(lx, roofY - 0.52, pz - 0.15);
+        stg.add(lens);
+        if (isHd) {
+            const beam = new THREE.Mesh(beamConeGeo, coneMat);
+            beam.position.set(lx, deckH + rigH * 0.45, pz - 0.55);
+            beam.rotation.x = -0.18;
+            stg.add(beam);
+        }
+    }
+
+    if (isHd) {
+        // Raised Center Drum / DJ Riser + Front Wedge Monitors + Mic Stands
+        const riser = new THREE.Mesh(new THREE.BoxGeometry(Math.min(3.0, iw * 0.26), 0.42, Math.min(2.2, id * 0.32)), spkMat);
+        riser.position.set(0, deckH + 0.21, -pz * 0.28); riser.castShadow = true; stg.add(riser);
+        const wedgeGeo = new THREE.BoxGeometry(0.58, 0.28, 0.42);
+        [-iw * 0.24, -iw * 0.08, iw * 0.08, iw * 0.24].forEach(wx => {
+            const w = new THREE.Mesh(wedgeGeo, skirtMat);
+            w.position.set(wx, deckH + 0.14, pz - 0.55);
+            w.rotation.x = -0.45;
+            stg.add(w);
+        });
+        [-iw * 0.12, iw * 0.12].forEach(mx => {
+            const micPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.35, 6), trimMat);
+            micPole.position.set(mx, deckH + 0.675, pz - 1.1);
+            stg.add(micPole);
+        });
+    }
+
+    return { stg, topY: roofY + 1.35 };
+}
+
 function buildElement3dMesh(THREE, item, rw, rh, floorY, registerChairs = true) {
     const iw = item.wm, id = item.hm;
     const cx = (item.xm + iw / 2) - rw / 2;
@@ -2036,29 +2759,10 @@ function buildElement3dMesh(THREE, item, rw, rh, floorY, registerChairs = true) 
     const objGroup = new THREE.Group();
 
     if (item.type === 'stage') {
-        const deckH = 1.4, rigH = 6.2;
-        const trussMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5, roughness: 0.35 });
-        const blackMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(iw, deckH, id), blackMat);
-        deck.position.set(0, deckH / 2, 0); deck.castShadow = true; deck.receiveShadow = true; objGroup.add(deck);
-
-        for (let s = 0; s < 3; s++) {
-            const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, (s+1)*0.42, 0.45), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-            st.position.set(iw / 2 + 0.55, ((s+1)*0.42)/2, id * 0.25 - s * 0.55); objGroup.add(st);
-        }
-        [[-iw/2+0.3,-id/2+0.3],[iw/2-0.3,-id/2+0.3],[-iw/2+0.3,id/2-0.3],[iw/2-0.3,id/2-0.3]].forEach(p => {
-            const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, rigH, 0.42), trussMat);
-            col.position.set(p[0], deckH + rigH / 2, p[1]); col.castShadow = true; objGroup.add(col);
-        });
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(iw + 0.4, 0.45, id + 0.4), blackMat);
-        roof.position.set(0, deckH + rigH + 0.2, 0); roof.castShadow = true; objGroup.add(roof);
-        const led = new THREE.Mesh(new THREE.BoxGeometry(iw * 0.56, rigH * 0.58, 0.22), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x16a34a, emissiveIntensity: 0.35 }));
-        led.position.set(0, deckH + rigH * 0.45, -id * 0.36); objGroup.add(led);
-        [-iw * 0.36, iw * 0.36].forEach(lx => {
-            const spk = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.2, 0.75), new THREE.MeshStandardMaterial({ color: 0x27272a }));
-            spk.position.set(lx, deckH + rigH - 1.5, id * 0.38); objGroup.add(spk);
-        });
-        topY = deckH + rigH + 1.2;
+        const aniso = (lv3dStage && lv3dStage.getMaxAnisotropy) ? lv3dStage.getMaxAnisotropy() : 4;
+        const builtStage = build3dRiggingStage(THREE, iw, id, lvHdMode, aniso);
+        objGroup.add(builtStage.stg);
+        topY = builtStage.topY;
 
     } else if (item.type === 'foh') {
         const platH = 0.65;
@@ -2355,6 +3059,7 @@ function escapeHtml(s) {
 
 syncLvInputs();
 syncLv3dToggles();
+syncLvLockUi();
 renderLayoutCanvas();
 </script>
 @endsection
