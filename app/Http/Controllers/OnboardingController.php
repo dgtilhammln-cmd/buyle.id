@@ -181,15 +181,8 @@ class OnboardingController extends Controller
             \Log::warning('CreatorProfile auto-create on onboarding error: ' . $e->getMessage());
         }
 
-        // Auto-Direct Mapping
-        $redirectUrl = match ($validated['primary_goal']) {
-            'products'  => url('/creator/products'),
-            'bio'       => url('/creator/bio'),
-            'pos'       => url('/creator/pos'),
-            'ticketing' => url('/creator/ticket/profile'),
-            'wedding'   => url('/creator/wedding'),
-            default     => url('/creator'),
-        };
+        // Semua user yang menyelesaikan onboarding langsung diarahkan ke Creator Dashboard
+        $redirectUrl = route('creator.dashboard');
 
         return response()->json([
             'success'      => true,
