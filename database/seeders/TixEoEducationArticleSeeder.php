@@ -618,7 +618,7 @@ HTML
                 'meta_desc'        => 'Atur struktur divisi panitia acara, tugas LO, alur briefing relawan, pemisahan jalur antrean gate, dan keamanan scan QR memakai Mode Kru BuyleTIX.',
                 'meta_keywords'    => 'manajemen kru event, tugas divisi panitia acara, operasional gate tiket event, volunteer event, buyletix',
                 'featured_snippet' => 'Operasional venue yang rapi bergantung pada kejelasan fungsi empat pilar divisi (Panggung/Acara, LO Talent & Sponsor, Logistik & Perlengkapan, serta Ticketing & Gate), ditambah skema pemisahan jalur antrean check-in dan akses scanner khusus kru. Dengan Mode Kru di BuyleTIX, relawan dapat memindai QR E-Tiket lewat browser smartphone tanpa mengakses data keuangan EO.',
-                'cta_text'         => 'Gunakan Fitur Mode Kru di BuyleTIX',
+                'cta_text'         => 'Coba Semua fitur gratis di BuyleTIX',
                 'cta_url'          => '/tix/info',
                 'faqs'             => [
                     [

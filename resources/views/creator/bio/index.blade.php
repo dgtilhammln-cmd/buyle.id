@@ -7964,40 +7964,6 @@
     <div class="modal-overlay" id="whitelabelCatalogModal" onclick="if(event.target===this)this.classList.remove('open')">
         <div class="modal-box-wide" style="border: 1px solid #E2E8F0;">
             <div
-                style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid #F1F5F9;">
-                <div>
-                    <h3
-                        style="font-size:1.15rem; font-weight: 600; color:#0F172A; font-family:'Montserrat',sans-serif; margin:0; display:flex; align-items:center; gap:0.5rem;">
-                        <svg width="20" height="20" fill="none" stroke="#1eb349" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                        </svg>
-                        Katalog Produk White Label buyle.id
-                    </h3>
-                    <p style="font-size:0.78rem; color:#64748B; margin:0.25rem 0 0;">
-                        Bebas watermark & disetujui Tim Buyle. Tentukan harga jual (markup) sendiri di Bio Page Anda!
-                    </p>
-                </div>
-                <button type="button" onclick="document.getElementById('whitelabelCatalogModal').classList.remove('open')"
-                    style="background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; font-size:1.2rem; cursor:pointer; color:#64748B; display:flex; align-items:center; justify-content:center;">&times;</button>
-            </div>
-
-            {{-- Search Bar --}}
-            <div style="position:relative; margin-bottom:1rem;">
-                <span style="position:absolute; left:0.85rem; top:50%; transform:translateY(-50%); pointer-events:none;">
-                    <svg width="16" height="16" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="8" />
-                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
-                </span>
-                <input type="text" id="searchWhitelabelModalInput"
-                    onkeyup="filterModalCatalog('whitelabelModalItem', this.value)" class="form-input"
-                    placeholder="Cari nama produk white label, creator, atau lisensi..."
-                    style="height:38px; padding-left:2.3rem; font-size:0.76rem; border-radius:12px; border:1.5px solid #E2E8F0; background:#FAFAFA;">
-            </div>
-
-            {{-- Grid Product List --}}
-            <div class="modal-catalog-grid">
-                @php
                     $addedWlProductIds = $blocks->where('type', 'buyle_product')->pluck('data_json.product_id')->filter()->toArray();
                 @endphp
 
