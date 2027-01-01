@@ -94,6 +94,25 @@
             align-items: start;
         }
 
+        .pd-creator-banner-strip {
+            display: none;
+            width: 100%;
+            aspect-ratio: 19 / 6;
+            position: relative;
+            overflow: hidden;
+        }
+        .pd-creator-banner-strip img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        @media (min-width: 993px) {
+            .pd-creator-banner-strip {
+                display: block;
+            }
+        }
+
         @media (max-width: 992px) {
             .pd-layout-grid {
                 grid-template-columns: 1fr;
@@ -113,6 +132,25 @@
             gap: 1.5rem;
             position: sticky;
             top: 90px;
+        }
+
+        .pd-creator-banner-strip {
+            display: none;
+            width: 100%;
+            aspect-ratio: 19 / 6;
+            position: relative;
+            overflow: hidden;
+        }
+        .pd-creator-banner-strip img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        @media (min-width: 993px) {
+            .pd-creator-banner-strip {
+                display: block;
+            }
         }
 
         @media (max-width: 992px) {
@@ -4950,7 +4988,14 @@
                     $cp = $seller?->creatorProfile;
                     $displaySellerName = optional($cp)->store_name ?: ($seller?->name ?? ($settings['site_name'] ?? 'buyle.id Official'));
                     $displayPhone = $seller?->phone ?? ($wa?->phone_number ?? '');
-                    $bannerUrl = optional($cp)->store_banner_1 ? asset('storage/' . $cp->store_banner_1) : null;
+                    $rawBanner = optional($cp)->store_banner_1
+                        ?: optional($cp)->pos_banner
+                        ?: optional($cp)->store_banner_2
+                        ?: (is_array(optional($cp)->bio_config) ? ($cp->bio_config['cover'] ?? null) : null);
+                    $bannerUrl = $rawBanner
+                        ? (\Illuminate\Support\Str::startsWith($rawBanner, ['http://', 'https://']) ? $rawBanner : asset('storage/' . ltrim($rawBanner, '/')))
+                        : null;
+                    $bannerBg = optional($cp)->pos_accent_color ?: 'linear-gradient(135deg, #1db349 0%, #a5cf36 100%)';
                 @endphp
                 <div class="pd-creator-card"
                     style="background:#fff; border-radius:24px; overflow:hidden; border: 1.5px solid var(--border); box-shadow:0 8px 30px rgba(0,0,0,0.06);">
@@ -4980,8 +5025,15 @@
                         </div>
                     </div>
 
-                    <!-- Avatar & Rating Pill: overlap HANYA SEDIKIT di bawah bar -->
-                    <div style="margin-top:-18px; display:flex; justify-content:center; position:relative; z-index:2;">
+                    {{-- Banner Storefront 19:6 khusus Desktop antara header tier dan konten putih --}}
+                    <div class="pd-creator-banner-strip" style="background:{{ $bannerBg }};">
+                        @if($bannerUrl)
+                            <img src="{{ $bannerUrl }}" alt="Banner {{ $displaySellerName }}">
+                        @endif
+                    </div>
+
+                    <!-- Avatar & Rating Pill: overlap di perbatasan banner & putih -->
+                    <div style="margin-top:-32px; display:flex; justify-content:center; position:relative; z-index:2;">
                         <div style="position:relative; display:inline-block;">
                             @if($seller?->avatar)
                                 <img src="{{ asset('storage/' . $seller->avatar) }}"
