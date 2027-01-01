@@ -76,8 +76,7 @@ class McpServerController extends Controller
                 ->orderByDesc('id')
                 ->get();
 
-            return view('mcp.portal', [
-                'mode' => 'dashboard',
+            return view('mcp.creator_dashboard', [
                 'user' => $user,
                 'tokens' => $tokens,
                 'mcpEndpoint' => url('/mcp'),
