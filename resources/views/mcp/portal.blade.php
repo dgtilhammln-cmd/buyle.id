@@ -690,8 +690,8 @@
                         <p class="bmcp-feature-desc">Cek total order, GMV, produk terlaris, kunjungan, &amp; saldo tersedia akun Anda secara langsung.</p>
                     </div>
                     <div class="bmcp-feature">
-                        <div class="bmcp-feature-head">⚙️ Pengaturan Dasar Toko</div>
-                        <p class="bmcp-feature-desc">Atur kelompok produk, nama toko, deskripsi kreator, status toko aktif, sosial media, &amp; SEO.</p>
+                        <div class="bmcp-feature-head">⚙️ Pengaturan Web &amp; Bio</div>
+                        <p class="bmcp-feature-desc">Kelola tema Link-in-Bio &amp; Website (theme1–5), tambah/ubah blok link, atur warna, sosmed, &amp; SEO toko.</p>
                     </div>
                     <div class="bmcp-feature">
                         <div class="bmcp-feature-head">🛡️ Khusus Akun Anda</div>

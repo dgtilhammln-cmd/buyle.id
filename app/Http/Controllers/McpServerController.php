@@ -239,6 +239,8 @@ class McpServerController extends Controller
             'update_creator_product',
             'manage_product_group',
             'update_creator_settings',
+            'update_bio_web_config',
+            'manage_bio_block',
         ];
 
         if (Setting::get('mcp_global_mode', 'active') === 'read_only' && in_array($toolName, $writeTools, true)) {
@@ -289,9 +291,12 @@ class McpServerController extends Controller
             } elseif ($toolName === 'get_product_detail' && !empty($decoded['id'])) {
                 $resourceType = 'product';
                 $resourceId = (int) $decoded['id'];
-            } elseif ($toolName === 'update_creator_settings') {
-                $resourceType = 'settings';
+            } elseif ($toolName === 'update_creator_settings' || $toolName === 'update_bio_web_config') {
+                $resourceType = $toolName === 'update_bio_web_config' ? 'bio_web' : 'settings';
                 $resourceId = $token->user_id;
+            } elseif ($toolName === 'manage_bio_block' && !empty($decoded['block']['id'])) {
+                $resourceType = 'bio_block';
+                $resourceId = (int) $decoded['block']['id'];
             }
         }
 
@@ -316,6 +321,8 @@ class McpServerController extends Controller
                 'update_creator_product' => 'Mengubah produk #' . ($decoded['product']['id'] ?? '-'),
                 'manage_product_group' => 'Kelompok produk: ' . ($decoded['group']['name'] ?? '-'),
                 'list_creator_products' => 'Menampilkan ' . ($decoded['count'] ?? 0) . ' produk kreator',
+                'update_bio_web_config' => 'Memperbarui tampilan/pengaturan Web & Link-in-Bio',
+                'manage_bio_block' => 'Blok Bio: ' . ($decoded['block']['title'] ?? $decoded['status'] ?? '-'),
                 default => "Memanggil tool {$toolName}",
             });
 

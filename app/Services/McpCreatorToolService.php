@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Models\AnalyticsEvent;
+use App\Models\CreatorBioBlock;
 use App\Models\CreatorProductGroup;
 use App\Models\CreatorProfile;
 use App\Models\OrderItem;
@@ -248,6 +249,109 @@ class McpCreatorToolService
                 ],
                 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false],
             ],
+            [
+                'name' => 'get_bio_web',
+                'description' => 'Ambil konfigurasi lengkap Link-in-Bio & Mini-Web kreator (URL publik buyle.id/{slug}, role, tema theme1-theme5, web_type, warna, profil bio, sosial media, seksi Hero/About/Produk/Countdown/SEO Tema 5, serta seluruh daftar blok link/tombol/produk/PDF/TikTok).',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => (object) [],
+                    'additionalProperties' => false,
+                ],
+                'annotations' => ['readOnlyHint' => true, 'idempotentHint' => true],
+            ],
+            [
+                'name' => 'update_bio_web_config',
+                'description' => 'Atur & ubah tampilan Link-in-Bio maupun Website Kreator (pilih bio_role, ganti bio_theme theme1-theme5, atur web_type company_profile/event_organizer/ecommerce, nama bio, deskripsi bio, lokasi, avatar/cover URL/base64, warna hex tema, akun sosmed/WA, serta teks Hero, About, Seksi Produk, Countdown, Kontak, dan SEO Tema 5).',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'bio_role' => ['type' => 'string', 'enum' => ['content_creator', 'affiliator', 'business']],
+                        'bio_theme' => ['type' => 'string', 'enum' => ['theme1', 'theme2', 'theme3', 'theme4', 'theme5'], 'description' => 'theme1-4 untuk Link-in-Bio; theme5 untuk Website Mini / Company Profile / Event.'],
+                        'reset_custom_colors' => ['type' => 'boolean', 'description' => 'True untuk reset warna kustom saat ganti tema.'],
+                        'web_type' => ['type' => 'string', 'enum' => ['company_profile', 'event_organizer', 'ecommerce']],
+                        'name' => ['type' => 'string', 'description' => 'Nama tampilan di Bio / Web.'],
+                        'bio' => ['type' => 'string', 'description' => 'Deskripsi/tagline bio (maks 300 karakter).'],
+                        'location' => ['type' => 'string'],
+                        'avatar_url' => ['type' => 'string', 'description' => 'URL HTTPS avatar bio/web (otomatis WebP).'],
+                        'avatar_base64' => ['type' => 'string'],
+                        'cover_url' => ['type' => 'string', 'description' => 'URL HTTPS banner/cover bio/web (otomatis WebP).'],
+                        'cover_base64' => ['type' => 'string'],
+                        'wa' => ['type' => 'string'],
+                        'ig' => ['type' => 'string'],
+                        'tiktok' => ['type' => 'string'],
+                        'youtube' => ['type' => 'string'],
+                        'facebook' => ['type' => 'string'],
+                        'x' => ['type' => 'string'],
+                        'linkedin' => ['type' => 'string'],
+                        'pinterest' => ['type' => 'string'],
+                        'threads' => ['type' => 'string'],
+                        'telegram' => ['type' => 'string'],
+                        'discord' => ['type' => 'string'],
+                        'website' => ['type' => 'string', 'description' => 'URL website eksternal HTTPS/HTTP.'],
+                        'gofood' => ['type' => 'string'],
+                        'grabfood' => ['type' => 'string'],
+                        'shopeefood' => ['type' => 'string'],
+                        'color_bg' => ['type' => 'string', 'description' => 'Hex color (#FFFFFF).'],
+                        'color_text' => ['type' => 'string'],
+                        'color_btn' => ['type' => 'string'],
+                        'color_btn_text' => ['type' => 'string'],
+                        'color_accent' => ['type' => 'string'],
+                        'color_card' => ['type' => 'string'],
+                        'hero_title' => ['type' => 'string'],
+                        'hero_desc' => ['type' => 'string'],
+                        'hero_cta_text' => ['type' => 'string'],
+                        'hero_cta_link' => ['type' => 'string'],
+                        'about_enabled' => ['type' => 'boolean'],
+                        'about_eyebrow' => ['type' => 'string'],
+                        'about_headline' => ['type' => 'string'],
+                        'about_description' => ['type' => 'string'],
+                        'about_btn_text' => ['type' => 'string'],
+                        'about_btn_link' => ['type' => 'string'],
+                        'products_section_enabled' => ['type' => 'boolean'],
+                        'products_headline' => ['type' => 'string'],
+                        'products_subheadline' => ['type' => 'string'],
+                        'countdown_enabled' => ['type' => 'boolean'],
+                        'countdown_headline' => ['type' => 'string'],
+                        'countdown_subheadline' => ['type' => 'string'],
+                        'countdown_cta_text' => ['type' => 'string'],
+                        'theme5_contact_address' => ['type' => 'string'],
+                        'theme5_seo_home_title' => ['type' => 'string'],
+                        'theme5_seo_home_desc' => ['type' => 'string'],
+                    ],
+                    'additionalProperties' => false,
+                ],
+                'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false],
+            ],
+            [
+                'name' => 'manage_bio_block',
+                'description' => 'Kelola blok Link-in-Bio / Web kreator (tambah link/tombol, produk, video TikTok/Reels, PDF, heading, ubah, aktif/nonaktifkan, hapus, atau atur urutan blok).',
+                'inputSchema' => [
+                    'type' => 'object',
+                    'required' => ['action'],
+                    'properties' => [
+                        'action' => ['type' => 'string', 'enum' => ['create', 'update', 'toggle', 'delete', 'reorder']],
+                        'block_id' => ['type' => 'integer', 'description' => 'Wajib untuk action update/toggle/delete.'],
+                        'type' => ['type' => 'string', 'enum' => ['link', 'pdf', 'tiktok', 'reels', 'affiliate', 'shopee', 'buyle_product', 'custom_product', 'heading'], 'description' => 'Tipe blok (default: link).'],
+                        'title' => ['type' => 'string', 'description' => 'Judul/teks tombol blok.'],
+                        'url' => ['type' => 'string', 'description' => 'URL tujuan HTTPS/HTTP (mis. Google Drive, YouTube, website, atau toko).'],
+                        'description' => ['type' => 'string', 'description' => 'Deskripsi singkat blok (opsional).'],
+                        'product_id' => ['type' => 'integer', 'description' => 'ID produk Buyle yang ditautkan ke blok (opsional).'],
+                        'price' => ['type' => 'number', 'minimum' => 0],
+                        'original_price' => ['type' => 'number', 'minimum' => 0],
+                        'icon_class' => ['type' => 'string'],
+                        'image_url' => ['type' => 'string', 'description' => 'URL gambar thumbnail blok HTTPS (otomatis WebP).'],
+                        'image_base64' => ['type' => 'string'],
+                        'is_active' => ['type' => 'boolean'],
+                        'block_ids' => [
+                            'type' => 'array',
+                            'description' => 'Daftar ID blok berurutan untuk action=reorder.',
+                            'items' => ['type' => 'integer'],
+                        ],
+                    ],
+                    'additionalProperties' => false,
+                ],
+                'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false],
+            ],
         ];
     }
 
@@ -316,12 +420,15 @@ class McpCreatorToolService
                 'list_categories_and_groups',
                 'list_creator_products',
                 'get_product_detail',
-                'get_creator_settings' => 'creator:read',
+                'get_creator_settings',
+                'get_bio_web' => 'creator:read',
                 'get_sales_analytics' => 'creator:analytics',
                 'create_digital_product',
                 'update_creator_product',
-                'manage_product_group' => 'creator:products',
-                'update_creator_settings' => 'creator:settings',
+                'manage_product_group',
+                'manage_bio_block' => 'creator:products',
+                'update_creator_settings',
+                'update_bio_web_config' => 'creator:settings',
                 default => null,
             };
 
@@ -344,6 +451,9 @@ class McpCreatorToolService
                 'manage_product_group'      => $this->manageProductGroup($user, $args),
                 'get_creator_settings'      => $this->getCreatorSettings($user),
                 'update_creator_settings'   => $this->updateCreatorSettings($user, $args),
+                'get_bio_web'               => $this->getBioWeb($user),
+                'update_bio_web_config'     => $this->updateBioWebConfig($user, $args),
+                'manage_bio_block'          => $this->manageBioBlock($user, $args),
             };
 
             return [
@@ -1083,10 +1193,10 @@ class McpCreatorToolService
         return $groupId;
     }
 
-    private function resolveThumbnail(?string $thumbnailUrl, ?string $thumbnailBase64): ?string
+    private function resolveThumbnail(?string $thumbnailUrl, ?string $thumbnailBase64, string $subDir = 'products'): ?string
     {
         if (!empty($thumbnailUrl)) {
-            return $this->downloadSafeThumbnail(trim($thumbnailUrl));
+            return $this->downloadSafeThumbnail(trim($thumbnailUrl), $subDir);
         }
 
         if (!empty($thumbnailBase64)) {
@@ -1098,13 +1208,13 @@ class McpCreatorToolService
                 throw new \InvalidArgumentException('Ukuran thumbnail_base64 tidak valid atau melebihi 5MB.');
             }
 
-            return $this->transcodeToSafeWebp($raw);
+            return $this->transcodeToSafeWebp($raw, $subDir);
         }
 
         return null;
     }
 
-    private function downloadSafeThumbnail(string $url): string
+    private function downloadSafeThumbnail(string $url, string $subDir = 'products'): string
     {
         if (strlen($url) > 1500 || !filter_var($url, FILTER_VALIDATE_URL)) {
             throw new \InvalidArgumentException('Format thumbnail_url tidak valid.');
@@ -1153,7 +1263,7 @@ class McpCreatorToolService
             throw new \RuntimeException("Gagal mengunduh gambar dari thumbnail_url (HTTP {$httpCode}). Redirect tidak diikuti demi keamanan.");
         }
 
-        return $this->transcodeToSafeWebp($binary);
+        return $this->transcodeToSafeWebp($binary, $subDir);
     }
 
     private function resolvePublicIp(string $host): ?string
@@ -1213,7 +1323,7 @@ class McpCreatorToolService
         return $firstPublic;
     }
 
-    private function transcodeToSafeWebp(string $binary): string
+    private function transcodeToSafeWebp(string $binary, string $subDir = 'products'): string
     {
         if (strlen($binary) > 5 * 1024 * 1024) {
             throw new \InvalidArgumentException('Ukuran gambar melebihi batas 5MB.');
@@ -1229,7 +1339,10 @@ class McpCreatorToolService
             throw new \InvalidArgumentException('Data gambar tidak dapat didekode.');
         }
 
-        $dir = storage_path('app/public/products');
+        $allowedDirs = ['products', 'bio/avatars', 'bio/covers', 'bio/blocks'];
+        $cleanSubDir = in_array($subDir, $allowedDirs, true) ? $subDir : 'products';
+
+        $dir = storage_path('app/public/' . $cleanSubDir);
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
@@ -1259,7 +1372,439 @@ class McpCreatorToolService
         }
         imagedestroy($img);
 
-        return 'products/' . $filename;
+        return $cleanSubDir . '/' . $filename;
+    }
+
+    private function getBioWeb(User $user): array
+    {
+        $this->ensureCreatorAccount($user);
+        $profile = CreatorProfile::getOrCreateForUser($user);
+        $config = is_array($profile->bio_config) ? $profile->bio_config : [];
+        $slug = $profile->store_slug ?: $user->username;
+
+        $blocks = $profile->bioBlocks()->orderBy('order')->orderBy('id')->get()->map(fn (CreatorBioBlock $b) => [
+            'id' => $b->id,
+            'type' => $b->type,
+            'title' => $b->title,
+            'url' => $b->url,
+            'is_active' => (bool) $b->is_active,
+            'order' => (int) $b->order,
+            'description' => $b->data_json['description'] ?? null,
+            'price' => $b->data_json['price'] ?? null,
+            'original_price' => $b->data_json['original_price'] ?? null,
+            'product_id' => $b->data_json['product_id'] ?? null,
+            'image_url' => !empty($b->data_json['image'])
+                ? (str_starts_with($b->data_json['image'], 'http') ? $b->data_json['image'] : asset('storage/' . ltrim($b->data_json['image'], '/')))
+                : null,
+        ])->values();
+
+        return [
+            'public_url' => $slug ? url('/' . ltrim($slug, '/')) : null,
+            'bio_role' => $profile->bio_role,
+            'bio_theme' => $profile->bio_theme ?? 'theme1',
+            'web_type' => $config['web_type'] ?? 'company_profile',
+            'profile' => [
+                'name' => $config['name'] ?? ($profile->store_name ?: $user->name),
+                'bio' => $config['bio'] ?? $profile->store_description,
+                'location' => $config['location'] ?? null,
+                'avatar_url' => !empty($config['avatar']) ? asset('storage/' . ltrim($config['avatar'], '/')) : $user->avatar_url,
+                'cover_url' => !empty($config['cover']) ? asset('storage/' . ltrim($config['cover'], '/')) : null,
+            ],
+            'colors' => [
+                'color_bg' => $config['color_bg'] ?? null,
+                'color_text' => $config['color_text'] ?? null,
+                'color_btn' => $config['color_btn'] ?? null,
+                'color_btn_text' => $config['color_btn_text'] ?? null,
+                'color_accent' => $config['color_accent'] ?? null,
+                'color_card' => $config['color_card'] ?? null,
+            ],
+            'social_and_links' => (object) array_filter([
+                'wa' => $config['wa'] ?? null,
+                'ig' => $config['ig'] ?? null,
+                'tiktok' => $config['tiktok'] ?? null,
+                'youtube' => $config['youtube'] ?? null,
+                'facebook' => $config['facebook'] ?? null,
+                'x' => $config['x'] ?? null,
+                'linkedin' => $config['linkedin'] ?? null,
+                'pinterest' => $config['pinterest'] ?? null,
+                'threads' => $config['threads'] ?? null,
+                'telegram' => $config['telegram'] ?? null,
+                'discord' => $config['discord'] ?? null,
+                'website' => $config['website'] ?? null,
+                'gofood' => $config['gofood'] ?? null,
+                'grabfood' => $config['grabfood'] ?? null,
+                'shopeefood' => $config['shopeefood'] ?? null,
+            ], fn ($v) => $v !== null && $v !== ''),
+            'theme5_web_sections' => [
+                'hero_title' => $config['hero_title'] ?? null,
+                'hero_desc' => $config['hero_desc'] ?? null,
+                'hero_cta_text' => $config['hero_cta_text'] ?? null,
+                'hero_cta_link' => $config['hero_cta_link'] ?? null,
+                'about_enabled' => isset($config['about_enabled']) ? (bool) $config['about_enabled'] : null,
+                'about_eyebrow' => $config['about_eyebrow'] ?? null,
+                'about_headline' => $config['about_headline'] ?? null,
+                'about_description' => $config['about_description'] ?? null,
+                'about_btn_text' => $config['about_btn_text'] ?? null,
+                'about_btn_link' => $config['about_btn_link'] ?? null,
+                'products_section_enabled' => isset($config['products_section_enabled']) ? (bool) $config['products_section_enabled'] : null,
+                'products_headline' => $config['products_headline'] ?? null,
+                'products_subheadline' => $config['products_subheadline'] ?? null,
+                'countdown_enabled' => isset($config['countdown_enabled']) ? (bool) $config['countdown_enabled'] : null,
+                'countdown_headline' => $config['countdown_headline'] ?? null,
+                'countdown_subheadline' => $config['countdown_subheadline'] ?? null,
+                'countdown_cta_text' => $config['countdown_cta_text'] ?? null,
+                'theme5_contact_address' => $config['theme5_contact_address'] ?? null,
+                'theme5_seo_home_title' => $config['theme5_seo_home_title'] ?? null,
+                'theme5_seo_home_desc' => $config['theme5_seo_home_desc'] ?? null,
+            ],
+            'blocks_count' => $blocks->count(),
+            'blocks' => $blocks,
+            'available_options' => [
+                'bio_themes' => ['theme1', 'theme2', 'theme3', 'theme4', 'theme5'],
+                'bio_roles' => ['content_creator', 'affiliator', 'business'],
+                'web_types' => ['company_profile', 'event_organizer', 'ecommerce'],
+                'block_types' => ['link', 'pdf', 'tiktok', 'reels', 'affiliate', 'shopee', 'buyle_product', 'custom_product', 'heading'],
+            ],
+        ];
+    }
+
+    private function updateBioWebConfig(User $user, array $args): array
+    {
+        $this->ensureCreatorAccount($user);
+        $profile = CreatorProfile::getOrCreateForUser($user);
+        $config = is_array($profile->bio_config) ? $profile->bio_config : [];
+        $profileUpdates = [];
+
+        if (isset($args['bio_role'])) {
+            $role = (string) $args['bio_role'];
+            if (!in_array($role, ['content_creator', 'affiliator', 'business'], true)) {
+                throw new \InvalidArgumentException('bio_role harus salah satu dari: content_creator, affiliator, business.');
+            }
+            $profileUpdates['bio_role'] = $role;
+        }
+
+        if (isset($args['bio_theme'])) {
+            $theme = (string) $args['bio_theme'];
+            if (!in_array($theme, ['theme1', 'theme2', 'theme3', 'theme4', 'theme5'], true)) {
+                throw new \InvalidArgumentException('bio_theme harus salah satu dari: theme1..theme5.');
+            }
+            $profileUpdates['bio_theme'] = $theme;
+            if (!empty($args['reset_custom_colors'])) {
+                unset($config['color_bg'], $config['color_text'], $config['color_btn'], $config['color_btn_text'], $config['color_accent'], $config['color_card'], $config['bg_type'], $config['bg_image']);
+            }
+        }
+
+        if (isset($args['web_type'])) {
+            $wt = (string) $args['web_type'];
+            if (!in_array($wt, ['company_profile', 'event_organizer', 'ecommerce'], true)) {
+                throw new \InvalidArgumentException('web_type harus company_profile, event_organizer, atau ecommerce.');
+            }
+            $config['web_type'] = $wt;
+        }
+
+        if (!empty($args['avatar_url']) || !empty($args['avatar_base64'])) {
+            $config['avatar'] = $this->resolveThumbnail($args['avatar_url'] ?? null, $args['avatar_base64'] ?? null, 'bio/avatars');
+        }
+        if (!empty($args['cover_url']) || !empty($args['cover_base64'])) {
+            $config['cover'] = $this->resolveThumbnail($args['cover_url'] ?? null, $args['cover_base64'] ?? null, 'bio/covers');
+        }
+
+        $plainMap = [
+            'name' => 100, 'bio' => 300, 'location' => 100,
+            'wa' => 30, 'ig' => 80, 'tiktok' => 80, 'youtube' => 200,
+            'facebook' => 200, 'x' => 100, 'linkedin' => 200, 'pinterest' => 100,
+            'threads' => 100, 'telegram' => 100, 'discord' => 200,
+            'hero_title' => 200, 'hero_desc' => 500, 'hero_cta_text' => 100,
+            'about_eyebrow' => 200, 'about_headline' => 300, 'about_description' => 2000, 'about_btn_text' => 100,
+            'products_headline' => 200, 'products_subheadline' => 400,
+            'countdown_headline' => 200, 'countdown_subheadline' => 300, 'countdown_cta_text' => 100,
+            'theme5_contact_address' => 1000, 'theme5_seo_home_title' => 200, 'theme5_seo_home_desc' => 400,
+        ];
+        foreach ($plainMap as $field => $maxLen) {
+            if (array_key_exists($field, $args) && $args[$field] !== null) {
+                $config[$field] = $this->sanitizePlainText((string) $args[$field], $maxLen);
+            }
+        }
+
+        foreach (['about_enabled', 'products_section_enabled', 'countdown_enabled'] as $boolField) {
+            if (array_key_exists($boolField, $args) && $args[$boolField] !== null) {
+                $config[$boolField] = $args[$boolField] ? 1 : 0;
+            }
+        }
+
+        foreach (['color_bg', 'color_text', 'color_btn', 'color_btn_text', 'color_accent', 'color_card'] as $colorKey) {
+            if (isset($args[$colorKey]) && $args[$colorKey] !== null) {
+                $hex = trim((string) $args[$colorKey]);
+                if (!preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $hex)) {
+                    throw new \InvalidArgumentException("Format warna {$colorKey} wajib hex valid (contoh: #1EB349).");
+                }
+                $config[$colorKey] = $hex;
+            }
+        }
+
+        foreach (['website', 'gofood', 'grabfood', 'shopeefood'] as $urlKey) {
+            if (array_key_exists($urlKey, $args)) {
+                $rawUrl = trim((string) ($args[$urlKey] ?? ''));
+                $config[$urlKey] = $rawUrl === '' ? '' : $this->validateSafePublicLink($rawUrl, false);
+            }
+        }
+
+        foreach (['hero_cta_link', 'about_btn_link'] as $ctaLinkKey) {
+            if (array_key_exists($ctaLinkKey, $args)) {
+                $rawUrl = trim((string) ($args[$ctaLinkKey] ?? ''));
+                $config[$ctaLinkKey] = $rawUrl === '' ? '' : $this->validateSafePublicLink($rawUrl, true);
+            }
+        }
+
+        $profileUpdates['bio_config'] = $config;
+        if (empty($profile->bio_role) && !isset($profileUpdates['bio_role'])) {
+            $profileUpdates['bio_role'] = 'content_creator';
+        }
+        $profile->update($profileUpdates);
+
+        return [
+            'status' => 'updated',
+            'message' => 'Pengaturan Web & Link-in-Bio berhasil diperbarui.',
+            'bio_web' => $this->getBioWeb($user),
+        ];
+    }
+
+    private function manageBioBlock(User $user, array $args): array
+    {
+        $this->ensureCreatorAccount($user);
+        $profile = CreatorProfile::getOrCreateForUser($user);
+        $action = (string) ($args['action'] ?? 'create');
+
+        if ($action === 'reorder') {
+            $ids = $args['block_ids'] ?? [];
+            if (!is_array($ids) || empty($ids)) {
+                throw new \InvalidArgumentException('block_ids wajib berupa array ID blok untuk mengurutkan.');
+            }
+            $pos = 1;
+            foreach ($ids as $bid) {
+                CreatorBioBlock::where('id', (int) $bid)
+                    ->where('creator_id', $profile->id)
+                    ->update(['order' => $pos++]);
+            }
+
+            return [
+                'status' => 'reordered',
+                'message' => 'Urutan blok Link-in-Bio berhasil diperbarui.',
+            ];
+        }
+
+        if ($action === 'toggle') {
+            $blockId = (int) ($args['block_id'] ?? 0);
+            $block = CreatorBioBlock::where('id', $blockId)->where('creator_id', $profile->id)->first();
+            if (!$block) {
+                throw new \RuntimeException('Blok Link-in-Bio tidak ditemukan atau bukan milik akun kreator Anda.');
+            }
+            $nextState = array_key_exists('is_active', $args) && $args['is_active'] !== null
+                ? (bool) $args['is_active']
+                : !$block->is_active;
+            $block->update(['is_active' => $nextState]);
+
+            return [
+                'status' => 'toggled',
+                'block' => ['id' => $block->id, 'title' => $block->title, 'is_active' => (bool) $block->is_active],
+            ];
+        }
+
+        if ($action === 'delete') {
+            $blockId = (int) ($args['block_id'] ?? 0);
+            $block = CreatorBioBlock::where('id', $blockId)->where('creator_id', $profile->id)->first();
+            if (!$block) {
+                throw new \RuntimeException('Blok Link-in-Bio tidak ditemukan atau bukan milik akun kreator Anda.');
+            }
+            $block->delete();
+
+            return [
+                'status' => 'deleted',
+                'message' => "Blok #{$blockId} berhasil dihapus dari Link-in-Bio.",
+            ];
+        }
+
+        $allowedTypes = ['link', 'pdf', 'tiktok', 'reels', 'affiliate', 'shopee', 'buyle_product', 'custom_product', 'heading'];
+
+        if ($action === 'update') {
+            $blockId = (int) ($args['block_id'] ?? 0);
+            $block = CreatorBioBlock::where('id', $blockId)->where('creator_id', $profile->id)->first();
+            if (!$block) {
+                throw new \RuntimeException('Blok Link-in-Bio tidak ditemukan atau bukan milik akun kreator Anda.');
+            }
+
+            $data = is_array($block->data_json) ? $block->data_json : [];
+            $updates = [];
+
+            if (isset($args['type'])) {
+                if (!in_array((string) $args['type'], $allowedTypes, true)) {
+                    throw new \InvalidArgumentException('Tipe blok tidak valid.');
+                }
+                $updates['type'] = (string) $args['type'];
+            }
+            if (isset($args['title'])) {
+                $cleanTitle = $this->sanitizePlainText((string) $args['title'], 200);
+                if ($cleanTitle === '') {
+                    throw new \InvalidArgumentException('Judul blok tidak boleh kosong.');
+                }
+                $updates['title'] = $cleanTitle;
+            }
+            if (array_key_exists('url', $args)) {
+                $rawUrl = trim((string) ($args['url'] ?? ''));
+                $updates['url'] = $rawUrl === '' ? null : $this->validateSafePublicLink($rawUrl, true);
+            }
+            if (array_key_exists('description', $args)) {
+                $data['description'] = $this->sanitizePlainText((string) ($args['description'] ?? ''), 1000);
+            }
+            if (array_key_exists('price', $args) && $args['price'] !== null) {
+                $p = (float) $args['price'];
+                if (!is_finite($p) || $p < 0 || $p > 1000000000) {
+                    throw new \InvalidArgumentException('Harga blok harus 0 - Rp 1.000.000.000.');
+                }
+                $data['price'] = (int) round($p);
+            }
+            if (array_key_exists('original_price', $args) && $args['original_price'] !== null) {
+                $op = (float) $args['original_price'];
+                if (!is_finite($op) || $op < 0 || $op > 1000000000) {
+                    throw new \InvalidArgumentException('Harga coret blok harus 0 - Rp 1.000.000.000.');
+                }
+                $data['original_price'] = (int) round($op);
+            }
+            if (isset($args['icon_class'])) {
+                $data['icon_class'] = $this->sanitizePlainText((string) $args['icon_class'], 80);
+            }
+            if (!empty($args['image_url']) || !empty($args['image_base64'])) {
+                $data['image'] = $this->resolveThumbnail($args['image_url'] ?? null, $args['image_base64'] ?? null, 'bio/blocks');
+            }
+            if (array_key_exists('is_active', $args) && $args['is_active'] !== null) {
+                $updates['is_active'] = (bool) $args['is_active'];
+            }
+
+            $updates['data_json'] = $data ?: null;
+            $block->update($updates);
+            $block->refresh();
+
+            return [
+                'status' => 'updated',
+                'message' => 'Blok Link-in-Bio berhasil diperbarui.',
+                'block' => $block->only(['id', 'type', 'title', 'url', 'is_active', 'order']),
+            ];
+        }
+
+        // action === 'create'
+        $existingCount = CreatorBioBlock::where('creator_id', $profile->id)->count();
+        if ($existingCount >= 100) {
+            throw new \RuntimeException('Batas maksimal 100 blok Link-in-Bio telah tercapai.');
+        }
+
+        $type = (string) ($args['type'] ?? 'link');
+        if (!in_array($type, $allowedTypes, true)) {
+            throw new \InvalidArgumentException('Tipe blok harus salah satu dari: ' . implode(', ', $allowedTypes));
+        }
+
+        $title = $this->sanitizePlainText((string) ($args['title'] ?? ''), 200);
+        if ($title === '') {
+            throw new \InvalidArgumentException('title blok wajib diisi.');
+        }
+
+        $url = !empty($args['url']) ? $this->validateSafePublicLink((string) $args['url'], true) : null;
+        $data = [];
+
+        if (!empty($args['description'])) {
+            $data['description'] = $this->sanitizePlainText((string) $args['description'], 1000);
+        }
+        if (!empty($args['icon_class'])) {
+            $data['icon_class'] = $this->sanitizePlainText((string) $args['icon_class'], 80);
+        }
+
+        if (!empty($args['product_id'])) {
+            $product = Product::where('id', (int) $args['product_id'])
+                ->where('seller_id', $user->id)
+                ->first();
+            if (!$product) {
+                throw new \RuntimeException('Produk tidak ditemukan di akun kreator Anda.');
+            }
+            $data['product_id'] = $product->id;
+            $data['price'] = (int) round((float) ($product->sale_price ?: $product->price));
+            if ($product->image) {
+                $data['image'] = $product->image;
+            }
+            if (!$url) {
+                $url = url('/produk/' . $product->slug);
+            }
+        }
+
+        if (isset($args['price']) && $args['price'] !== null) {
+            $p = (float) $args['price'];
+            if (!is_finite($p) || $p < 0 || $p > 1000000000) {
+                throw new \InvalidArgumentException('Harga blok harus 0 - Rp 1.000.000.000.');
+            }
+            $data['price'] = (int) round($p);
+        }
+        if (isset($args['original_price']) && $args['original_price'] !== null) {
+            $op = (float) $args['original_price'];
+            if (!is_finite($op) || $op < 0 || $op > 1000000000) {
+                throw new \InvalidArgumentException('Harga coret blok harus 0 - Rp 1.000.000.000.');
+            }
+            $data['original_price'] = (int) round($op);
+        }
+
+        if (!empty($args['image_url']) || !empty($args['image_base64'])) {
+            $data['image'] = $this->resolveThumbnail($args['image_url'] ?? null, $args['image_base64'] ?? null, 'bio/blocks');
+        }
+
+        $maxOrder = (int) CreatorBioBlock::where('creator_id', $profile->id)->max('order');
+        $block = CreatorBioBlock::create([
+            'creator_id' => $profile->id,
+            'type' => $type,
+            'title' => $title,
+            'url' => $url,
+            'data_json' => $data ?: null,
+            'order' => $maxOrder + 1,
+            'is_active' => array_key_exists('is_active', $args) ? (bool) $args['is_active'] : true,
+        ]);
+
+        if (empty($profile->bio_role)) {
+            $profile->update(['bio_role' => 'content_creator', 'bio_theme' => $profile->bio_theme ?? 'theme1']);
+        }
+
+        return [
+            'status' => 'created',
+            'message' => 'Blok Link-in-Bio / Web berhasil ditambahkan.',
+            'block' => $block->only(['id', 'type', 'title', 'url', 'is_active', 'order']),
+        ];
+    }
+
+    private function validateSafePublicLink(string $url, bool $allowFragmentOrRelative): string
+    {
+        $url = trim($url);
+        if (strlen($url) > 1500) {
+            throw new \InvalidArgumentException('URL terlalu panjang (maks 1500 karakter).');
+        }
+
+        if ($allowFragmentOrRelative && (str_starts_with($url, '#') || (str_starts_with($url, '/') && !str_starts_with($url, '//')))) {
+            return $this->sanitizePlainText($url, 500);
+        }
+
+        $parts = parse_url($url);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if (
+            !filter_var($url, FILTER_VALIDATE_URL)
+            || !in_array($scheme, ['http', 'https'], true)
+            || isset($parts['user'])
+            || isset($parts['pass'])
+            || $host === ''
+        ) {
+            throw new \InvalidArgumentException('Link wajib berupa URL HTTP/HTTPS publik yang valid.');
+        }
+
+        if (!$this->resolvePublicIp($host)) {
+            throw new \InvalidArgumentException('Host URL tidak diizinkan (localhost/IP privat diblokir).');
+        }
+
+        return $url;
     }
 
     private function syncVariants(Product $product, array $variants, float $basePrice): void
