@@ -493,8 +493,8 @@
             <div class="ps-info">
 
                 <div class="ps-stock-badge">
-                    @if($stock === null || (int)$stock < 0)
-                        <span class="stock-unlimited">• Unlimited</span>
+                    @if($stock === null || (int)$stock < 0 || (int)$stock >= 999999)
+                        <span class="stock-unlimited" title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10b981;vertical-align:middle;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>
                     @elseif((int)$stock > 0)
                         <span class="stock-in">• Sisa {{ $stock }} unit</span>
                     @else
@@ -719,8 +719,8 @@
                                     <div class="bvm-header-info">
                                         <div class="bvm-price" id="bio-bvm-price-display">Rp {{ number_format($price, 0, ',', '.') }}</div>
                                         <div class="bvm-stock" id="bio-bvm-stock-display">
-                                            @if($stock === null)
-                                                <span style="color:#10b981;">• Stok Tersedia</span>
+                                            @if($stock === null || (int)$stock < 0 || (int)$stock >= 999999)
+                                                <span title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10b981;vertical-align:middle;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>
                                             @elseif((int)$stock > 0)
                                                 <span>• Sisa {{ $stock }} unit</span>
                                             @else
@@ -1612,8 +1612,8 @@
             // Update modal stock info
             var stockDisplay = document.getElementById('bio-bvm-stock-display');
             if (stockDisplay) {
-                if (stock === '' || stock === null) {
-                    stockDisplay.innerHTML = '<span style="color:#10b981;">• Stok Tersedia</span>';
+                if (stock === '' || stock === null || parseInt(stock) < 0 || parseInt(stock) >= 999999) {
+                    stockDisplay.innerHTML = '<span title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10b981;vertical-align:middle;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>';
                 } else {
                     var sNum = parseInt(stock);
                     if (sNum > 0) {

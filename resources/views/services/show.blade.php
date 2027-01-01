@@ -2404,8 +2404,8 @@
                                                 @if(!$isTicket)
                                                     @if($service->type === 'service')
                                                         Jasa / Layanan
-                                                    @elseif(is_null($service->stock))
-                                                        <span style="color:#10B981;">Stok Tersedia</span>
+                                                    @elseif(is_null($service->stock) || (int)$service->stock < 0 || (int)$service->stock >= 999999)
+                                                        <span title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10B981;vertical-align:middle;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>
                                                     @elseif($service->stock > 0)
                                                         Sisa {{ $service->stock }} buah
                                                     @else
@@ -3076,8 +3076,8 @@
                                                     <div class="bvm-price" id="bvm-price-display">
                                                         Rp{{ number_format($basePrice, 0, ',', '.') }}</div>
                                                     <div class="bvm-stock" id="bvm-stock-display">
-                                                        @if(is_null($service->stock))
-                                                            <span style="color:#10b981;">• Stok Tersedia</span>
+                                                        @if(is_null($service->stock) || (int)$service->stock < 0 || (int)$service->stock >= 999999)
+                                                            <span title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10b981;vertical-align:middle;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>
                                                         @elseif($service->stock > 0)
                                                             <span>• Sisa {{ $service->stock }} buah</span>
                                                         @else
@@ -4035,8 +4035,8 @@
                                             if (isTicketProduct) {
                                                 stockDisplay.innerHTML = '';
                                                 stockDisplay.style.display = 'none';
-                                            } else if (stock === '' || stock === null) {
-                                                stockDisplay.innerHTML = '<span style="color:#10b981;">• Stok Tersedia</span>';
+                                            } else if (stock === '' || stock === null || parseInt(stock) < 0 || parseInt(stock) >= 999999) {
+                                                stockDisplay.innerHTML = '<span title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10b981;vertical-align:middle;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>';
                                             } else {
                                                 var sNum = parseInt(stock);
                                                 if (sNum > 0) {
@@ -4081,8 +4081,8 @@
                                                 if (isTicketProduct) {
                                                     pageStockEl.innerHTML = '';
                                                     pageStockEl.style.display = 'none';
-                                                } else if (stock === '' || stock === null) {
-                                                    pageStockEl.innerHTML = '<span style="color:#10B981;">Stok Tersedia</span>';
+                                                } else if (stock === '' || stock === null || parseInt(stock) < 0 || parseInt(stock) >= 999999) {
+                                                    pageStockEl.innerHTML = '<span title="Unlimited" aria-label="Unlimited" style="display:inline-flex;align-items:center;color:#10B981;vertical-align:middle;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>';
                                                 } else {
                                                     var sNum = parseInt(stock);
                                                     pageStockEl.innerHTML = (sNum > 0) ? ('Sisa ' + sNum + ' buah') : '<span style="color:#EE4D2D;">Habis</span>';
