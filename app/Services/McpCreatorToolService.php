@@ -311,9 +311,31 @@ class McpCreatorToolService
         throw new \InvalidArgumentException("Resource tidak ditemukan: {$uri}");
     }
 
-    public function callTool(User $user, string $toolName, array $args): array
+    public function callTool(User $user, string $toolName, array $args, array $grantedScopes = []): array
     {
         try {
+            $requiredScope = match ($toolName) {
+                'get_creator_overview',
+                'list_categories_and_groups',
+                'list_creator_products',
+                'get_product_detail',
+                'get_creator_settings' => 'creator:read',
+                'get_sales_analytics' => 'creator:analytics',
+                'create_digital_product',
+                'update_creator_product',
+                'manage_product_group' => 'creator:products',
+                'update_creator_settings' => 'creator:settings',
+                default => null,
+            };
+
+            if ($requiredScope === null) {
+                throw new \InvalidArgumentException("Tool '{$toolName}' tidak dikenali atau tidak diizinkan.");
+            }
+
+            if (!empty($grantedScopes) && !in_array($requiredScope, $grantedScopes, true)) {
+                throw new \RuntimeException("Akses ditolak: token tidak memiliki scope '{$requiredScope}'.");
+            }
+
             $payload = match ($toolName) {
                 'get_creator_overview'      => $this->getCreatorOverview($user),
                 'get_sales_analytics'       => $this->getSalesAnalytics($user, $args),
@@ -325,7 +347,6 @@ class McpCreatorToolService
                 'manage_product_group'      => $this->manageProductGroup($user, $args),
                 'get_creator_settings'      => $this->getCreatorSettings($user),
                 'update_creator_settings'   => $this->updateCreatorSettings($user, $args),
-                default => throw new \InvalidArgumentException("Tool '{$toolName}' tidak dikenali atau tidak diizinkan."),
             };
 
             return [
@@ -538,7 +559,7 @@ class McpCreatorToolService
             'creator_group' => $p->creatorGroup?->name,
             'is_active' => (bool) $p->is_active,
             'stock' => $p->stock,
-            'image_url' => $p->image ? url('/' . ltrim($p->image, '/')) : null,
+            'image_url' => $p->image ? $p->image_url : null,
             'public_url' => url('/produk/' . $p->slug),
             'created_at' => $p->created_at?->toIso8601String(),
         ])->values();
@@ -602,7 +623,7 @@ class McpCreatorToolService
                     'stock' => $v->stock,
                 ])->values(),
             ])->values(),
-            'image_url' => $product->image ? url('/' . ltrim($product->image, '/')) : null,
+            'image_url' => $product->image ? $product->image_url : null,
             'public_url' => url('/produk/' . $product->slug),
         ];
     }
@@ -627,12 +648,12 @@ class McpCreatorToolService
         }
 
         $price = $pricingType === 'free' ? 0.0 : (float) ($args['price'] ?? 0);
-        if ($pricingType === 'fixed' && $price < 0) {
-            throw new \InvalidArgumentException('Harga tidak boleh negatif.');
+        if (!is_finite($price) || $price < 0 || $price > 1000000000) {
+            throw new \InvalidArgumentException('Harga harus berada di rentang 0 sampai Rp 1.000.000.000.');
         }
 
         $salePrice = isset($args['sale_price']) && $args['sale_price'] !== null ? (float) $args['sale_price'] : null;
-        if ($salePrice !== null && ($salePrice <= 0 || ($price > 0 && $salePrice >= $price))) {
+        if ($salePrice !== null && (!is_finite($salePrice) || $salePrice <= 0 || ($price > 0 && $salePrice >= $price))) {
             throw new \InvalidArgumentException('sale_price harus lebih besar dari 0 dan lebih kecil dari harga normal (price).');
         }
         if ($pricingType === 'free') {
@@ -661,8 +682,15 @@ class McpCreatorToolService
                 );
             }
         } elseif ($productType === 'external_link' && !empty($digitalResource)) {
-            if (!filter_var($digitalResource, FILTER_VALIDATE_URL) || !str_starts_with(strtolower($digitalResource), 'https://')) {
-                throw new \InvalidArgumentException('Link external_link wajib menggunakan HTTPS yang valid.');
+            $parsedExt = parse_url($digitalResource);
+            if (
+                !filter_var($digitalResource, FILTER_VALIDATE_URL)
+                || strtolower((string) ($parsedExt['scheme'] ?? '')) !== 'https'
+                || isset($parsedExt['user'])
+                || isset($parsedExt['pass'])
+                || !$this->resolvePublicIp((string) ($parsedExt['host'] ?? ''))
+            ) {
+                throw new \InvalidArgumentException('Link external_link wajib menggunakan HTTPS publik yang valid.');
             }
         }
 
@@ -675,7 +703,7 @@ class McpCreatorToolService
         }
 
         $faqs = $this->normalizeFaqs($args['faqs'] ?? []);
-        $stock = isset($args['stock']) ? max(0, (int) $args['stock']) : 999999;
+        $stock = isset($args['stock']) ? min(9999999, max(0, (int) $args['stock'])) : 999999;
 
         $commissionRate = isset($args['affiliate_commission_rate']) ? (float) $args['affiliate_commission_rate'] : null;
         if ($commissionRate !== null && ($commissionRate < 0 || $commissionRate > 90)) {
@@ -732,7 +760,7 @@ class McpCreatorToolService
                 'pricing_type' => $product->pricing_type,
                 'price' => (float) $product->price,
                 'sale_price' => $product->sale_price !== null ? (float) $product->sale_price : null,
-                'image_url' => $product->image ? url('/' . ltrim($product->image, '/')) : null,
+                'image_url' => $product->image ? $product->image_url : null,
                 'public_url' => url('/produk/' . $product->slug),
                 'edit_url' => url('/creator/products/' . $product->id . '/edit'),
             ],
@@ -776,8 +804,8 @@ class McpCreatorToolService
 
         $effectivePrice = isset($args['price']) ? (float) $args['price'] : (float) ($updates['price'] ?? $product->price);
         if (isset($args['price']) && ($updates['pricing_type'] ?? $product->pricing_type) !== 'free') {
-            if ($effectivePrice < 0) {
-                throw new \InvalidArgumentException('Harga tidak boleh negatif.');
+            if (!is_finite($effectivePrice) || $effectivePrice < 0 || $effectivePrice > 1000000000) {
+                throw new \InvalidArgumentException('Harga harus berada di rentang 0 sampai Rp 1.000.000.000.');
             }
             $updates['price'] = $effectivePrice;
         }
@@ -787,7 +815,7 @@ class McpCreatorToolService
                 $updates['sale_price'] = null;
             } else {
                 $sp = (float) $args['sale_price'];
-                if ($sp <= 0 || ($effectivePrice > 0 && $sp >= $effectivePrice)) {
+                if (!is_finite($sp) || $sp <= 0 || ($effectivePrice > 0 && $sp >= $effectivePrice)) {
                     throw new \InvalidArgumentException('sale_price harus > 0 dan < price.');
                 }
                 $updates['sale_price'] = $sp;
@@ -832,7 +860,7 @@ class McpCreatorToolService
             $updates['cta_text'] = $this->sanitizePlainText((string) $args['cta_text'], 60);
         }
         if (isset($args['stock'])) {
-            $updates['stock'] = max(0, (int) $args['stock']);
+            $updates['stock'] = min(9999999, max(0, (int) $args['stock']));
         }
         if (array_key_exists('affiliate_commission_rate', $args)) {
             if ($args['affiliate_commission_rate'] !== null) {
@@ -910,6 +938,11 @@ class McpCreatorToolService
             return ['status' => 'updated', 'group' => $group->only(['id', 'name', 'slug', 'description', 'is_active'])];
         }
 
+        $currentCount = CreatorProductGroup::where('seller_id', $user->id)->count();
+        if ($currentCount >= 100) {
+            throw new \RuntimeException('Batas maksimal 100 kelompok produk telah tercapai.');
+        }
+
         $maxOrder = (int) CreatorProductGroup::where('seller_id', $user->id)->max('order');
         $group = CreatorProductGroup::create([
             'seller_id' => $user->id,
@@ -983,7 +1016,11 @@ class McpCreatorToolService
                 $val = trim((string) $v);
                 if ($val === '') {
                     unset($cleanSocial[$key]);
-                } elseif (filter_var($val, FILTER_VALIDATE_URL)) {
+                } elseif (
+                    strlen($val) <= 300
+                    && filter_var($val, FILTER_VALIDATE_URL)
+                    && in_array(strtolower((string) parse_url($val, PHP_URL_SCHEME)), ['http', 'https'], true)
+                ) {
                     $cleanSocial[$key] = $val;
                 }
             }
@@ -1052,19 +1089,7 @@ class McpCreatorToolService
     private function resolveThumbnail(?string $thumbnailUrl, ?string $thumbnailBase64): ?string
     {
         if (!empty($thumbnailUrl)) {
-            $url = trim($thumbnailUrl);
-            if (!filter_var($url, FILTER_VALIDATE_URL) || !str_starts_with(strtolower($url), 'https://')) {
-                throw new \InvalidArgumentException('thumbnail_url wajib menggunakan URL HTTPS yang valid.');
-            }
-            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-            if (in_array($host, ['localhost', '127.0.0.1', '0.0.0.0'], true) || filter_var($host, FILTER_VALIDATE_IP)) {
-                throw new \InvalidArgumentException('Host thumbnail_url tidak diizinkan.');
-            }
-            $path = ImageDownloader::downloadAndCompress($url, 'products', 1200, 80);
-            if ($path === '') {
-                throw new \RuntimeException('Gagal mengunduh gambar dari thumbnail_url.');
-            }
-            return $path;
+            return $this->downloadSafeThumbnail(trim($thumbnailUrl));
         }
 
         if (!empty($thumbnailBase64)) {
@@ -1075,39 +1100,174 @@ class McpCreatorToolService
             if ($raw === false || strlen($raw) > 5 * 1024 * 1024) {
                 throw new \InvalidArgumentException('Ukuran thumbnail_base64 tidak valid atau melebihi 5MB.');
             }
-            $img = @imagecreatefromstring($raw);
-            if (!$img) {
-                throw new \InvalidArgumentException('Data gambar thumbnail_base64 korup.');
-            }
 
-            $dir = public_path('images/products');
-            if (!is_dir($dir)) {
-                @mkdir($dir, 0755, true);
-            }
-            $filename = 'mcp_' . Str::random(16) . '_' . time() . '.webp';
-            $fullPath = $dir . DIRECTORY_SEPARATOR . $filename;
-
-            $w = imagesx($img);
-            $h = imagesy($img);
-            if ($w > 1200) {
-                $newH = (int) round($h * (1200 / $w));
-                $resized = imagescale($img, 1200, $newH);
-                imagedestroy($img);
-                $img = $resized;
-            }
-            imagepalettetotruecolor($img);
-            imagewebp($img, $fullPath, 82);
-            imagedestroy($img);
-
-            return 'images/products/' . $filename;
+            return $this->transcodeToSafeWebp($raw);
         }
 
         return null;
     }
 
+    private function downloadSafeThumbnail(string $url): string
+    {
+        if (strlen($url) > 1500 || !filter_var($url, FILTER_VALIDATE_URL)) {
+            throw new \InvalidArgumentException('Format thumbnail_url tidak valid.');
+        }
+
+        $parts = parse_url($url);
+        if (
+            !$parts
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || isset($parts['user'])
+            || isset($parts['pass'])
+        ) {
+            throw new \InvalidArgumentException('thumbnail_url wajib menggunakan URL HTTPS publik tanpa kredensial.');
+        }
+
+        if (isset($parts['port']) && (int) $parts['port'] !== 443) {
+            throw new \InvalidArgumentException('thumbnail_url hanya diizinkan pada port HTTPS standar (443).');
+        }
+
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $pinnedIp = $this->resolvePublicIp($host);
+        if (!$pinnedIp) {
+            throw new \InvalidArgumentException('Host thumbnail_url tidak mengarah ke alamat IP publik yang aman.');
+        }
+
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_MAXREDIRS => 0,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 12,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_MAXFILESIZE => 5 * 1024 * 1024,
+            CURLOPT_RESOLVE => ["{$host}:443:{$pinnedIp}"],
+            CURLOPT_USERAGENT => 'BuyleMCPBot/1.0',
+        ]);
+        $binary = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode !== 200 || !is_string($binary) || $binary === '') {
+            throw new \RuntimeException("Gagal mengunduh gambar dari thumbnail_url (HTTP {$httpCode}). Redirect tidak diikuti demi keamanan.");
+        }
+
+        return $this->transcodeToSafeWebp($binary);
+    }
+
+    private function resolvePublicIp(string $host): ?string
+    {
+        $host = rtrim(strtolower(trim($host)), '.');
+        if (
+            $host === ''
+            || $host === 'localhost'
+            || str_ends_with($host, '.local')
+            || str_ends_with($host, '.internal')
+            || str_ends_with($host, '.localhost')
+            || str_ends_with($host, '.arpa')
+        ) {
+            return null;
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)
+                ? $host
+                : null;
+        }
+
+        $ips = [];
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+        if (is_array($records)) {
+            foreach ($records as $rec) {
+                if (!empty($rec['ip'])) {
+                    $ips[] = $rec['ip'];
+                } elseif (!empty($rec['ipv6'])) {
+                    $ips[] = $rec['ipv6'];
+                }
+            }
+        }
+
+        if (empty($ips)) {
+            $v4 = @gethostbynamel($host);
+            if (is_array($v4)) {
+                $ips = $v4;
+            }
+        }
+
+        if (empty($ips)) {
+            return null;
+        }
+
+        // Fail closed jika ada SATU SAJA record IP mengarah ke jaringan privat/reserved
+        $firstPublic = null;
+        foreach ($ips as $ip) {
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return null;
+            }
+            if ($firstPublic === null) {
+                $firstPublic = $ip;
+            }
+        }
+
+        return $firstPublic;
+    }
+
+    private function transcodeToSafeWebp(string $binary): string
+    {
+        if (strlen($binary) > 5 * 1024 * 1024) {
+            throw new \InvalidArgumentException('Ukuran gambar melebihi batas 5MB.');
+        }
+
+        $info = @getimagesizefromstring($binary);
+        if (!$info || empty($info[0]) || empty($info[1]) || $info[0] < 10 || $info[1] < 10 || $info[0] > 8000 || $info[1] > 8000) {
+            throw new \InvalidArgumentException('Dimensi atau format gambar tidak valid (min 10x10, maks 8000x8000 px).');
+        }
+
+        $img = @imagecreatefromstring($binary);
+        if (!$img) {
+            throw new \InvalidArgumentException('Data gambar tidak dapat didekode.');
+        }
+
+        $dir = storage_path('app/public/products');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $useWebp = function_exists('imagewebp');
+        $ext = $useWebp ? 'webp' : 'jpg';
+        $filename = 'mcp_' . Str::random(16) . '_' . time() . '.' . $ext;
+        $fullPath = $dir . DIRECTORY_SEPARATOR . $filename;
+
+        $w = imagesx($img);
+        $h = imagesy($img);
+        if ($w > 1200) {
+            $newH = max(1, (int) round($h * (1200 / $w)));
+            $resized = imagescale($img, 1200, $newH);
+            imagedestroy($img);
+            if (!$resized) {
+                throw new \RuntimeException('Gagal mengubah ukuran gambar.');
+            }
+            $img = $resized;
+        }
+
+        imagepalettetotruecolor($img);
+        if ($useWebp) {
+            imagewebp($img, $fullPath, 82);
+        } else {
+            imagejpeg($img, $fullPath, 85);
+        }
+        imagedestroy($img);
+
+        return 'products/' . $filename;
+    }
+
     private function syncVariants(Product $product, array $variants, float $basePrice): void
     {
-        foreach ($variants as $optData) {
+        foreach (array_slice($variants, 0, 5) as $optData) {
             $optName = $this->sanitizePlainText((string) ($optData['name'] ?? ''), 80);
             if ($optName === '' || empty($optData['values']) || !is_array($optData['values'])) {
                 continue;
@@ -1116,16 +1276,20 @@ class McpCreatorToolService
                 'product_id' => $product->id,
                 'name' => $optName,
             ]);
-            foreach ($optData['values'] as $valData) {
+            foreach (array_slice($optData['values'], 0, 30) as $valData) {
                 $valName = $this->sanitizePlainText((string) ($valData['value'] ?? ''), 80);
                 if ($valName === '') {
                     continue;
                 }
+                $vPrice = isset($valData['price']) ? (float) $valData['price'] : $basePrice;
+                if (!is_finite($vPrice) || $vPrice < 0 || $vPrice > 1000000000) {
+                    $vPrice = $basePrice;
+                }
                 ProductVariantValue::create([
                     'variant_option_id' => $option->id,
                     'value' => $valName,
-                    'price' => isset($valData['price']) ? (float) $valData['price'] : $basePrice,
-                    'stock' => isset($valData['stock']) ? max(0, (int) $valData['stock']) : 999999,
+                    'price' => $vPrice,
+                    'stock' => isset($valData['stock']) ? min(9999999, max(0, (int) $valData['stock'])) : 999999,
                 ]);
             }
         }
@@ -1159,9 +1323,38 @@ class McpCreatorToolService
 
     private function sanitizeRichText(string $html): string
     {
-        $clean = preg_replace('/<(script|iframe|object|embed|style|form)[^>]*>.*?<\/\1>/is', '', $html) ?? $html;
-        $clean = preg_replace('/\bon\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean) ?? $clean;
-        $clean = preg_replace('/javascript\s*:/i', '', $clean) ?? $clean;
+        $strippedBlocks = preg_replace('/<(script|style|svg|iframe|object|embed)\b[^>]*>.*?<\/\1>/is', '', $html) ?? $html;
+        $allowed = strip_tags(trim($strippedBlocks), '<p><br><b><strong><i><em><u><ul><ol><li><h2><h3><h4><blockquote><a>');
+
+        $clean = preg_replace_callback('/<(\/?)([a-z0-9]+)\b([^>]*)>/i', function (array $matches) {
+            $closing = $matches[1];
+            $tag = strtolower($matches[2]);
+            $attrs = $matches[3];
+
+            if ($closing === '/') {
+                return "</{$tag}>";
+            }
+
+            if ($tag === 'br') {
+                return '<br>';
+            }
+
+            if ($tag === 'a') {
+                if (preg_match('/\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attrs, $hrefMatch)) {
+                    $rawHref = html_entity_decode($hrefMatch[1] ?: ($hrefMatch[2] ?: ($hrefMatch[3] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $rawHref = preg_replace('/[\x00-\x20\x7F]+/', '', trim($rawHref)) ?? '';
+                    $scheme = strtolower((string) parse_url($rawHref, PHP_URL_SCHEME));
+                    if (in_array($scheme, ['http', 'https'], true) && filter_var($rawHref, FILTER_VALIDATE_URL)) {
+                        $safeHref = htmlspecialchars($rawHref, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        return '<a href="' . $safeHref . '" rel="noopener noreferrer nofollow" target="_blank">';
+                    }
+                }
+                return '<a>';
+            }
+
+            return "<{$tag}>";
+        }, $allowed) ?? '';
+
         return trim($clean);
     }
 

@@ -213,7 +213,12 @@ class McpServerController extends Controller
 
         $token->increment('tool_calls_count');
 
-        return $this->toolService->callTool($token->user, $toolName, $args);
+        return $this->toolService->callTool(
+            $token->user,
+            $toolName,
+            $args,
+            is_array($token->scopes) ? $token->scopes : []
+        );
     }
 
     private function extractBearerToken(Request $request): ?string

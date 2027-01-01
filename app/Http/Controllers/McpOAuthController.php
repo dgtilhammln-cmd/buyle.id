@@ -8,7 +8,9 @@ use App\Models\CreatorMcpToken;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class McpOAuthController extends Controller
@@ -69,10 +71,10 @@ class McpOAuthController extends Controller
         }
 
         $redirectUris = $body['redirect_uris'] ?? $request->input('redirect_uris');
-        if (!is_array($redirectUris) || empty($redirectUris)) {
+        if (!is_array($redirectUris) || empty($redirectUris) || count($redirectUris) > 5) {
             return response()->json([
                 'error' => 'invalid_redirect_uri',
-                'error_description' => 'redirect_uris wajib berupa array URL HTTPS atau localhost callback.',
+                'error_description' => 'redirect_uris wajib berupa 1-5 URL HTTPS atau localhost callback.',
             ], 400, $this->corsHeaders());
         }
 
@@ -150,9 +152,15 @@ class McpOAuthController extends Controller
             return $this->renderOAuthError('redirect_uri tidak cocok dengan daftar callback resmi klien AI ini.');
         }
 
-        if ($codeChallenge !== '' && $codeChallengeMethod !== 'S256') {
-            return $this->renderOAuthError('Metode PKCE hanya mendukung S256.');
+        if ($codeChallenge !== '') {
+            if ($codeChallengeMethod !== 'S256' || !preg_match('/^[A-Za-z0-9_-]{43,128}$/', $codeChallenge)) {
+                return $this->renderOAuthError('Format code_challenge PKCE (S256) tidak valid.');
+            }
+        } elseif ($client->is_public) {
+            return $this->renderOAuthError('Public client OAuth wajib menyertakan PKCE code_challenge (S256).');
         }
+
+        $sanitizedScope = $this->sanitizeScopes($scope);
 
         $user = Auth::user();
         $tokens = CreatorMcpToken::where('user_id', $user->id)
@@ -160,7 +168,7 @@ class McpOAuthController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('mcp.portal', [
+        return response()->view('mcp.portal', [
             'mode' => 'oauth_consent',
             'user' => $user,
             'oauthClient' => $client,
@@ -168,12 +176,16 @@ class McpOAuthController extends Controller
                 'client_id' => $clientId,
                 'redirect_uri' => $redirectUri,
                 'state' => $state,
-                'scope' => $scope ?: implode(' ', self::DEFAULT_SCOPES),
+                'scope' => $sanitizedScope,
                 'code_challenge' => $codeChallenge,
                 'code_challenge_method' => $codeChallenge !== '' ? 'S256' : null,
             ],
             'tokens' => $tokens,
             'mcpEndpoint' => url('/mcp'),
+        ])->withHeaders([
+            'X-Frame-Options' => 'DENY',
+            'Content-Security-Policy' => "frame-ancestors 'none'",
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
         ]);
     }
 
@@ -210,13 +222,22 @@ class McpOAuthController extends Controller
             ])));
         }
 
+        if ($client->is_public) {
+            $cc = (string) ($data['code_challenge'] ?? '');
+            if (!preg_match('/^[A-Za-z0-9_-]{43,128}$/', $cc)) {
+                return $this->renderOAuthError('PKCE code_challenge S256 wajib untuk public client.');
+            }
+        }
+
+        $sanitizedScope = $this->sanitizeScopes((string) ($data['scope'] ?? ''));
+
         $plainCode = 'bmcode_' . Str::random(40);
         CreatorMcpAuthCode::create([
             'user_id' => $user->id,
             'client_id' => $client->client_id,
             'code_hash' => hash('sha256', $plainCode),
             'redirect_uri' => $data['redirect_uri'],
-            'scope' => $data['scope'] ?: implode(' ', self::DEFAULT_SCOPES),
+            'scope' => $sanitizedScope,
             'code_challenge' => $data['code_challenge'] ?: null,
             'code_challenge_method' => !empty($data['code_challenge']) ? 'S256' : null,
             'expires_at' => now()->addMinutes(5),
@@ -263,6 +284,15 @@ class McpOAuthController extends Controller
         $request->validate([
             'name' => 'required|string|max:80',
         ]);
+
+        $activeCount = CreatorMcpToken::where('user_id', $user->id)
+            ->whereNull('revoked_at')
+            ->count();
+        if ($activeCount >= 20) {
+            return redirect()
+                ->route('mcp.endpoint')
+                ->with('mcp_notice', 'Batas maksimal 20 koneksi aktif tercapai. Putuskan token lama terlebih dahulu.');
+        }
 
         $plainToken = 'bmcp_' . Str::random(48);
         $plainRefresh = 'bmref_' . Str::random(48);
@@ -314,11 +344,11 @@ class McpOAuthController extends Controller
         $redirectUri = trim((string) $request->input('redirect_uri', ''));
         $codeVerifier = trim((string) $request->input('code_verifier', ''));
 
-        if ($code === '' || $clientId === '') {
+        if ($code === '' || $clientId === '' || $redirectUri === '') {
             return response()->json([
                 'error' => 'invalid_request',
-                'error_description' => 'code dan client_id wajib diisi.',
-            ], 400, $this->corsHeaders());
+                'error_description' => 'code, client_id, dan redirect_uri wajib diisi.',
+            ], 400, $this->secureTokenHeaders());
         }
 
         $client = CreatorMcpOAuthClient::where('client_id', $clientId)->first();
@@ -326,68 +356,73 @@ class McpOAuthController extends Controller
             return response()->json([
                 'error' => 'invalid_client',
                 'error_description' => 'Kredensial client_id/client_secret tidak valid.',
-            ], 401, $this->corsHeaders());
+            ], 401, $this->secureTokenHeaders());
         }
 
-        $authCode = CreatorMcpAuthCode::where('code_hash', hash('sha256', $code))
-            ->where('client_id', $clientId)
-            ->first();
+        $result = DB::transaction(function () use ($code, $client, $redirectUri, $codeVerifier, $request) {
+            $authCode = CreatorMcpAuthCode::where('code_hash', hash('sha256', $code))
+                ->where('client_id', $client->client_id)
+                ->lockForUpdate()
+                ->first();
 
-        if (!$authCode || !$authCode->isValid()) {
-            return response()->json([
-                'error' => 'invalid_grant',
-                'error_description' => 'Authorization code tidak valid, sudah dipakai, atau kedaluwarsa.',
-            ], 400, $this->corsHeaders());
-        }
-
-        if ($redirectUri !== '' && $redirectUri !== $authCode->redirect_uri) {
-            return response()->json([
-                'error' => 'invalid_grant',
-                'error_description' => 'redirect_uri tidak cocok dengan otorisasi awal.',
-            ], 400, $this->corsHeaders());
-        }
-
-        if (!empty($authCode->code_challenge)) {
-            if ($codeVerifier === '') {
-                return response()->json([
-                    'error' => 'invalid_grant',
-                    'error_description' => 'code_verifier (PKCE) wajib disertakan.',
-                ], 400, $this->corsHeaders());
+            if (!$authCode || !$authCode->isValid()) {
+                return ['error' => 'invalid_grant', 'desc' => 'Authorization code tidak valid, sudah dipakai, atau kedaluwarsa.'];
             }
-            $computed = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
-            if (!hash_equals($authCode->code_challenge, $computed)) {
-                return response()->json([
-                    'error' => 'invalid_grant',
-                    'error_description' => 'Verifikasi PKCE gagal.',
-                ], 400, $this->corsHeaders());
+
+            if (!hash_equals($authCode->redirect_uri, $redirectUri)) {
+                return ['error' => 'invalid_grant', 'desc' => 'redirect_uri tidak cocok dengan otorisasi awal.'];
             }
+
+            if (!empty($authCode->code_challenge) || $client->is_public) {
+                if ($codeVerifier === '' || empty($authCode->code_challenge)) {
+                    return ['error' => 'invalid_grant', 'desc' => 'code_verifier (PKCE) wajib disertakan.'];
+                }
+                $computed = rtrim(strtr(base64_encode(hash('sha256', $codeVerifier, true)), '+/', '-_'), '=');
+                if (!hash_equals($authCode->code_challenge, $computed)) {
+                    return ['error' => 'invalid_grant', 'desc' => 'Verifikasi PKCE gagal.'];
+                }
+            }
+
+            $authCode->update(['used_at' => now()]);
+
+            $plainToken = 'bmcp_' . Str::random(48);
+            $plainRefresh = 'bmref_' . Str::random(48);
+            $ttlSeconds = 60 * 60 * 24 * 30;
+            $scopes = array_values(array_intersect(
+                array_filter(explode(' ', (string) $authCode->scope)),
+                self::DEFAULT_SCOPES
+            )) ?: self::DEFAULT_SCOPES;
+
+            CreatorMcpToken::create([
+                'user_id' => $authCode->user_id,
+                'client_id' => $client->client_id,
+                'name' => $client->client_name,
+                'token_hash' => hash('sha256', $plainToken),
+                'refresh_token_hash' => hash('sha256', $plainRefresh),
+                'scopes' => $scopes,
+                'last_ip' => $request->ip(),
+                'expires_at' => now()->addSeconds($ttlSeconds),
+            ]);
+
+            return [
+                'payload' => [
+                    'access_token' => $plainToken,
+                    'token_type' => 'Bearer',
+                    'expires_in' => $ttlSeconds,
+                    'refresh_token' => $plainRefresh,
+                    'scope' => implode(' ', $scopes),
+                ],
+            ];
+        });
+
+        if (isset($result['error'])) {
+            return response()->json([
+                'error' => $result['error'],
+                'error_description' => $result['desc'],
+            ], 400, $this->secureTokenHeaders());
         }
 
-        $authCode->update(['used_at' => now()]);
-
-        $plainToken = 'bmcp_' . Str::random(48);
-        $plainRefresh = 'bmref_' . Str::random(48);
-        $ttlSeconds = 60 * 60 * 24 * 30; // 30 hari
-        $scopes = array_values(array_filter(explode(' ', (string) $authCode->scope))) ?: self::DEFAULT_SCOPES;
-
-        CreatorMcpToken::create([
-            'user_id' => $authCode->user_id,
-            'client_id' => $client->client_id,
-            'name' => $client->client_name,
-            'token_hash' => hash('sha256', $plainToken),
-            'refresh_token_hash' => hash('sha256', $plainRefresh),
-            'scopes' => $scopes,
-            'last_ip' => $request->ip(),
-            'expires_at' => now()->addSeconds($ttlSeconds),
-        ]);
-
-        return response()->json([
-            'access_token' => $plainToken,
-            'token_type' => 'Bearer',
-            'expires_in' => $ttlSeconds,
-            'refresh_token' => $plainRefresh,
-            'scope' => implode(' ', $scopes),
-        ], 200, $this->corsHeaders());
+        return response()->json($result['payload'], 200, $this->secureTokenHeaders());
     }
 
     private function handleRefreshTokenGrant(Request $request, string $clientId, ?string $clientSecret): JsonResponse
@@ -397,55 +432,82 @@ class McpOAuthController extends Controller
             return response()->json([
                 'error' => 'invalid_request',
                 'error_description' => 'refresh_token wajib diisi.',
-            ], 400, $this->corsHeaders());
+            ], 400, $this->secureTokenHeaders());
         }
 
-        $oldToken = CreatorMcpToken::where('refresh_token_hash', hash('sha256', $refresh))
-            ->whereNull('revoked_at')
-            ->first();
+        $result = DB::transaction(function () use ($refresh, $clientId, $clientSecret, $request) {
+            $oldToken = CreatorMcpToken::where('refresh_token_hash', hash('sha256', $refresh))
+                ->lockForUpdate()
+                ->first();
 
-        if (!$oldToken) {
+            if (!$oldToken) {
+                return ['status' => 400, 'error' => 'invalid_grant', 'desc' => 'refresh_token tidak valid.'];
+            }
+
+            if ($oldToken->revoked_at !== null) {
+                if ($oldToken->client_id) {
+                    CreatorMcpToken::where('user_id', $oldToken->user_id)
+                        ->where('client_id', $oldToken->client_id)
+                        ->whereNull('revoked_at')
+                        ->update(['revoked_at' => now()]);
+                }
+                Log::warning('[MCP Security] Revoked refresh_token reuse detected', [
+                    'user_id' => $oldToken->user_id,
+                    'client_id' => $oldToken->client_id,
+                    'ip' => $request->ip(),
+                ]);
+                return ['status' => 400, 'error' => 'invalid_grant', 'desc' => 'refresh_token sudah dicabut atau terdeteksi pemakaian ulang.'];
+            }
+
+            if ($oldToken->client_id) {
+                $targetClientId = $clientId !== '' ? $clientId : $oldToken->client_id;
+                if ($targetClientId !== $oldToken->client_id) {
+                    return ['status' => 401, 'error' => 'invalid_client', 'desc' => 'Client mismatch.'];
+                }
+                $client = CreatorMcpOAuthClient::where('client_id', $oldToken->client_id)->first();
+                if (!$client || !$this->verifyClientSecret($client, $clientSecret)) {
+                    return ['status' => 401, 'error' => 'invalid_client', 'desc' => 'Kredensial client tidak valid.'];
+                }
+            }
+
+            $oldToken->update(['revoked_at' => now()]);
+
+            $plainToken = 'bmcp_' . Str::random(48);
+            $plainRefresh = 'bmref_' . Str::random(48);
+            $ttlSeconds = 60 * 60 * 24 * 30;
+            $scopes = array_values(array_intersect($oldToken->scopes ?: [], self::DEFAULT_SCOPES)) ?: self::DEFAULT_SCOPES;
+
+            CreatorMcpToken::create([
+                'user_id' => $oldToken->user_id,
+                'client_id' => $oldToken->client_id,
+                'name' => $oldToken->name,
+                'token_hash' => hash('sha256', $plainToken),
+                'refresh_token_hash' => hash('sha256', $plainRefresh),
+                'scopes' => $scopes,
+                'last_ip' => $request->ip(),
+                'expires_at' => now()->addSeconds($ttlSeconds),
+            ]);
+
+            return [
+                'status' => 200,
+                'payload' => [
+                    'access_token' => $plainToken,
+                    'token_type' => 'Bearer',
+                    'expires_in' => $ttlSeconds,
+                    'refresh_token' => $plainRefresh,
+                    'scope' => implode(' ', $scopes),
+                ],
+            ];
+        });
+
+        if (($result['status'] ?? 400) !== 200) {
             return response()->json([
-                'error' => 'invalid_grant',
-                'error_description' => 'refresh_token tidak valid atau sudah dicabut.',
-            ], 400, $this->corsHeaders());
+                'error' => $result['error'],
+                'error_description' => $result['desc'],
+            ], (int) $result['status'], $this->secureTokenHeaders());
         }
 
-        if ($oldToken->client_id) {
-            if ($clientId !== '' && $clientId !== $oldToken->client_id) {
-                return response()->json(['error' => 'invalid_client'], 401, $this->corsHeaders());
-            }
-            $client = CreatorMcpOAuthClient::where('client_id', $oldToken->client_id)->first();
-            if ($client && !$this->verifyClientSecret($client, $clientSecret)) {
-                return response()->json(['error' => 'invalid_client'], 401, $this->corsHeaders());
-            }
-        }
-
-        $oldToken->update(['revoked_at' => now()]);
-
-        $plainToken = 'bmcp_' . Str::random(48);
-        $plainRefresh = 'bmref_' . Str::random(48);
-        $ttlSeconds = 60 * 60 * 24 * 30;
-        $scopes = $oldToken->scopes ?: self::DEFAULT_SCOPES;
-
-        CreatorMcpToken::create([
-            'user_id' => $oldToken->user_id,
-            'client_id' => $oldToken->client_id,
-            'name' => $oldToken->name,
-            'token_hash' => hash('sha256', $plainToken),
-            'refresh_token_hash' => hash('sha256', $plainRefresh),
-            'scopes' => $scopes,
-            'last_ip' => $request->ip(),
-            'expires_at' => now()->addSeconds($ttlSeconds),
-        ]);
-
-        return response()->json([
-            'access_token' => $plainToken,
-            'token_type' => 'Bearer',
-            'expires_in' => $ttlSeconds,
-            'refresh_token' => $plainRefresh,
-            'scope' => implode(' ', $scopes),
-        ], 200, $this->corsHeaders());
+        return response()->json($result['payload'], 200, $this->secureTokenHeaders());
     }
 
     private function extractClientCredentials(Request $request): array
@@ -475,20 +537,43 @@ class McpOAuthController extends Controller
 
     private function isSafeRedirectUri(string $uri): bool
     {
-        $parts = parse_url(trim($uri));
-        if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
+        $uri = trim($uri);
+        if ($uri === '' || strlen($uri) > 400) {
+            return false;
+        }
+        $parts = parse_url($uri);
+        if (!$parts || empty($parts['scheme']) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])) {
             return false;
         }
         $scheme = strtolower($parts['scheme']);
         $host = strtolower($parts['host']);
         if ($scheme === 'https') {
-            return !in_array($host, ['0.0.0.0'], true);
+            return !in_array($host, ['0.0.0.0', 'localhost', '127.0.0.1'], true) && !filter_var($host, FILTER_VALIDATE_IP);
         }
         if ($scheme === 'http' && in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
             return true;
         }
 
         return false;
+    }
+
+    private function sanitizeScopes(string $rawScope): string
+    {
+        $requested = array_filter(preg_split('/\s+/', trim($rawScope)) ?: []);
+        $allowed = array_values(array_intersect($requested, self::DEFAULT_SCOPES));
+        if (empty($allowed)) {
+            $allowed = self::DEFAULT_SCOPES;
+        }
+
+        return implode(' ', $allowed);
+    }
+
+    private function secureTokenHeaders(): array
+    {
+        return array_merge($this->corsHeaders(), [
+            'Cache-Control' => 'no-store',
+            'Pragma' => 'no-cache',
+        ]);
     }
 
     private function appendQuery(string $uri, array $params): string

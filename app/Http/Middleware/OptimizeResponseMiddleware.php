@@ -27,9 +27,7 @@ class OptimizeResponseMiddleware
         ];
 
         foreach ($securityHeaders as $headerKey => $headerValue) {
-            if (method_exists($response, 'header')) {
-                $response->header($headerKey, $headerValue);
-            } else if (isset($response->headers)) {
+            if (!$response->headers->has($headerKey)) {
                 $response->headers->set($headerKey, $headerValue);
             }
         }
