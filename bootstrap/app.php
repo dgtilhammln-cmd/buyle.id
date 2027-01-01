@@ -17,13 +17,16 @@ return $builder->withMiddleware(function (Middleware $middleware): void {
         // Trust all proxies (required for correct IP detection on Hostinger, Rumahweb, etc.)
         $middleware->trustProxies(at: '*');
 
-        // Kecualikan webhook Midtrans & Instagram dari CSRF (POST tanpa CSRF token)
+        // Kecualikan webhook Midtrans, Instagram, & MCP stateless endpoint dari CSRF (POST tanpa CSRF token)
         $middleware->validateCsrfTokens(except: [
             'payment/callback',
             'track-bio',
             'api/webhooks/instagram',
             'webhooks/instagram',
             'api/ticket-war/status',
+            'mcp',
+            'mcp/oauth/register',
+            'mcp/oauth/token',
         ]);
 
         // Register custom middleware aliases

@@ -45,6 +45,8 @@ class EnsureOnboardingCompleted
             $request->is('p/*') ||
             $request->is('c/*') ||
             $request->is('logout') ||
+            $request->is('.well-known/*') ||
+            $request->is('mcp*') ||
             $request->is('deploy-hostinger') ||
             $request->is('payment/callback') ||
             $request->is('api/*') ||

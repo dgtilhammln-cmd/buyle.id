@@ -37,6 +37,8 @@ use App\Http\Controllers\Admin\AdminApiKeyController;
 use App\Http\Controllers\Admin\AdminPromoSectionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\McpOAuthController;
+use App\Http\Controllers\McpServerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -466,6 +468,28 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/creator/onboarding', [\App\Http\Controllers\CreatorOnboardingController::class, 'index'])->name('creator.onboarding');
     Route::post('/creator/onboarding', [\App\Http\Controllers\CreatorOnboardingController::class, 'store'])->name('creator.onboarding.store');
 });
+
+// =========================================================================
+// Creator MCP Connector + OAuth 2.1 Discovery & JSON-RPC Server (https://buyle.id/mcp)
+// =========================================================================
+Route::match(['get', 'options'], '/.well-known/oauth-protected-resource', [McpOAuthController::class, 'protectedResourceMetadata']);
+Route::match(['get', 'options'], '/.well-known/oauth-protected-resource/mcp', [McpOAuthController::class, 'protectedResourceMetadata']);
+Route::match(['get', 'options'], '/.well-known/oauth-authorization-server', [McpOAuthController::class, 'authorizationServerMetadata']);
+Route::match(['get', 'options'], '/.well-known/openid-configuration', [McpOAuthController::class, 'authorizationServerMetadata']);
+
+Route::prefix('mcp')->group(function () {
+    Route::match(['post', 'options'], '/oauth/register', [McpOAuthController::class, 'registerClient'])->middleware('throttle:30,1');
+    Route::get('/oauth/authorize', [McpOAuthController::class, 'authorizeView'])->name('mcp.oauth.authorize');
+    Route::post('/oauth/approve', [McpOAuthController::class, 'approveConsent'])->middleware('auth')->name('mcp.oauth.approve');
+    Route::match(['post', 'options'], '/oauth/token', [McpOAuthController::class, 'issueToken'])->middleware('throttle:30,1');
+
+    Route::post('/tokens', [McpOAuthController::class, 'createPersonalToken'])->middleware('auth')->name('mcp.tokens.store');
+    Route::delete('/tokens/{id}', [McpOAuthController::class, 'revokeToken'])->middleware('auth')->name('mcp.tokens.destroy');
+});
+
+Route::match(['get', 'post', 'delete', 'options'], '/mcp', [McpServerController::class, 'handle'])
+    ->name('mcp.endpoint')
+    ->middleware('throttle:60,1');
 
 
 // Tracking endpoints - bio-click HARUS di atas wildcard {type}
