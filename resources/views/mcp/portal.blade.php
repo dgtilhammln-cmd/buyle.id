@@ -514,6 +514,14 @@
                 @endif
             </div>
 
+            @if($errors->any())
+                <div class="bmcp-alert" style="background:#FEF2F2;border-color:#FECACA;color:#991B1B;">
+                    @foreach($errors->all() as $err)
+                        <div>{{ $err }}</div>
+                    @endforeach
+                </div>
+            @endif
+
             @if(($mode ?? '') === 'oauth_error')
                 <div class="bmcp-card bmcp-consent-card">
                     <div class="bmcp-badge" style="background:#FEF2F2;color:#B91C1C;border-color:#FECACA;">Permintaan Ditolak</div>

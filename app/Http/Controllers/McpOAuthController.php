@@ -200,12 +200,12 @@ class McpOAuthController extends Controller
         }
 
         $data = $request->validate([
-            'client_id' => 'required|string|max:80',
+            'client_id' => 'required|string|max:120',
             'redirect_uri' => 'required|string|max:500',
-            'state' => 'nullable|string|max:500',
-            'scope' => 'nullable|string|max:255',
-            'code_challenge' => 'nullable|string|max:255',
-            'code_challenge_method' => 'nullable|string|max:16',
+            'state' => 'nullable|string|max:8192',
+            'scope' => 'nullable|string|max:1000',
+            'code_challenge' => 'nullable|string|max:512',
+            'code_challenge_method' => 'nullable|string|max:32',
             'decision' => 'required|in:approve,deny',
         ]);
 
