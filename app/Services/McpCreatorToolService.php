@@ -111,7 +111,7 @@ class McpCreatorToolService
                         'file_type' => ['type' => 'string', 'enum' => ['link', 'upload'], 'description' => 'Jenis akses file digital (default: link).'],
                         'digital_resource' => ['type' => 'string', 'description' => 'URL HTTPS akses produk digital, misal link Google Drive / Docs / Notion / Canva / Figma yang disalin kreator.'],
                         'cta_text' => ['type' => 'string', 'description' => 'Teks tombol CTA (opsional, maks 60 karakter).'],
-                        'thumbnail_url' => ['type' => 'string', 'description' => 'URL gambar thumbnail publik (HTTPS) yang akan diunduh & dikompres otomatis ke WebP.'],
+                        'thumbnail_url' => ['type' => 'string', 'description' => 'URL gambar thumbnail publik HTTPS (mendukung link langsung maupun link file Google Drive drive.google.com/file/d/... atau uc?export=download); otomatis diunduh & dikompres WebP.'],
                         'thumbnail_base64' => ['type' => 'string', 'description' => 'Alternatif thumbnail dalam data URI base64 (mis. data:image/png;base64,...).'],
                         'stock' => ['type' => 'integer', 'minimum' => 0, 'description' => 'Kuota/stok produk. Default unlimited (999999).'],
                         'affiliate_commission_rate' => ['type' => 'number', 'minimum' => 0, 'maximum' => 90, 'description' => 'Persentase komisi afiliasi 0-90% (opsional).'],
@@ -1220,50 +1220,130 @@ class McpCreatorToolService
             throw new \InvalidArgumentException('Format thumbnail_url tidak valid.');
         }
 
+        $driveId = $this->extractGoogleDriveFileId($url);
+        $candidates = $driveId
+            ? [
+                "https://drive.google.com/uc?export=download&id={$driveId}",
+                "https://drive.google.com/thumbnail?id={$driveId}&sz=w1600",
+            ]
+            : [$url];
+
+        $lastError = 'Gagal mengunduh gambar dari URL.';
+        foreach ($candidates as $candidateUrl) {
+            try {
+                $binary = $this->fetchPublicHttpsBinary($candidateUrl);
+                if (@getimagesizefromstring($binary) !== false) {
+                    return $this->transcodeToSafeWebp($binary, $subDir);
+                }
+                $lastError = 'Konten URL bukan file gambar yang valid (pastikan file Google Drive berstatus Publik / Anyone with the link).';
+            } catch (\InvalidArgumentException $e) {
+                // Kesalahan keamanan (IP privat / bukan HTTPS / userinfo) langsung lempar tanpa fallback
+                throw $e;
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+            }
+        }
+
+        throw new \RuntimeException($lastError);
+    }
+
+    private function extractGoogleDriveFileId(string $url): ?string
+    {
         $parts = parse_url($url);
-        if (
-            !$parts
-            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
-            || isset($parts['user'])
-            || isset($parts['pass'])
-        ) {
-            throw new \InvalidArgumentException('thumbnail_url wajib menggunakan URL HTTPS publik tanpa kredensial.');
+        if (!$parts || strtolower((string) ($parts['host'] ?? '')) !== 'drive.google.com') {
+            return null;
         }
 
-        if (isset($parts['port']) && (int) $parts['port'] !== 443) {
-            throw new \InvalidArgumentException('thumbnail_url hanya diizinkan pada port HTTPS standar (443).');
+        $path = (string) ($parts['path'] ?? '');
+        if (preg_match('#^/file/d/([A-Za-z0-9_-]{10,120})(?:/|$)#', $path, $m)) {
+            return $m[1];
         }
 
-        $host = strtolower((string) ($parts['host'] ?? ''));
-        $pinnedIp = $this->resolvePublicIp($host);
-        if (!$pinnedIp) {
-            throw new \InvalidArgumentException('Host thumbnail_url tidak mengarah ke alamat IP publik yang aman.');
+        if (!empty($parts['query'])) {
+            parse_str($parts['query'], $qs);
+            if (!empty($qs['id']) && is_string($qs['id']) && preg_match('/^[A-Za-z0-9_-]{10,120}$/', $qs['id'])) {
+                return $qs['id'];
+            }
         }
 
-        $ch = curl_init();
-        curl_setopt_array($ch, [
-            CURLOPT_URL => $url,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_MAXREDIRS => 0,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT => 12,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
-            CURLOPT_MAXFILESIZE => 5 * 1024 * 1024,
-            CURLOPT_RESOLVE => ["{$host}:443:{$pinnedIp}"],
-            CURLOPT_USERAGENT => 'BuyleMCPBot/1.0',
-        ]);
-        $binary = curl_exec($ch);
-        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        return null;
+    }
 
-        if ($httpCode !== 200 || !is_string($binary) || $binary === '') {
-            throw new \RuntimeException("Gagal mengunduh gambar dari thumbnail_url (HTTP {$httpCode}). Redirect tidak diikuti demi keamanan.");
+    private function fetchPublicHttpsBinary(string $url): string
+    {
+        $currentUrl = trim($url);
+        $maxHops = 4;
+
+        for ($hop = 0; $hop <= $maxHops; $hop++) {
+            $parts = parse_url($currentUrl);
+            if (
+                !$parts
+                || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+                || isset($parts['user'])
+                || isset($parts['pass'])
+            ) {
+                throw new \InvalidArgumentException('URL gambar wajib menggunakan HTTPS publik tanpa kredensial.');
+            }
+
+            if (isset($parts['port']) && (int) $parts['port'] !== 443) {
+                throw new \InvalidArgumentException('URL gambar hanya diizinkan pada port HTTPS standar (443).');
+            }
+
+            $host = strtolower((string) ($parts['host'] ?? ''));
+            $pinnedIp = $this->resolvePublicIp($host);
+            if (!$pinnedIp) {
+                throw new \InvalidArgumentException('Host URL gambar tidak mengarah ke alamat IP publik yang aman.');
+            }
+
+            $location = null;
+            $ch = curl_init();
+            curl_setopt_array($ch, [
+                CURLOPT_URL => $currentUrl,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_MAXREDIRS => 0,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT => 15,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+                CURLOPT_MAXFILESIZE => 5 * 1024 * 1024,
+                CURLOPT_RESOLVE => ["{$host}:443:{$pinnedIp}"],
+                CURLOPT_USERAGENT => 'BuyleMCPBot/1.0',
+                CURLOPT_HEADERFUNCTION => function ($chHandle, $headerLine) use (&$location) {
+                    $len = strlen($headerLine);
+                    if (stripos($headerLine, 'Location:') === 0) {
+                        $location = trim(substr($headerLine, 9));
+                    }
+                    return $len;
+                },
+            ]);
+            $binary = curl_exec($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if (in_array($httpCode, [301, 302, 303, 307, 308], true)) {
+                if (!$location || $hop === $maxHops) {
+                    throw new \RuntimeException("Terlalu banyak atau invalid redirect saat mengunduh gambar (HTTP {$httpCode}).");
+                }
+                if (str_starts_with($location, '//')) {
+                    $currentUrl = 'https:' . $location;
+                } elseif (str_starts_with($location, '/')) {
+                    $currentUrl = 'https://' . $host . $location;
+                } else {
+                    $currentUrl = $location;
+                }
+                continue;
+            }
+
+            if ($httpCode !== 200 || !is_string($binary) || $binary === '') {
+                throw new \RuntimeException("Gagal mengunduh gambar dari URL (HTTP {$httpCode}).");
+            }
+
+            return $binary;
         }
 
-        return $this->transcodeToSafeWebp($binary, $subDir);
+        throw new \RuntimeException('Gagal mengunduh gambar setelah melewati batas redirect.');
     }
 
     private function resolvePublicIp(string $host): ?string
