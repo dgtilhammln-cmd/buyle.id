@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CreatorMcpAuthCode;
+use App\Models\CreatorMcpAuditLog;
 use App\Models\CreatorMcpOAuthClient;
 use App\Models\CreatorMcpToken;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +64,13 @@ class McpOAuthController extends Controller
      */
     public function registerClient(Request $request): JsonResponse
     {
+        if (Setting::get('mcp_global_mode', 'active') === 'disabled') {
+            return response()->json([
+                'error' => 'temporarily_unavailable',
+                'error_description' => 'Konektor MCP sedang dinonaktifkan sementara oleh Administrator.',
+            ], 503, $this->corsHeaders());
+        }
+
         $body = $request->all();
         if (empty($body) && $request->getContent() !== '') {
             $decoded = json_decode((string) $request->getContent(), true);
@@ -254,6 +263,13 @@ class McpOAuthController extends Controller
      */
     public function issueToken(Request $request): JsonResponse
     {
+        if (Setting::get('mcp_global_mode', 'active') === 'disabled') {
+            return response()->json([
+                'error' => 'temporarily_unavailable',
+                'error_description' => 'Konektor MCP sedang dinonaktifkan sementara oleh Administrator.',
+            ], 503, $this->secureTokenHeaders());
+        }
+
         $grantType = (string) $request->input('grant_type', '');
         [$clientId, $clientSecret] = $this->extractClientCredentials($request);
 
@@ -297,14 +313,26 @@ class McpOAuthController extends Controller
         $plainToken = 'bmcp_' . Str::random(48);
         $plainRefresh = 'bmref_' . Str::random(48);
 
-        CreatorMcpToken::create([
+        $token = CreatorMcpToken::create([
             'user_id' => $user->id,
             'client_id' => null,
             'name' => trim(strip_tags((string) $request->input('name'))),
             'token_hash' => hash('sha256', $plainToken),
             'refresh_token_hash' => hash('sha256', $plainRefresh),
             'scopes' => self::DEFAULT_SCOPES,
+            'last_ip' => $request->ip(),
             'expires_at' => now()->addDays(90),
+        ]);
+
+        CreatorMcpAuditLog::record([
+            'user_id' => $user->id,
+            'token_id' => $token->id,
+            'client_name' => $token->name,
+            'event_type' => 'oauth_issue',
+            'tool_name' => 'personal_token',
+            'status' => 'success',
+            'summary' => "Membuat token manual '{$token->name}'",
+            'ip_address' => $request->ip(),
         ]);
 
         return redirect()
@@ -323,10 +351,22 @@ class McpOAuthController extends Controller
             return redirect()->route('login');
         }
 
-        CreatorMcpToken::where('id', $id)
+        $updated = CreatorMcpToken::where('id', $id)
             ->where('user_id', $user->id)
             ->whereNull('revoked_at')
             ->update(['revoked_at' => now()]);
+
+        if ($updated) {
+            CreatorMcpAuditLog::record([
+                'user_id' => $user->id,
+                'token_id' => $id,
+                'event_type' => 'token_revoke',
+                'tool_name' => 'revoke_token',
+                'status' => 'success',
+                'summary' => "Kreator mencabut koneksi token #{$id}",
+                'ip_address' => $request->ip(),
+            ]);
+        }
 
         return redirect()
             ->route('mcp.endpoint')
@@ -393,7 +433,7 @@ class McpOAuthController extends Controller
                 self::DEFAULT_SCOPES
             )) ?: self::DEFAULT_SCOPES;
 
-            CreatorMcpToken::create([
+            $issuedToken = CreatorMcpToken::create([
                 'user_id' => $authCode->user_id,
                 'client_id' => $client->client_id,
                 'name' => $client->client_name,
@@ -402,6 +442,18 @@ class McpOAuthController extends Controller
                 'scopes' => $scopes,
                 'last_ip' => $request->ip(),
                 'expires_at' => now()->addSeconds($ttlSeconds),
+            ]);
+
+            CreatorMcpAuditLog::record([
+                'user_id' => $authCode->user_id,
+                'token_id' => $issuedToken->id,
+                'client_id' => $client->client_id,
+                'client_name' => $client->client_name,
+                'event_type' => 'oauth_issue',
+                'tool_name' => 'authorization_code',
+                'status' => 'success',
+                'summary' => "Koneksi OAuth baru terhubung ({$client->client_name})",
+                'ip_address' => $request->ip(),
             ]);
 
             return [
@@ -455,6 +507,17 @@ class McpOAuthController extends Controller
                     'user_id' => $oldToken->user_id,
                     'client_id' => $oldToken->client_id,
                     'ip' => $request->ip(),
+                ]);
+                CreatorMcpAuditLog::record([
+                    'user_id' => $oldToken->user_id,
+                    'token_id' => $oldToken->id,
+                    'client_id' => $oldToken->client_id,
+                    'client_name' => $oldToken->name,
+                    'event_type' => 'security_alert',
+                    'tool_name' => 'refresh_token',
+                    'status' => 'blocked',
+                    'summary' => 'Terdeteksi pemakaian ulang refresh_token yang sudah dicabut — seluruh family token dicabut otomatis.',
+                    'ip_address' => $request->ip(),
                 ]);
                 return ['status' => 400, 'error' => 'invalid_grant', 'desc' => 'refresh_token sudah dicabut atau terdeteksi pemakaian ulang.'];
             }

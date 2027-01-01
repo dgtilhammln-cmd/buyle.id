@@ -641,6 +641,13 @@ button.btn-primary:hover, a.btn-primary:hover {
       </div>
       <span class="sb-link-text">API &amp; Integrasi</span>
     </a>
+
+    <a href="{{ route('admin.mcp.index') }}" class="sb-link {{ request()->routeIs('admin.mcp*') ? 'active' : '' }}" title="AI MCP Monitor">
+      <div class="sb-link-icon">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8 10h.01M12 10h.01M16 10h.01"/></svg>
+      </div>
+      <span class="sb-link-text">AI MCP Monitor</span>
+    </a>
     @endif
 
     @if(!$uPerm || $uPerm->hasMenuPermission('admin_users'))

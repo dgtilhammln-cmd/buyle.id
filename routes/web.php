@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\AdminProductCategoryController;
 use App\Http\Controllers\Admin\AdminCourierController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminApiKeyController;
+use App\Http\Controllers\Admin\AdminMcpController;
 use App\Http\Controllers\Admin\AdminPromoSectionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AccountController;
@@ -824,6 +825,12 @@ Route::prefix('admin')->group(function () {
 
         Route::get('/api-keys',  [AdminApiKeyController::class, 'index'])->name('admin.apikeys.index');
         Route::post('/api-keys', [AdminApiKeyController::class, 'update'])->name('admin.apikeys.update');
+
+        Route::get('/mcp', [AdminMcpController::class, 'index'])->name('admin.mcp.index');
+        Route::post('/mcp/mode', [AdminMcpController::class, 'updateMode'])->name('admin.mcp.mode');
+        Route::post('/mcp/tokens/{id}/revoke', [AdminMcpController::class, 'revokeToken'])->name('admin.mcp.tokens.revoke');
+        Route::post('/mcp/users/{userId}/revoke-all', [AdminMcpController::class, 'revokeUserTokens'])->name('admin.mcp.users.revoke_all');
+        Route::get('/mcp/export', [AdminMcpController::class, 'export'])->name('admin.mcp.export');
 
         Route::get('/leads/export',          [AdminLeadController::class, 'export'])->name('admin.leads.export');
         Route::get('/leads/export-pdf',      [AdminLeadController::class, 'exportPdf'])->name('admin.leads.export_pdf');

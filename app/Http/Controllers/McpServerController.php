@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CreatorMcpAuditLog;
 use App\Models\CreatorMcpToken;
+use App\Models\Setting;
 use App\Services\McpCreatorToolService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -87,6 +89,21 @@ class McpServerController extends Controller
         }
 
         // POST /mcp -> MCP JSON-RPC 2.0
+        if (Setting::get('mcp_global_mode', 'active') === 'disabled') {
+            CreatorMcpAuditLog::record([
+                'event_type' => 'security_alert',
+                'status' => 'blocked',
+                'summary' => 'Permintaan MCP ditolak karena layanan MCP sedang dinonaktifkan oleh Administrator.',
+                'ip_address' => $request->ip(),
+            ]);
+
+            return response()->json([
+                'jsonrpc' => '2.0',
+                'id' => null,
+                'error' => ['code' => -32000, 'message' => 'Layanan MCP sedang dinonaktifkan sementara oleh Administrator.'],
+            ], 503, $this->corsHeaders());
+        }
+
         $bearer = $this->extractBearerToken($request);
         if ($bearer === null) {
             return $this->unauthorizedResponse();
@@ -94,6 +111,12 @@ class McpServerController extends Controller
 
         $token = CreatorMcpToken::findActiveByPlain($bearer);
         if (!$token || !$token->user) {
+            CreatorMcpAuditLog::record([
+                'event_type' => 'security_alert',
+                'status' => 'blocked',
+                'summary' => 'Percobaan akses POST /mcp dengan Bearer token tidak valid atau telah dicabut.',
+                'ip_address' => $request->ip(),
+            ]);
             return $this->unauthorizedResponse();
         }
 
@@ -124,7 +147,7 @@ class McpServerController extends Controller
                 if (!is_array($item)) {
                     continue;
                 }
-                $res = $this->dispatchJsonRpc($item, $token);
+                $res = $this->dispatchJsonRpc($item, $token, $request->ip());
                 if ($res !== null) {
                     $responses[] = $res;
                 }
@@ -135,7 +158,7 @@ class McpServerController extends Controller
             return response()->json($responses, 200, $headers);
         }
 
-        $res = $this->dispatchJsonRpc($payload, $token);
+        $res = $this->dispatchJsonRpc($payload, $token, $request->ip());
         if ($res === null) {
             return response('', 202, $headers);
         }
@@ -143,7 +166,7 @@ class McpServerController extends Controller
         return response()->json($res, 200, $headers);
     }
 
-    private function dispatchJsonRpc(array $message, CreatorMcpToken $token): ?array
+    private function dispatchJsonRpc(array $message, CreatorMcpToken $token, ?string $ipAddress = null): ?array
     {
         $id = $message['id'] ?? null;
         $method = (string) ($message['method'] ?? '');
@@ -173,7 +196,7 @@ class McpServerController extends Controller
                 'tools/list' => [
                     'tools' => $this->toolService->getToolDefinitions(),
                 ],
-                'tools/call' => $this->executeToolCall($token, $params),
+                'tools/call' => $this->executeToolCall($token, $params, $ipAddress),
                 'resources/list' => [
                     'resources' => $this->toolService->getResourceDefinitions(),
                 ],
@@ -206,19 +229,112 @@ class McpServerController extends Controller
         }
     }
 
-    private function executeToolCall(CreatorMcpToken $token, array $params): array
+    private function executeToolCall(CreatorMcpToken $token, array $params, ?string $ipAddress = null): array
     {
         $toolName = (string) ($params['name'] ?? '');
         $args = isset($params['arguments']) && is_array($params['arguments']) ? $params['arguments'] : [];
 
+        $writeTools = [
+            'create_digital_product',
+            'update_creator_product',
+            'manage_product_group',
+            'update_creator_settings',
+        ];
+
+        if (Setting::get('mcp_global_mode', 'active') === 'read_only' && in_array($toolName, $writeTools, true)) {
+            CreatorMcpAuditLog::record([
+                'user_id' => $token->user_id,
+                'token_id' => $token->id,
+                'client_id' => $token->client_id,
+                'client_name' => $token->name,
+                'event_type' => 'security_alert',
+                'tool_name' => $toolName ?: 'unknown',
+                'status' => 'blocked',
+                'summary' => "Diblokir mode Read-Only Administrator saat mencoba memanggil {$toolName}.",
+                'ip_address' => $ipAddress,
+            ]);
+
+            return [
+                'content' => [
+                    ['type' => 'text', 'text' => 'Error: Mode Read-Only sedang diaktifkan oleh Administrator. Pembuatan & pengubahan data ditahan sementara.'],
+                ],
+                'isError' => true,
+            ];
+        }
+
         $token->increment('tool_calls_count');
 
-        return $this->toolService->callTool(
+        $startNs = hrtime(true);
+        $result = $this->toolService->callTool(
             $token->user,
             $toolName,
             $args,
             is_array($token->scopes) ? $token->scopes : []
         );
+        $durationMs = max(1, (int) round((hrtime(true) - $startNs) / 1000000));
+
+        $isError = !empty($result['isError']);
+        $rawText = (string) ($result['content'][0]['text'] ?? '');
+        $decoded = !$isError ? json_decode($rawText, true) : null;
+
+        $resourceType = null;
+        $resourceId = null;
+        if (is_array($decoded)) {
+            if (!empty($decoded['product']['id'])) {
+                $resourceType = 'product';
+                $resourceId = (int) $decoded['product']['id'];
+            } elseif (!empty($decoded['group']['id'])) {
+                $resourceType = 'group';
+                $resourceId = (int) $decoded['group']['id'];
+            } elseif ($toolName === 'get_product_detail' && !empty($decoded['id'])) {
+                $resourceType = 'product';
+                $resourceId = (int) $decoded['id'];
+            } elseif ($toolName === 'update_creator_settings') {
+                $resourceType = 'settings';
+                $resourceId = $token->user_id;
+            }
+        }
+
+        $eventType = 'tool_call';
+        $status = $isError ? 'error' : 'success';
+        if ($isError && (
+            str_contains($rawText, 'ditolak')
+            || str_contains($rawText, 'scope')
+            || str_contains($rawText, 'bukan milik')
+            || str_contains($rawText, 'tidak mengarah ke alamat IP publik')
+            || str_contains($rawText, 'Host thumbnail_url')
+            || str_contains($rawText, 'tidak dikenali')
+        )) {
+            $eventType = 'security_alert';
+            $status = 'blocked';
+        }
+
+        $summary = $isError
+            ? mb_substr($rawText, 0, 260)
+            : ($decoded['message'] ?? match ($toolName) {
+                'create_digital_product' => 'Membuat produk digital: ' . ($decoded['product']['name'] ?? '-'),
+                'update_creator_product' => 'Mengubah produk #' . ($decoded['product']['id'] ?? '-'),
+                'manage_product_group' => 'Kelompok produk: ' . ($decoded['group']['name'] ?? '-'),
+                'list_creator_products' => 'Menampilkan ' . ($decoded['count'] ?? 0) . ' produk kreator',
+                default => "Memanggil tool {$toolName}",
+            });
+
+        CreatorMcpAuditLog::record([
+            'user_id' => $token->user_id,
+            'token_id' => $token->id,
+            'client_id' => $token->client_id,
+            'client_name' => $token->name,
+            'event_type' => $eventType,
+            'tool_name' => $toolName ?: 'unknown',
+            'status' => $status,
+            'resource_type' => $resourceType,
+            'resource_id' => $resourceId,
+            'summary' => $summary,
+            'ip_address' => $ipAddress,
+            'duration_ms' => $durationMs,
+        ]);
+
+        return $result;
     }
 
     private function extractBearerToken(Request $request): ?string
