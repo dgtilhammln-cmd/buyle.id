@@ -113,6 +113,16 @@ class McpCreatorToolService
                         'cta_text' => ['type' => 'string', 'description' => 'Teks tombol CTA (opsional, maks 60 karakter).'],
                         'thumbnail_url' => ['type' => 'string', 'description' => 'URL gambar thumbnail publik HTTPS (mendukung link langsung maupun link file Google Drive drive.google.com/file/d/... atau uc?export=download); otomatis diunduh & dikompres WebP.'],
                         'thumbnail_base64' => ['type' => 'string', 'description' => 'Alternatif thumbnail dalam data URI base64 (mis. data:image/png;base64,...).'],
+                        'gallery_urls' => [
+                            'type' => 'array',
+                            'description' => 'Daftar URL gambar galeri / slide produk (maks 6 gambar HTTPS atau link Google Drive file/d/...). Otomatis diunduh & dikompres ke WebP.',
+                            'items' => ['type' => 'string'],
+                        ],
+                        'gallery_base64' => [
+                            'type' => 'array',
+                            'description' => 'Alternatif array data URI base64 untuk galeri produk (maks 6 total dengan gallery_urls).',
+                            'items' => ['type' => 'string'],
+                        ],
                         'stock' => ['type' => 'integer', 'minimum' => 0, 'description' => 'Kuota/stok produk. Default unlimited (999999).'],
                         'affiliate_commission_rate' => ['type' => 'number', 'minimum' => 0, 'maximum' => 90, 'description' => 'Persentase komisi afiliasi 0-90% (opsional).'],
                         'is_active' => ['type' => 'boolean', 'description' => 'Langsung tampil di toko (default true).'],
@@ -177,8 +187,23 @@ class McpCreatorToolService
                         'description' => ['type' => 'string'],
                         'digital_resource' => ['type' => 'string'],
                         'cta_text' => ['type' => 'string'],
-                        'thumbnail_url' => ['type' => 'string'],
+                        'thumbnail_url' => ['type' => 'string', 'description' => 'URL gambar thumbnail utama baru (mendukung Google Drive file/d/... atau HTTPS langsung).'],
                         'thumbnail_base64' => ['type' => 'string'],
+                        'gallery_urls' => [
+                            'type' => 'array',
+                            'description' => 'Array URL gambar galeri/slide produk (maks 6 gambar HTTPS atau Google Drive file/d/...).',
+                            'items' => ['type' => 'string'],
+                        ],
+                        'gallery_base64' => [
+                            'type' => 'array',
+                            'description' => 'Alternatif array base64 data URI untuk slide galeri.',
+                            'items' => ['type' => 'string'],
+                        ],
+                        'gallery_mode' => [
+                            'type' => 'string',
+                            'enum' => ['replace', 'append', 'clear'],
+                            'description' => 'Cara pembaruan galeri: replace (ganti semua, default), append (tambahkan ke galeri yg ada maks 6), atau clear (kosongkan galeri).',
+                        ],
                         'stock' => ['type' => 'integer', 'minimum' => 0],
                         'affiliate_commission_rate' => ['type' => ['number', 'null'], 'minimum' => 0, 'maximum' => 90],
                         'is_active' => ['type' => 'boolean'],
@@ -731,6 +756,7 @@ class McpCreatorToolService
                 ])->values(),
             ])->values(),
             'image_url' => $product->image ? $product->image_url : null,
+            'gallery_urls' => $product->gallery_urls,
             'public_url' => url('/produk/' . $product->slug),
         ];
     }
@@ -802,6 +828,7 @@ class McpCreatorToolService
         }
 
         $imagePath = $this->resolveThumbnail($args['thumbnail_url'] ?? null, $args['thumbnail_base64'] ?? null);
+        $galleryPaths = $this->resolveGalleryImages($args['gallery_urls'] ?? [], $args['gallery_base64'] ?? []);
 
         $shortDesc = $this->sanitizePlainText((string) ($args['short_desc'] ?? ''), 500);
         $description = $this->sanitizeRichText((string) ($args['description'] ?? $shortDesc));
@@ -820,7 +847,7 @@ class McpCreatorToolService
         $product = DB::transaction(function () use (
             $user, $name, $productType, $pricingType, $price, $salePrice,
             $categoryId, $subCategoryId, $creatorGroupId, $shortDesc, $description,
-            $fileType, $digitalResource, $args, $imagePath, $stock, $commissionRate, $faqs
+            $fileType, $digitalResource, $args, $imagePath, $galleryPaths, $stock, $commissionRate, $faqs
         ) {
             $slug = Str::slug($name) . '-' . strtolower(Str::random(5));
 
@@ -839,6 +866,7 @@ class McpCreatorToolService
                 'sale_price' => $salePrice,
                 'stock' => $stock,
                 'image' => $imagePath,
+                'gallery' => $galleryPaths,
                 'file_type' => $fileType,
                 'digital_resource' => $digitalResource ?: null,
                 'cta_text' => !empty($args['cta_text']) ? $this->sanitizePlainText((string) $args['cta_text'], 60) : null,
@@ -868,6 +896,7 @@ class McpCreatorToolService
                 'price' => (float) $product->price,
                 'sale_price' => $product->sale_price !== null ? (float) $product->sale_price : null,
                 'image_url' => $product->image ? $product->image_url : null,
+                'gallery_urls' => $product->gallery_urls,
                 'public_url' => url('/produk/' . $product->slug),
                 'edit_url' => url('/creator/products/' . $product->id . '/edit'),
             ],
@@ -1000,6 +1029,19 @@ class McpCreatorToolService
             }
         }
 
+        $galleryMode = (string) ($args['gallery_mode'] ?? 'replace');
+        if ($galleryMode === 'clear') {
+            $updates['gallery'] = [];
+        } elseif (!empty($args['gallery_urls']) || !empty($args['gallery_base64'])) {
+            $newGallery = $this->resolveGalleryImages($args['gallery_urls'] ?? [], $args['gallery_base64'] ?? []);
+            if ($galleryMode === 'append') {
+                $existing = is_array($product->gallery) ? $product->gallery : [];
+                $updates['gallery'] = array_slice(array_values(array_merge($existing, $newGallery)), 0, 6);
+            } else {
+                $updates['gallery'] = $newGallery;
+            }
+        }
+
         if (!empty($updates)) {
             $product->update($updates);
             $product->refresh();
@@ -1015,6 +1057,8 @@ class McpCreatorToolService
                 'price' => (float) $product->price,
                 'sale_price' => $product->sale_price !== null ? (float) $product->sale_price : null,
                 'is_active' => (bool) $product->is_active,
+                'image_url' => $product->image ? $product->image_url : null,
+                'gallery_urls' => $product->gallery_urls,
                 'public_url' => url('/produk/' . $product->slug),
             ],
         ];
@@ -1419,7 +1463,7 @@ class McpCreatorToolService
             throw new \InvalidArgumentException('Data gambar tidak dapat didekode.');
         }
 
-        $allowedDirs = ['products', 'bio/avatars', 'bio/covers', 'bio/blocks'];
+        $allowedDirs = ['products', 'products/gallery', 'products/posters', 'bio/avatars', 'bio/covers', 'bio/blocks'];
         $cleanSubDir = in_array($subDir, $allowedDirs, true) ? $subDir : 'products';
 
         $dir = storage_path('app/public/' . $cleanSubDir);
@@ -1988,5 +2032,34 @@ class McpCreatorToolService
             OrderStatus::Shipped->value,
             OrderStatus::Delivered->value,
         ];
+    }
+
+    private function resolveGalleryImages(mixed $urls, mixed $base64List): array
+    {
+        $paths = [];
+
+        if (is_array($urls)) {
+            foreach ($urls as $u) {
+                if (count($paths) >= 6) {
+                    break;
+                }
+                if (is_string($u) && trim($u) !== '') {
+                    $paths[] = $this->resolveThumbnail(trim($u), null, 'products/gallery');
+                }
+            }
+        }
+
+        if (is_array($base64List)) {
+            foreach ($base64List as $b64) {
+                if (count($paths) >= 6) {
+                    break;
+                }
+                if (is_string($b64) && trim($b64) !== '') {
+                    $paths[] = $this->resolveThumbnail(null, trim($b64), 'products/gallery');
+                }
+            }
+        }
+
+        return $paths;
     }
 }
