@@ -554,10 +554,6 @@
                             <span class="bmcp-perm-icon bmcp-perm-allow">✓</span>
                             <span>Ubah info dasar storefront (nama toko, deskripsi, sosial media, SEO).</span>
                         </li>
-                        <li class="bmcp-perm-item">
-                            <span class="bmcp-perm-icon bmcp-perm-deny">✕</span>
-                            <span><strong>Terkunci:</strong> Pencairan saldo, rekening bank, password, PIN, admin panel, &amp; akun kreator lain tetap tidak dapat diakses.</span>
-                        </li>
                     </ul>
 
                     <form method="POST" action="{{ route('mcp.oauth.approve') }}" class="bmcp-btn-row">
@@ -645,8 +641,8 @@
                         <p class="bmcp-feature-desc">Atur kelompok produk, nama toko, deskripsi kreator, status toko aktif, sosial media, &amp; SEO.</p>
                     </div>
                     <div class="bmcp-feature">
-                        <div class="bmcp-feature-head">🛡️ Aman &amp; Terisolasi</div>
-                        <p class="bmcp-feature-desc">Hanya mengakses akun kreator Anda. Bank, pencairan dana, password/PIN, &amp; admin tetap terkunci.</p>
+                        <div class="bmcp-feature-head">🛡️ Khusus Akun Anda</div>
+                        <p class="bmcp-feature-desc">Koneksi terhubung langsung ke akun kreator Anda dan dapat diputuskan kapan saja.</p>
                     </div>
                 </div>
             </div>

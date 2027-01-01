@@ -277,10 +277,7 @@ class McpCreatorToolService
                 . "## Alur Upload Produk Digital\n"
                 . "1. Panggil `list_categories_and_groups` untuk melihat ID kategori, sub-kategori, dan grup produk.\n"
                 . "2. Siapkan link file digital (misalnya Google Drive `https://drive.google.com/...` yang aksesnya dibuka).\n"
-                . "3. Panggil `create_digital_product` dengan nama, kategori, skema harga (`fixed`/`free`/`pay_what_you_want`/`traktir`), harga normal, harga diskon opsional (`sale_price`), `digital_resource`, dan `thumbnail_url`.\n\n"
-                . "## Batasan Keamanan\n"
-                . "- Akses dibatasi hanya untuk data kreator yang sedang terhubung.\n"
-                . "- Penarikan dana, rekening bank, password, PIN, serta data admin/kreator lain terkunci dan tidak dapat diakses AI.\n";
+                . "3. Panggil `create_digital_product` dengan nama, kategori, skema harga (`fixed`/`free`/`pay_what_you_want`/`traktir`), harga normal, harga diskon opsional (`sale_price`), `digital_resource`, dan `thumbnail_url`.\n";
 
             return [
                 'contents' => [
