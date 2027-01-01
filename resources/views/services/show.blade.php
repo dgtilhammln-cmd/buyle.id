@@ -5004,28 +5004,8 @@
                         $tierData = $cp ? $cp->getTierInfo() : ['badge' => 'Perintis', 'header_bg' => 'linear-gradient(135deg, #475569 0%, #64748b 100%)', 'icon_svg' => ''];
                         $ratingStats = $cp ? $cp->getRatingStats() : ['rating' => null, 'count' => 0];
                     @endphp
-                    <!-- Banner Top Header matching reference design -->
-                    <div
-                        style="width:100%; height:44px; background:{{ $tierData['header_bg'] ?? 'linear-gradient(135deg, #475569 0%, #64748b 100%)' }}; padding: 0 1rem; display: flex; align-items: center; justify-content: {{ $isVerified ? 'space-between' : 'flex-end' }};">
-                        @if($isVerified)
-                            <div
-                                style="display: flex; align-items: center; gap: 5px; color: #ffffff; font-weight: 700; font-size: 0.75rem; white-space: nowrap;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15"
-                                    stroke-width="1">
-                                    <path
-                                        d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
-                                </svg>
-                                <span>Verified {{ $service->isTicketProduct() ? 'EO' : 'Creator' }}</span>
-                            </div>
-                        @endif
-                        <div
-                            style="display: flex; align-items: center; gap: 5px; color: #ffffff; font-weight: 700; font-size: 0.75rem; white-space: nowrap;">
-                            {!! $tierData['icon_svg'] ?? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2l2.4 5.3 5.8.5-4.4 3.9 1.3 5.6-5.1-3-5.1 3 1.3-5.6-4.4-3.9 5.8-.5z"/></svg>' !!}
-                            <span>{{ $tierData['badge'] }}</span>
-                        </div>
-                    </div>
 
-                    {{-- Banner Storefront 19:6 khusus Desktop antara header tier dan konten putih --}}
+                    {{-- Banner Storefront 19:6 penuh di atas kartu Creator (khusus Desktop) --}}
                     <div class="pd-creator-banner-strip" style="background:{{ $bannerBg }};">
                         @if($bannerUrl)
                             <img src="{{ $bannerUrl }}" alt="Banner {{ $displaySellerName }}">
