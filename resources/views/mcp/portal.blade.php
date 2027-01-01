@@ -13,6 +13,8 @@
             ? asset('storage/' . ltrim($layoutSettings['favicon'], '/'))
             : asset('favicon.ico');
         $isConsentMode = in_array($mode ?? 'dashboard', ['oauth_consent', 'oauth_error'], true);
+        $avatarUrl = !empty($user) ? $user->avatar_url : null;
+        $displayName = !empty($user) ? ($user->creatorProfile?->store_name ?: $user->name) : 'Kreator';
     @endphp
 
     <link rel="icon" href="{{ $favicon }}">
@@ -197,12 +199,43 @@
             margin-top: 14px;
         }
         .bmcp-avatar {
-            width: 34px;
-            height: 34px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             background: #1EB349;
             color: #FFFFFF;
-            font-size: 13px;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 1.5px solid #E2E8F0;
+        }
+        .bmcp-avatar-img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            flex-shrink: 0;
+            border: 1.5px solid #E2E8F0;
+        }
+        .bmcp-pill-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .bmcp-pill-initial {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #1EB349;
+            color: #FFFFFF;
+            font-size: 11px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -541,9 +574,15 @@
 
                     @if(!empty($user))
                         <div class="bmcp-account-chip">
-                            <div class="bmcp-avatar">{{ strtoupper(substr($user->name ?? 'B', 0, 1)) }}</div>
+                            @if($avatarUrl)
+                                <img src="{{ $avatarUrl }}" alt="{{ $displayName }}" class="bmcp-avatar-img" referrerpolicy="no-referrer"
+                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                                <div class="bmcp-avatar" style="display:none;">{{ strtoupper(substr($displayName, 0, 1)) }}</div>
+                            @else
+                                <div class="bmcp-avatar">{{ strtoupper(substr($displayName, 0, 1)) }}</div>
+                            @endif
                             <div class="bmcp-account-meta">
-                                <div class="bmcp-account-name">{{ $user->name }}</div>
+                                <div class="bmcp-account-name">{{ $displayName }}</div>
                                 <div class="bmcp-account-email">{{ $user->email }}</div>
                             </div>
                         </div>
@@ -598,8 +637,14 @@
                 </div>
                 @if(!empty($user))
                     <div class="bmcp-user-pill">
-                        <span class="bmcp-dot"></span>
-                        <span class="bmcp-email">{{ $user->name }} · {{ $user->email }}</span>
+                        @if($avatarUrl)
+                            <img src="{{ $avatarUrl }}" alt="{{ $displayName }}" class="bmcp-pill-avatar" referrerpolicy="no-referrer"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            <span class="bmcp-pill-initial" style="display:none;">{{ strtoupper(substr($displayName, 0, 1)) }}</span>
+                        @else
+                            <span class="bmcp-pill-initial">{{ strtoupper(substr($displayName, 0, 1)) }}</span>
+                        @endif
+                        <span class="bmcp-email">{{ $displayName }} · {{ $user->email }}</span>
                     </div>
                 @endif
             </div>
