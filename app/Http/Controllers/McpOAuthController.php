@@ -71,10 +71,10 @@ class McpOAuthController extends Controller
         }
 
         $redirectUris = $body['redirect_uris'] ?? $request->input('redirect_uris');
-        if (!is_array($redirectUris) || empty($redirectUris) || count($redirectUris) > 5) {
+        if (!is_array($redirectUris) || empty($redirectUris) || count($redirectUris) > 20) {
             return response()->json([
                 'error' => 'invalid_redirect_uri',
-                'error_description' => 'redirect_uris wajib berupa 1-5 URL HTTPS atau localhost callback.',
+                'error_description' => 'redirect_uris wajib berupa 1-20 URL HTTPS atau localhost callback.',
             ], 400, $this->corsHeaders());
         }
 
@@ -538,7 +538,7 @@ class McpOAuthController extends Controller
     private function isSafeRedirectUri(string $uri): bool
     {
         $uri = trim($uri);
-        if ($uri === '' || strlen($uri) > 400) {
+        if ($uri === '' || strlen($uri) > 500) {
             return false;
         }
         $parts = parse_url($uri);
